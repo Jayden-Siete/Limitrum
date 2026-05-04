@@ -74,6 +74,16 @@ function extractAmount(toolArgs: Record<string, unknown>) {
   return 0;
 }
 
+function extractTarget(toolArgs: Record<string, unknown>, fallbackTarget: string) {
+  for (const key of ["target", "url", "endpoint", "domain", "host", "apiUrl"]) {
+    const value = toolArgs[key];
+    if (typeof value === "string" && value.trim() !== "") {
+      return value;
+    }
+  }
+  return fallbackTarget;
+}
+
 /**
  * Wrap OpenAI chat.completions.create so tool calls are policy-checked before any execution path.
  */
@@ -96,11 +106,12 @@ export function withLimitrum<TClient extends OpenAIChatLike>(
       const toolName = toolCall.function?.name ?? "unknown_tool";
       const toolArgs = safeJsonParse(toolCall.function?.arguments);
       const amount = extractAmount(toolArgs);
+      const toolTarget = extractTarget(toolArgs, target);
 
       const verdict = await limitrumGuard.verify({
         agentId: options.agentId,
         action: `tool:${toolName}`,
-        target,
+        target: toolTarget,
         amount,
         estimatedCostUsd: amount,
         metadata: {
