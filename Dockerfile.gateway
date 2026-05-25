@@ -1,0 +1,16 @@
+FROM node:22-slim AS base
+
+WORKDIR /app
+
+RUN npm install -g @limitrum/cli@0.1.2 @limitrum/mcp-server@0.1.3
+
+ENV MCP_TRANSPORT=sse
+ENV PORT=8788
+ENV LIMITRUM_DB_PATH=/data/limitrum.sqlite
+
+RUN mkdir -p /data
+VOLUME ["/data"]
+
+EXPOSE 8788
+
+CMD ["limitrum-mcp-server"]

@@ -48,7 +48,7 @@ curl -s http://localhost:8788/v1/verify-intent \
   -H "Content-Type: application/json" \
   -d '{
     "intent": {
-      "agentId": "agent_sales_01",
+      "agentId": "agent_local",
       "action": "stripe.createCharge",
       "target": "api.stripe.com/v1/charges",
       "amount": 25
@@ -63,7 +63,7 @@ curl -s http://localhost:8788/v1/verify-intent \
   -H "Content-Type: application/json" \
   -d '{
     "intent": {
-      "agentId": "agent_sales_01",
+      "agentId": "agent_local",
       "action": "fetch",
       "target": "api.unknown-exfil.io",
       "amount": 1
@@ -101,7 +101,7 @@ const guard = new LimitrumGuard({
 });
 
 const verdict = await guard.verify({
-  agentId: "agent_sales_01",
+  agentId: "agent_local",
   action: "fetch",
   target: "api.unknown-exfil.io",
   amount: 1,
@@ -128,14 +128,14 @@ Then call it with either header:
 curl -s http://localhost:8788/v1/verify-intent \
   -H "Content-Type: application/json" \
   -H "X-Limitrum-API-Key: dev_key" \
-  -d '{"intent":{"agentId":"agent_sales_01","action":"fetch","target":"api.unknown-exfil.io","amount":1}}'
+  -d '{"intent":{"agentId":"agent_local","action":"fetch","target":"api.unknown-exfil.io","amount":1}}'
 ```
 
 ```bash
 curl -s http://localhost:8788/v1/verify-intent \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer dev_key" \
-  -d '{"intent":{"agentId":"agent_sales_01","action":"fetch","target":"api.unknown-exfil.io","amount":1}}'
+  -d '{"intent":{"agentId":"agent_local","action":"fetch","target":"api.unknown-exfil.io","amount":1}}'
 ```
 
 ## What This Is Not

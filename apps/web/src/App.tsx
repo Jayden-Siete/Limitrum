@@ -6,6 +6,8 @@ import Navigation from './sections/Navigation';
 import HeroSection from './sections/HeroSection';
 import ProblemSection from './sections/ProblemSection';
 import SolutionSection from './sections/SolutionSection';
+import IntegrationsSection from './sections/IntegrationsSection';
+import DocumentationSection from './sections/DocumentationSection';
 import DemoSection from './sections/DemoSection';
 import GuardsSection from './sections/GuardsSection';
 import PricingSection from './sections/PricingSection';
@@ -36,6 +38,8 @@ function AppContent() {
         <HeroSection />
         <ProblemSection />
         <SolutionSection />
+        <IntegrationsSection />
+        <DocumentationSection />
         <DemoSection />
         <GuardsSection />
         <PricingSection />

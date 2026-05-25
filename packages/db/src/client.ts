@@ -1,4 +1,6 @@
 import { fileURLToPath } from "node:url";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createClient } from "@libsql/client";
@@ -6,10 +8,14 @@ import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema.js";
 
 const thisFilePath = fileURLToPath(import.meta.url);
-const thisDir = path.dirname(thisFilePath);
-const repoRootDbPath = path.resolve(thisDir, "../../../limitrum.sqlite");
-const dbSource = process.env.DATABASE_URL ?? process.env.LIMITRUM_DB_PATH ?? repoRootDbPath;
+const userDbDir = path.join(os.homedir(), ".limitrum");
+const userDbPath = path.join(userDbDir, "limitrum.sqlite");
+const dbSource = process.env.DATABASE_URL ?? process.env.LIMITRUM_DB_PATH ?? userDbPath;
 const isRemoteLibsql = dbSource.startsWith("libsql://") || dbSource.startsWith("https://") || dbSource.startsWith("http://");
+
+if (!isRemoteLibsql && !dbSource.startsWith("file:")) {
+  fs.mkdirSync(path.dirname(path.resolve(dbSource)), { recursive: true });
+}
 
 // Local file path mode uses file:// URL (embedded/local libsql mode).
 const sqliteUrl = isRemoteLibsql

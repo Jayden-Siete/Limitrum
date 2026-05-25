@@ -45,7 +45,9 @@ This is the clearest product demo. It shows the same policy kernel protecting:
 - app-owned tools through `guardTool()`
 - OpenAI-style `tool_calls`
 - Claude-style `tool_use`
+- Gemini-style `functionCall`
 - Mistral-style function calls
+- DeepSeek, Kimi, Grok, and other OpenAI-compatible tool calls
 - LangChain-style tools before `invoke()`
 - shell execution attempts before they run
 
@@ -142,12 +144,16 @@ pnpm --filter @limitrum/mcp-server dev
 The server exposes:
 
 - `limitrum_guard`: verifies an intent and returns an allow/block verdict
+- `limitrum_http_fetch`: protected HTTP fetch
+- `limitrum_shell_exec`: protected shell command
+- `limitrum_github_create_issue`: protected GitHub issue creation
+- `limitrum_stripe_create_charge`: protected Stripe charge dry-run
 
 Example MCP tool arguments:
 
 ```json
 {
-  "agentId": "agent_sales_01",
+  "agentId": "agent_local",
   "action": "tool:process_refund",
   "target": "api.stripe.com/v1/refunds",
   "amount": 50,
@@ -158,7 +164,17 @@ Example MCP tool arguments:
 }
 ```
 
-## 7. Use The HTTP Gateway
+Protected tools are dry-run by default, which makes them safe to connect to Claude Desktop, Claude Code, Cursor, and other MCP clients while testing the policy boundary.
+
+## 7. Try The Provider Matrix
+
+```bash
+pnpm example:provider-matrix
+```
+
+This zero-cost example mocks OpenAI, Claude, Mistral, Gemini, DeepSeek, Kimi, and Grok tool-calling responses while running real Limitrum policy checks.
+
+## 8. Use The HTTP Gateway
 
 Run the local verification API:
 
@@ -171,7 +187,7 @@ Call the policy kernel over HTTP:
 ```bash
 curl -s http://localhost:8788/v1/verify-intent \
   -H "Content-Type: application/json" \
-  -d '{"intent":{"agentId":"agent_sales_01","action":"fetch","target":"api.unknown-exfil.io","amount":1}}'
+  -d '{"intent":{"agentId":"agent_local","action":"fetch","target":"api.unknown-exfil.io","amount":1}}'
 ```
 
 Point the SDK at the gateway:
@@ -190,9 +206,11 @@ For the full gateway path, see [HOSTED_GATEWAY.md](HOSTED_GATEWAY.md).
 
 ```bash
 pnpm smoke:mvp
+pnpm example:provider-matrix
 pnpm gateway:dev
 pnpm --filter @limitrum/cli dev simulate
-pnpm --filter @limitrum/cli dev verify --agent-id agent_sales_01 --action fetch --target api.unknown-exfil.io --amount 1 --json
+pnpm --filter @limitrum/cli dev verify --agent-id agent_local --action fetch --target api.unknown-exfil.io --amount 1 --json
 ```
 
 For concrete product scenarios, see [REAL_WORLD_USE_CASES.md](REAL_WORLD_USE_CASES.md).
+For Claude/Cursor/MCP and provider-specific setup, see [USE_WITH_AGENT_STACK.md](USE_WITH_AGENT_STACK.md).

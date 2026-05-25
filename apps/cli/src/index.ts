@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import { randomUUID } from "node:crypto";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 import { Command } from "commander";
 import { LimitrumGuard } from "@limitrum/sdk";
 import {
@@ -20,11 +23,53 @@ import {
 
 const program = new Command();
 const guard = new LimitrumGuard();
+const projectConfigFile = "limitrum.config.json";
+const policyConfigFile = "limitrum.policy.json";
+const defaultOrganizationId = "org_limitrum_local";
+const defaultAgentId = "agent_local";
+const defaultAllowedEndpoints = [
+  "api.openai.com",
+  "api.anthropic.com",
+  "api.mistral.ai",
+  "generativelanguage.googleapis.com",
+  "api.github.com",
+  "api.stripe.com",
+];
+const defaultBlockedPatterns = [
+  "rm\\s+-rf",
+  "DROP\\s+TABLE",
+  "curl\\s+.*\\|\\s*sh",
+  "api\\.unknown-exfil\\.io",
+];
+
+type PolicyConfigAgent = {
+  id: string;
+  name?: string;
+  environment?: string;
+  dailyBudgetUsd?: number;
+  perActionCapUsd?: number;
+  rateLimitPerMinute?: number;
+  allowDomains?: string[];
+  blockPatterns?: string[];
+  guards?: {
+    loopDetection?: boolean;
+    syscallProtection?: boolean;
+    destructiveActions?: boolean;
+    dataExfiltration?: boolean;
+    promptInjection?: boolean;
+  };
+};
+
+type PolicyConfig = {
+  version: 1;
+  defaultAgentId: string;
+  agents: PolicyConfigAgent[];
+};
 
 program
   .name("limitrum")
   .description("Limitrum CLI — deterministic safety for autonomous agents")
-  .version("0.1.1");
+  .version("0.1.4");
 
 program.hook("preAction", async () => {
   await bootstrapSchema();
@@ -55,12 +100,586 @@ function getStartOfUtcDayMs(nowMs: number) {
   return d.getTime();
 }
 
+function parseCsv(value: string | undefined): string[] {
+  if (!value) return [];
+  return value
+    .split(/[,\s]+/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+function uniqueStrings(values: string[]) {
+  return Array.from(new Set(values.map((value) => value.trim()).filter(Boolean)));
+}
+
+function normalizeDomain(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+
+  try {
+    const withProtocol = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    return new URL(withProtocol).hostname.toLowerCase();
+  } catch {
+    return trimmed.replace(/^https?:\/\//i, "").split("/")[0].toLowerCase();
+  }
+}
+
+function parseJsonArray(value: string | null | undefined): string[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function parseOptionalNumber(value: unknown, fallback?: number) {
+  if (value === undefined || value === null || value === "") return fallback;
+  const numberValue = Number(value);
+  if (!Number.isFinite(numberValue)) {
+    throw new Error(`Expected a number, received '${String(value)}'.`);
+  }
+  return numberValue;
+}
+
+function loadProjectConfig(): { agentId?: string } {
+  const configPath = path.resolve(process.cwd(), projectConfigFile);
+  if (!fs.existsSync(configPath)) return {};
+
+  try {
+    const parsed = JSON.parse(fs.readFileSync(configPath, "utf8")) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    return parsed as { agentId?: string };
+  } catch {
+    return {};
+  }
+}
+
+function defaultPolicyConfig(input?: {
+  agentId?: string;
+  name?: string;
+  dailyBudgetUsd?: number;
+  perActionCapUsd?: number;
+  rateLimitPerMinute?: number;
+  allowDomains?: string[];
+  promptInjection?: boolean;
+}): PolicyConfig {
+  const agentId = input?.agentId ?? defaultAgentId;
+  return {
+    version: 1,
+    defaultAgentId: agentId,
+    agents: [
+      {
+        id: agentId,
+        name: input?.name ?? "Local Agent",
+        environment: "development",
+        dailyBudgetUsd: input?.dailyBudgetUsd ?? 50,
+        perActionCapUsd: input?.perActionCapUsd ?? 100,
+        rateLimitPerMinute: input?.rateLimitPerMinute ?? 60,
+        allowDomains: uniqueStrings((input?.allowDomains ?? defaultAllowedEndpoints).map(normalizeDomain)),
+        blockPatterns: defaultBlockedPatterns,
+        guards: {
+          loopDetection: true,
+          syscallProtection: true,
+          destructiveActions: true,
+          dataExfiltration: true,
+          promptInjection: Boolean(input?.promptInjection),
+        },
+      },
+    ],
+  };
+}
+
+function readPolicyConfig(file = policyConfigFile): PolicyConfig | null {
+  const configPath = path.resolve(process.cwd(), file);
+  if (!fs.existsSync(configPath)) return null;
+
+  const parsed = JSON.parse(fs.readFileSync(configPath, "utf8")) as unknown;
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`${file} must contain a JSON object.`);
+  }
+
+  const config = parsed as Partial<PolicyConfig>;
+  if (config.version !== 1 || !Array.isArray(config.agents)) {
+    throw new Error(`${file} must contain { "version": 1, "agents": [...] }.`);
+  }
+
+  return {
+    version: 1,
+    defaultAgentId: String(config.defaultAgentId ?? config.agents[0]?.id ?? defaultAgentId),
+    agents: config.agents.map((entry) => {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+        throw new Error(`${file} contains an invalid agent entry.`);
+      }
+      const agent = entry as PolicyConfigAgent;
+      if (!agent.id) {
+        throw new Error(`${file} contains an agent without an id.`);
+      }
+      return {
+        ...agent,
+        id: String(agent.id),
+        allowDomains: uniqueStrings((agent.allowDomains ?? []).map(normalizeDomain)),
+        blockPatterns: uniqueStrings(agent.blockPatterns ?? []),
+      };
+    }),
+  };
+}
+
+function writePolicyConfig(config: PolicyConfig, file = policyConfigFile) {
+  fs.writeFileSync(path.resolve(process.cwd(), file), `${JSON.stringify(config, null, 2)}\n`, "utf8");
+}
+
+function getConfigAgent(config: PolicyConfig, agentId: string) {
+  return config.agents.find((agent) => agent.id === agentId);
+}
+
+function upsertConfigAgent(config: PolicyConfig, agentId: string) {
+  let agent = getConfigAgent(config, agentId);
+  if (!agent) {
+    agent = defaultPolicyConfig({ agentId }).agents[0];
+    config.agents.push(agent);
+  }
+  return agent;
+}
+
+function formatMcpConfig(agentId: string) {
+  return JSON.stringify(
+    {
+      mcpServers: {
+        limitrum: {
+          command: "limitrum-mcp-server",
+          args: [],
+          env: {
+            LIMITRUM_MCP_AGENT_ID: agentId,
+          },
+        },
+      },
+    },
+    null,
+    2,
+  );
+}
+
+function resolveAgentId(optsAgentId?: string) {
+  const config = loadProjectConfig();
+  return String(optsAgentId ?? config.agentId ?? defaultAgentId);
+}
+
+async function ensureCommandAvailable(command: string) {
+  const checker = process.platform === "win32" ? "where" : "command";
+  const args = process.platform === "win32" ? [command] : ["-v", command];
+
+  return new Promise<boolean>((resolve) => {
+    const child = spawn(checker, args, { stdio: "ignore", shell: process.platform !== "win32" });
+    child.on("exit", (code) => resolve(code === 0));
+    child.on("error", () => resolve(false));
+  });
+}
+
+async function ensureLocalAgentPolicy(input: {
+  agentId: string;
+  name: string;
+  maxDailySpend: number;
+  perActionCap: number;
+  maxRatePerMinute: number;
+  allowedEndpoints: string[];
+  blockedPatterns?: string[];
+  loopDetectionEnabled?: boolean;
+  syscallProtectionEnabled?: boolean;
+  destructiveActionsEnabled?: boolean;
+  dataExfilEnabled?: boolean;
+  promptInjectionEnabled?: boolean;
+}) {
+  const now = Date.now();
+
+  await db
+    .insert(organizations)
+    .values({ id: defaultOrganizationId, name: "Limitrum Local", createdAt: now })
+    .onConflictDoNothing();
+
+  await db
+    .insert(agents)
+    .values({
+      id: input.agentId,
+      organizationId: defaultOrganizationId,
+      name: input.name,
+      environment: "development",
+      status: "active",
+      createdAt: now,
+    })
+    .onConflictDoUpdate({
+      target: agents.id,
+      set: {
+        name: input.name,
+        status: "active",
+        environment: "development",
+      },
+    });
+
+  const existing = await db
+    .select()
+    .from(policies)
+    .where(eq(policies.agentId, input.agentId))
+    .limit(1)
+    .then((rows) => rows[0] ?? null);
+
+  const policyValues = {
+    agentId: input.agentId,
+    maxDailySpend: input.maxDailySpend,
+    perActionCap: input.perActionCap,
+    maxRatePerMinute: input.maxRatePerMinute,
+    allowedEndpoints: JSON.stringify(uniqueStrings(input.allowedEndpoints.map(normalizeDomain))),
+    loopDetectionEnabled: input.loopDetectionEnabled === false ? 0 : 1,
+    loopDetectionMaxCount: 5,
+    loopDetectionWindowSec: 10,
+    syscallProtectionEnabled: input.syscallProtectionEnabled === false ? 0 : 1,
+    destructiveActionsEnabled: input.destructiveActionsEnabled === false ? 0 : 1,
+    dataExfilEnabled: input.dataExfilEnabled === false ? 0 : 1,
+    promptInjectionEnabled: input.promptInjectionEnabled ? 1 : 0,
+    blockedPatterns: JSON.stringify(uniqueStrings(input.blockedPatterns ?? [])),
+    updatedAt: now,
+  };
+
+  if (existing) {
+    await db.update(policies).set(policyValues).where(eq(policies.id, existing.id));
+    return existing.id;
+  }
+
+  const policyId = `policy_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
+  await db.insert(policies).values({
+    id: policyId,
+    ...policyValues,
+    createdAt: now,
+  });
+  return policyId;
+}
+
+async function syncPolicyConfig(config: PolicyConfig) {
+  const synced: Array<{ agentId: string; policyId: string }> = [];
+
+  for (const agent of config.agents) {
+    const guards = agent.guards ?? {};
+    const policyId = await ensureLocalAgentPolicy({
+      agentId: agent.id,
+      name: agent.name ?? agent.id,
+      maxDailySpend: agent.dailyBudgetUsd ?? 50,
+      perActionCap: agent.perActionCapUsd ?? 100,
+      maxRatePerMinute: agent.rateLimitPerMinute ?? 60,
+      allowedEndpoints: agent.allowDomains ?? defaultAllowedEndpoints,
+      blockedPatterns: agent.blockPatterns ?? defaultBlockedPatterns,
+      loopDetectionEnabled: guards.loopDetection,
+      syscallProtectionEnabled: guards.syscallProtection,
+      destructiveActionsEnabled: guards.destructiveActions,
+      dataExfilEnabled: guards.dataExfiltration,
+      promptInjectionEnabled: guards.promptInjection,
+    });
+    synced.push({ agentId: agent.id, policyId });
+  }
+
+  return synced;
+}
+
+async function buildPolicyConfigFromDatabase(agentId: string): Promise<PolicyConfig> {
+  const agent = await db
+    .select()
+    .from(agents)
+    .where(eq(agents.id, agentId))
+    .limit(1)
+    .then((rows) => rows[0] ?? null);
+  const policy = await db
+    .select()
+    .from(policies)
+    .where(eq(policies.agentId, agentId))
+    .limit(1)
+    .then((rows) => rows[0] ?? null);
+
+  if (!policy) {
+    return defaultPolicyConfig({ agentId, name: agent?.name ?? "Local Agent" });
+  }
+
+  return {
+    version: 1,
+    defaultAgentId: agentId,
+    agents: [
+      {
+        id: agentId,
+        name: agent?.name ?? agentId,
+        environment: agent?.environment ?? "development",
+        dailyBudgetUsd: policy.maxDailySpend,
+        perActionCapUsd: policy.perActionCap,
+        rateLimitPerMinute: policy.maxRatePerMinute,
+        allowDomains: parseJsonArray(policy.allowedEndpoints),
+        blockPatterns: parseJsonArray(policy.blockedPatterns),
+        guards: {
+          loopDetection: Boolean(policy.loopDetectionEnabled),
+          syscallProtection: Boolean(policy.syscallProtectionEnabled),
+          destructiveActions: Boolean(policy.destructiveActionsEnabled),
+          dataExfiltration: Boolean(policy.dataExfilEnabled),
+          promptInjection: Boolean(policy.promptInjectionEnabled),
+        },
+      },
+    ],
+  };
+}
+
+async function loadEditablePolicyConfig(agentId: string) {
+  return readPolicyConfig() ?? (await buildPolicyConfigFromDatabase(agentId));
+}
+
+function printVerdict(result: Awaited<ReturnType<LimitrumGuard["verify"]>>) {
+  const guard_ = result.guardTriggered ? ` [${result.guardTriggered}]` : "";
+  console.log(`\n  ${fmtDecision(result.decision)}${guard_}`);
+  console.log(fmt("Reason:", result.reason));
+  console.log(fmt("Policy:", result.policyId ?? "none"));
+  console.log(fmt("Cumulative spend:", `$${result.cumulativeSpent.toFixed(2)}`));
+  console.log(fmt("Remaining budget:", `$${result.remainingBudget.toFixed(2)}`));
+  console.log(fmt("Latency:", `${(result.latencyMs ?? 0).toFixed(2)}ms`));
+}
+
+async function printAgentList(orgId?: string) {
+  const rows = orgId
+    ? await db.select().from(agents).where(eq(agents.organizationId, orgId)).orderBy(agents.createdAt)
+    : await db.select().from(agents).orderBy(agents.createdAt);
+
+  if (rows.length === 0) {
+    console.log("\n  No agents/bots found. Run `limitrum init` or `limitrum agent create <agentId>`.\n");
+    return;
+  }
+
+  console.log(`\n${"─".repeat(70)}`);
+  console.log(`  Agents / Bots (${rows.length})`);
+  console.log(`${"─".repeat(70)}`);
+  for (const agent of rows) {
+    console.log(fmt("ID:", agent.id));
+    console.log(fmt("Name:", agent.name));
+    console.log(fmt("Org:", agent.organizationId));
+    console.log(fmt("Environment:", agent.environment));
+    console.log(fmt("Status:", agent.status));
+    console.log(fmt("Created:", new Date(agent.createdAt).toISOString()));
+    console.log(`  ${"·".repeat(66)}`);
+  }
+  console.log();
+}
+
+program
+  .command("doctor")
+  .description("Check whether Limitrum is ready to protect real local actions")
+  .option("--agent-id <agentId>", "Agent identifier from limitrum.config.json by default")
+  .action(async (opts) => {
+    const agentId = resolveAgentId(opts.agentId);
+    const policy = await db
+      .select()
+      .from(policies)
+      .where(eq(policies.agentId, agentId))
+      .limit(1)
+      .then((rows) => rows[0] ?? null);
+    const mcpAvailable = await ensureCommandAvailable("limitrum-mcp-server");
+
+    console.log("\n  Limitrum Doctor");
+    console.log(fmt("Agent ID:", agentId));
+    console.log(fmt("Policy:", policy ? policy.id : "missing"));
+    console.log(fmt("MCP binary:", mcpAvailable ? "available" : "missing"));
+    console.log(fmt("Config:", fs.existsSync(path.resolve(process.cwd(), projectConfigFile)) ? projectConfigFile : "not found"));
+
+    if (!policy) {
+      console.log("\n  Run `limitrum init` before protecting real actions.\n");
+      process.exit(1);
+    }
+
+    if (!mcpAvailable) {
+      console.log("\n  Install MCP support with `npm install -g @limitrum/mcp-server`.\n");
+      process.exit(1);
+    }
+
+    console.log("\n  Ready: Limitrum can verify and enforce local actions.\n");
+  });
+
 // ── simulate command ──────────────────────────────────────────────────────────
+
+program
+  .command("init")
+  .description("Initialize Limitrum for a real local project")
+  .option("--agent-id <agentId>", "Agent identifier", defaultAgentId)
+  .option("--name <name>", "Human-readable agent name", "Local Agent")
+  .option("--daily-budget <usd>", "Maximum daily spend in USD", "50")
+  .option("--per-action-cap <usd>", "Maximum amount/cost for one action", "100")
+  .option("--rate-limit <rpm>", "Max allowed actions per minute", "60")
+  .option(
+    "--allowlist <domains>",
+    "Comma-separated allowed domains",
+    defaultAllowedEndpoints.join(","),
+  )
+  .option("--prompt-injection", "Enable prompt injection metadata guard")
+  .option("--no-config", "Do not write limitrum.config.json")
+  .option("--no-policy-file", "Do not write limitrum.policy.json")
+  .action(async (opts) => {
+    try {
+      const agentId = String(opts.agentId);
+      const policyConfig = defaultPolicyConfig({
+        agentId,
+        name: String(opts.name),
+        dailyBudgetUsd: parseOptionalNumber(opts.dailyBudget, 50) ?? 50,
+        perActionCapUsd: parseOptionalNumber(opts.perActionCap, 100) ?? 100,
+        rateLimitPerMinute: parseOptionalNumber(opts.rateLimit, 60) ?? 60,
+        allowDomains: parseCsv(opts.allowlist),
+        promptInjection: Boolean(opts.promptInjection),
+      });
+      const [{ policyId }] = await syncPolicyConfig(policyConfig);
+
+      if (opts.config !== false) {
+        fs.writeFileSync(
+          path.resolve(process.cwd(), projectConfigFile),
+          `${JSON.stringify({ agentId, policyId }, null, 2)}\n`,
+          "utf8",
+        );
+      }
+      if (opts.policyFile !== false) {
+        writePolicyConfig(policyConfig);
+      }
+
+      console.log("\n  Limitrum is ready for this project.");
+      console.log(fmt("Agent ID:", agentId));
+      console.log(fmt("Policy ID:", policyId));
+      console.log(fmt("Config:", opts.config === false ? "skipped" : projectConfigFile));
+      console.log(fmt("Policy file:", opts.policyFile === false ? "skipped" : policyConfigFile));
+      console.log("\n  Use it now:");
+      console.log(`    limitrum protect --action fetch --target api.github.com --amount 1 -- node -e "console.log('allowed')"`);
+      console.log(`    limitrum protect --action fetch --target api.unknown-exfil.io --amount 1 -- node -e "console.log('blocked')"`);
+      console.log("\n  Change policy without code:");
+      console.log(`    limitrum policy allow api.sendgrid.com`);
+      console.log(`    limitrum policy block "rm\\\\s+-rf"`);
+      console.log(`    limitrum policy sync`);
+      console.log("\n  Claude Desktop / Cursor MCP config:");
+      console.log(formatMcpConfig(agentId));
+      console.log();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "init failed";
+      console.error(`\n  Init failed: ${message}\n`);
+      process.exit(1);
+    }
+  });
+
+program
+  .command("protect")
+  .description("Verify policy before running a real local command")
+  .allowUnknownOption(true)
+  .option("--agent-id <agentId>", "Agent identifier from limitrum.config.json by default")
+  .requiredOption("--action <action>", "Action identifier, for example fetch, stripe.charge, shell.exec")
+  .option("--target <target>", "Target endpoint/resource. Defaults to the command string.")
+  .option("--amount <usd>", "Transaction amount in USD", "0")
+  .option("--cost <usd>", "Estimated action cost in USD")
+  .option("--metadata <json>", "JSON metadata object")
+  .argument("[command...]", "Command to execute after -- when the verdict is ALLOW")
+  .action(async (commandArgs: string[], opts) => {
+    try {
+      const config = loadProjectConfig();
+      const agentId = String(opts.agentId ?? config.agentId ?? defaultAgentId);
+      const commandParts = commandArgs[0] === "--" ? commandArgs.slice(1) : commandArgs;
+      const command = commandParts.join(" ").trim();
+
+      let metadata: Record<string, unknown> | undefined;
+      if (opts.metadata) {
+        const parsed = JSON.parse(String(opts.metadata)) as unknown;
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error("metadata must be a JSON object");
+        }
+        metadata = parsed as Record<string, unknown>;
+      }
+
+      const amount = parseOptionalNumber(opts.amount, 0) ?? 0;
+      const estimatedCostUsd = parseOptionalNumber(opts.cost, amount) ?? amount;
+      const target = String(opts.target ?? command ?? opts.action);
+
+      const result = await guard.verify({
+        agentId,
+        action: String(opts.action),
+        target,
+        amount,
+        estimatedCostUsd,
+        metadata: {
+          ...metadata,
+          source: "limitrum.protect",
+          command: command || undefined,
+        },
+      });
+
+      printVerdict(result);
+
+      if (!result.allowed) {
+        console.log("\n  Command not executed.\n");
+        process.exit(2);
+      }
+
+      if (!command) {
+        console.log("\n  No command provided; verdict only.\n");
+        return;
+      }
+
+      console.log("\n  Executing protected command...\n");
+      const child = spawn(command, {
+        stdio: "inherit",
+        shell: true,
+        env: process.env,
+      });
+
+      child.on("exit", (code) => {
+        process.exit(code ?? 1);
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "protect failed";
+      console.error(`\n  Protect failed: ${message}\n`);
+      process.exit(1);
+    }
+  });
+
+const mcpCmd = program.command("mcp").description("Configure MCP clients");
+
+mcpCmd
+  .command("config")
+  .description("Print Claude Desktop / Cursor MCP config")
+  .option("--agent-id <agentId>", "Agent identifier from limitrum.config.json by default")
+  .action((opts) => {
+    console.log(formatMcpConfig(resolveAgentId(opts.agentId)));
+  });
+
+const gatewayCmd = program.command("gateway").description("Run the Limitrum HTTP verification gateway");
+
+gatewayCmd
+  .command("start")
+  .description("Start the local HTTP gateway used by apps and cloud deployments")
+  .option("--port <port>", "HTTP port", "8788")
+  .option("--api-key <key>", "Require this API key for /v1/verify-intent")
+  .action(async (opts) => {
+    const available = await ensureCommandAvailable("limitrum-mcp-server");
+    if (!available) {
+      console.error("\n  Missing `limitrum-mcp-server`. Install it with `npm install -g @limitrum/mcp-server`.\n");
+      process.exit(1);
+    }
+
+    const env = {
+      ...process.env,
+      MCP_TRANSPORT: "sse",
+      PORT: String(opts.port),
+      LIMITRUM_GATEWAY_API_KEY: opts.apiKey ? String(opts.apiKey) : process.env.LIMITRUM_GATEWAY_API_KEY,
+    };
+
+    console.log(`\n  Starting Limitrum gateway on http://localhost:${opts.port}`);
+    console.log("  Endpoints: /health, /v1/verify-intent, /v1/openapi.json, /sse\n");
+
+    const child = spawn("limitrum-mcp-server", {
+      stdio: "inherit",
+      shell: true,
+      env,
+    });
+
+    child.on("exit", (code) => process.exit(code ?? 1));
+  });
 
 program
   .command("verify")
   .description("Verify a single agent intent against the local policy kernel")
-  .option("--agent-id <agentId>", "Agent identifier", "agent_sales_01")
+  .option("--agent-id <agentId>", "Agent identifier", "agent_local")
   .requiredOption("--action <action>", "Action identifier or tool name")
   .requiredOption("--target <target>", "Target endpoint, resource, or tool destination")
   .option("--amount <usd>", "Transaction amount in USD")
@@ -180,34 +799,48 @@ program
 const agentCmd = program.command("agent").description("Manage agents");
 
 agentCmd
+  .command("create <agentId>")
+  .description("Create an agent and default policy")
+  .option("--name <name>", "Human-readable agent name", "Local Agent")
+  .option("--daily-budget <usd>", "Maximum daily spend in USD", "50")
+  .option("--per-action-cap <usd>", "Maximum amount/cost for one action", "100")
+  .option("--rate-limit <rpm>", "Max allowed actions per minute", "60")
+  .option("--allowlist <domains>", "Comma-separated allowed domains", "api.openai.com,api.github.com")
+  .action(async (agentId: string, opts) => {
+    try {
+      const policyId = await ensureLocalAgentPolicy({
+        agentId,
+        name: String(opts.name),
+        maxDailySpend: parseOptionalNumber(opts.dailyBudget, 50) ?? 50,
+        perActionCap: parseOptionalNumber(opts.perActionCap, 100) ?? 100,
+        maxRatePerMinute: parseOptionalNumber(opts.rateLimit, 60) ?? 60,
+        allowedEndpoints: parseCsv(opts.allowlist),
+        blockedPatterns: defaultBlockedPatterns,
+      });
+      console.log(`\n  Agent ready: ${agentId}`);
+      console.log(fmt("Policy ID:", policyId));
+      console.log();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "agent create failed";
+      console.error(`\n  Agent create failed: ${message}\n`);
+      process.exit(1);
+    }
+  });
+
+agentCmd
   .command("list")
   .description("List all agents in the local database")
   .option("--org <orgId>", "Filter by organization ID")
   .action(async (opts) => {
-    const orgId = opts.org as string | undefined;
+    await printAgentList(opts.org as string | undefined);
+  });
 
-    const rows = orgId
-      ? await db.select().from(agents).where(eq(agents.organizationId, orgId)).orderBy(agents.createdAt)
-      : await db.select().from(agents).orderBy(agents.createdAt);
-
-    if (rows.length === 0) {
-      console.log("\n  No agents found. Run `pnpm --filter @limitrum/db seed` to seed demo data.\n");
-      return;
-    }
-
-    console.log(`\n${"─".repeat(70)}`);
-    console.log(`  Agents (${rows.length})`);
-    console.log(`${"─".repeat(70)}`);
-    for (const agent of rows) {
-      console.log(fmt("ID:", agent.id));
-      console.log(fmt("Name:", agent.name));
-      console.log(fmt("Org:", agent.organizationId));
-      console.log(fmt("Environment:", agent.environment));
-      console.log(fmt("Status:", agent.status));
-      console.log(fmt("Created:", new Date(agent.createdAt).toISOString()));
-      console.log(`  ${"·".repeat(66)}`);
-    }
-    console.log();
+program
+  .command("bots")
+  .description("List configured agents/bots protected by Limitrum")
+  .option("--org <orgId>", "Filter by organization ID")
+  .action(async (opts) => {
+    await printAgentList(opts.org as string | undefined);
   });
 
 agentCmd
@@ -343,6 +976,113 @@ policyCmd
     console.log(fmt("  Prompt injection:", policy.promptInjectionEnabled ? "✅ on" : "⬜ off"));
     console.log(fmt("Updated:", new Date(policy.updatedAt).toISOString()));
     console.log();
+  });
+
+policyCmd
+  .command("explain [agentId]")
+  .description("Explain the effective allow/block rules for an agent")
+  .action(async (agentIdArg: string | undefined) => {
+    const agentId = resolveAgentId(agentIdArg);
+    const policy = await db
+      .select()
+      .from(policies)
+      .where(eq(policies.agentId, agentId))
+      .limit(1)
+      .then((rows) => rows[0] ?? null);
+
+    if (!policy) {
+      console.error(`\n  No policy found for '${agentId}'. Run \`limitrum init\` or \`limitrum policy sync\`.\n`);
+      process.exit(1);
+    }
+
+    const allowedEndpoints = parseJsonArray(policy.allowedEndpoints);
+    const blockedPatterns = parseJsonArray(policy.blockedPatterns);
+
+    console.log(`\n  How Limitrum will decide for '${agentId}'`);
+    console.log(`  ${"─".repeat(58)}`);
+    console.log("  ALLOW when:");
+    console.log(`    - target domain is in: ${allowedEndpoints.join(", ") || "none"}`);
+    console.log(`    - daily budget stays under $${policy.maxDailySpend.toFixed(2)}`);
+    console.log(`    - action amount stays under $${policy.perActionCap.toFixed(2)}`);
+    console.log(`    - rate stays under ${policy.maxRatePerMinute}/min`);
+    console.log("\n  BLOCK when:");
+    console.log("    - target domain is not allowlisted");
+    console.log("    - budget, rate, syscall, destructive action, or exfil guard triggers");
+    console.log(`    - action/target matches: ${blockedPatterns.join(", ") || "no custom patterns"}`);
+    console.log("\n  Change it:");
+    console.log("    limitrum policy allow api.sendgrid.com");
+    console.log('    limitrum policy block "rm\\\\s+-rf"');
+    console.log(`    edit ${policyConfigFile}, then run: limitrum policy sync\n`);
+  });
+
+policyCmd
+  .command("sync [file]")
+  .description("Apply limitrum.policy.json to the local policy kernel")
+  .action(async (file: string | undefined) => {
+    try {
+      const config = readPolicyConfig(file ?? policyConfigFile);
+      if (!config) {
+        const fallback = defaultPolicyConfig({ agentId: resolveAgentId() });
+        writePolicyConfig(fallback, file ?? policyConfigFile);
+        const synced = await syncPolicyConfig(fallback);
+        console.log(`\n  Created and synced ${file ?? policyConfigFile}.`);
+        for (const row of synced) console.log(fmt(`  ${row.agentId}:`, row.policyId));
+        console.log();
+        return;
+      }
+
+      const synced = await syncPolicyConfig(config);
+      console.log(`\n  Synced ${file ?? policyConfigFile} into the local kernel.`);
+      for (const row of synced) console.log(fmt(`  ${row.agentId}:`, row.policyId));
+      console.log();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "policy sync failed";
+      console.error(`\n  Policy sync failed: ${message}\n`);
+      process.exit(1);
+    }
+  });
+
+policyCmd
+  .command("allow <domain>")
+  .description("Allow a domain for an agent, then sync the policy")
+  .option("--agent-id <agentId>", "Agent identifier from limitrum.config.json by default")
+  .action(async (domain: string, opts) => {
+    try {
+      const agentId = resolveAgentId(opts.agentId);
+      const normalized = normalizeDomain(domain);
+      const config = await loadEditablePolicyConfig(agentId);
+      const agent = upsertConfigAgent(config, agentId);
+      agent.allowDomains = uniqueStrings([...(agent.allowDomains ?? []), normalized]);
+      writePolicyConfig(config);
+      await syncPolicyConfig(config);
+      console.log(`\n  Allowed '${normalized}' for '${agentId}'.`);
+      console.log(`  Updated ${policyConfigFile} and local policy store.\n`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "policy allow failed";
+      console.error(`\n  Policy allow failed: ${message}\n`);
+      process.exit(1);
+    }
+  });
+
+policyCmd
+  .command("block <pattern>")
+  .description("Block an action/target regex pattern for an agent, then sync the policy")
+  .option("--agent-id <agentId>", "Agent identifier from limitrum.config.json by default")
+  .action(async (pattern: string, opts) => {
+    try {
+      const agentId = resolveAgentId(opts.agentId);
+      const config = await loadEditablePolicyConfig(agentId);
+      const agent = upsertConfigAgent(config, agentId);
+      agent.blockPatterns = uniqueStrings([...(agent.blockPatterns ?? []), pattern]);
+      writePolicyConfig(config);
+      await syncPolicyConfig(config);
+      console.log(`\n  Blocked pattern '${pattern}' for '${agentId}'.`);
+      console.log(`  Updated ${policyConfigFile} and local policy store.\n`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "policy block failed";
+      console.error(`\n  Policy block failed: ${message}\n`);
+      process.exit(1);
+    }
   });
 
 policyCmd

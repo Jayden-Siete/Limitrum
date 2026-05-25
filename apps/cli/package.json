@@ -1,12 +1,12 @@
 {
   "name": "@limitrum/cli",
-  "version": "0.1.1",
+  "version": "0.1.4",
   "private": false,
   "license": "MIT",
   "description": "Command-line simulator and local policy tools for Limitrum.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Jayden-Siete/Limitrum.git",
+    "url": "git+https://github.com/Jayden-Siete/Limitrum.git",
     "directory": "apps/cli"
   },
   "homepage": "https://limitrum.com",
@@ -36,8 +36,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@limitrum/db": "workspace:^0.1.1",
-    "@limitrum/sdk": "workspace:^0.1.1",
+    "@limitrum/db": "^0.1.2",
+    "@limitrum/sdk": "^0.1.4",
     "commander": "latest"
   },
   "devDependencies": {

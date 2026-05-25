@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "./client.js";
 import { bootstrapSchema } from "./migrate.js";
 import { agents, organizations, policies } from "./schema.js";
@@ -8,8 +8,8 @@ async function seed() {
   const now = Date.now();
 
   const organizationId = "org_limitrum_demo";
-  const agentId = "agent_sales_01";
-  const policyId = "policy_sales_01_strict";
+  const agentId = "agent_local";
+  const policyId = "policy_agent_local_strict";
 
   await db
     .insert(organizations)
@@ -35,7 +35,7 @@ async function seed() {
   const existingPolicy = await db
     .select()
     .from(policies)
-    .where(and(eq(policies.id, policyId), eq(policies.agentId, agentId)))
+    .where(eq(policies.id, policyId))
     .limit(1);
 
   const strictAllowlist = JSON.stringify(["api.stripe.com", "api.openai.com", "api.github.com"]);
@@ -64,6 +64,7 @@ async function seed() {
       .update(policies)
       .set({
         maxDailySpend: 50,
+        agentId,
         perActionCap: 100,
         maxRatePerMinute: 60,
         allowedEndpoints: strictAllowlist,

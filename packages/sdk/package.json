@@ -1,6 +1,6 @@
 {
   "name": "@limitrum/sdk",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": false,
   "license": "MIT",
   "description": "Policy kernel SDK for verifying autonomous AI agent actions before execution.",
@@ -50,6 +50,16 @@
       "import": "./dist/adapters/mistral.js",
       "default": "./dist/adapters/mistral.js"
     },
+    "./adapters/openai-compatible": {
+      "types": "./dist/adapters/openaiCompatible.d.ts",
+      "import": "./dist/adapters/openaiCompatible.js",
+      "default": "./dist/adapters/openaiCompatible.js"
+    },
+    "./adapters/gemini": {
+      "types": "./dist/adapters/gemini.d.ts",
+      "import": "./dist/adapters/gemini.js",
+      "default": "./dist/adapters/gemini.js"
+    },
     "./guard-tool": {
       "types": "./dist/guardTool.d.ts",
       "import": "./dist/guardTool.js",
@@ -63,7 +73,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@limitrum/db": "workspace:^0.1.1",
+    "@limitrum/db": "workspace:^0.1.2",
     "drizzle-orm": "latest",
     "zod": "latest"
   },
