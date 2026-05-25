@@ -34,7 +34,7 @@ async function main() {
   const result = await client.callTool({
     name: "limitrum_guard",
     arguments: {
-      agentId: "agent_sales_01",
+      agentId: "agent_local",
       action: "tool:process_refund",
       target: "api.openai.com/v1/chat/completions",
       amount: 5000,

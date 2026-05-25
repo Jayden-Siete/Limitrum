@@ -11,6 +11,7 @@
     "test:unit": "pnpm --filter @limitrum/tests test:unit",
     "example:protected-tool": "pnpm --filter @limitrum/example-protected-tool-call dev",
     "example:mistral-tool": "pnpm --filter @limitrum/example-mistral-tool-call dev",
+    "example:provider-matrix": "pnpm --filter @limitrum/example-provider-matrix dev",
     "db:migrate": "pnpm --filter @limitrum/db migrate",
     "db:seed": "pnpm --filter @limitrum/db seed",
     "smoke:mvp": "node scripts/mvp-smoke.mjs",

@@ -62,7 +62,7 @@ async function main() {
   });
 
   installZeroCostMock(openai);
-  const protectedOpenAI = withLimitrum(openai as unknown as any, guard, { agentId: "agent_sales_01" });
+  const protectedOpenAI = withLimitrum(openai as unknown as any, guard, { agentId: "agent_local" });
 
   const result = await protectedOpenAI.chat.completions.create({
     model: "gpt-4o-mini",

@@ -5,6 +5,8 @@ import { useTheme } from '../hooks/useTheme';
 const navLinks = [
   { label: 'Problem', href: '#problem' },
   { label: 'Solution', href: '#solution' },
+  { label: 'Integrations', href: '#integrations' },
+  { label: 'Docs', href: '#docs' },
   { label: 'Demo', href: '#demo' },
   { label: 'Guards', href: '#guards' },
   { label: 'Pricing', href: '#pricing' },

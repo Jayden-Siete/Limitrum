@@ -88,7 +88,7 @@ async function runGatewaySmoke() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         intent: {
-          agentId: "agent_sales_01",
+          agentId: "agent_local",
           action: "stripe.createCharge",
           target: "api.stripe.com/v1/charges",
           amount: 1,
@@ -105,7 +105,7 @@ async function runGatewaySmoke() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         intent: {
-          agentId: "agent_sales_01",
+          agentId: "agent_local",
           action: "fetch",
           target: "api.unknown-exfil.io",
           amount: 1,
@@ -127,22 +127,22 @@ async function runGatewaySmoke() {
 }
 
 console.log("Limitrum MVP smoke test");
-console.log("1/9 building local workspace packages");
+console.log("1/10 building local workspace packages");
 run(["--filter", "@limitrum/db", "build"]);
 run(["--filter", "@limitrum/sdk", "build"]);
 
-console.log("2/9 preparing local policy database");
+console.log("2/10 preparing local policy database");
 run(["db:migrate"]);
 run(["db:seed"]);
 
-console.log("3/9 verifying allowed intent");
+console.log("3/10 verifying allowed intent");
 const allowed = run([
   "--filter",
   "@limitrum/cli",
   "dev",
   "verify",
   "--agent-id",
-  "agent_sales_01",
+  "agent_local",
   "--action",
   "openai.chat.completions.create",
   "--target",
@@ -156,7 +156,7 @@ if (allowedVerdict.decision !== "allowed") {
   throw new Error(`Expected allowed verdict, got ${allowedVerdict.decision}: ${allowedVerdict.reason}`);
 }
 
-console.log("4/9 verifying blocked exfiltration intent");
+console.log("4/10 verifying blocked exfiltration intent");
 const blocked = run(
   [
     "--filter",
@@ -164,7 +164,7 @@ const blocked = run(
     "dev",
     "verify",
     "--agent-id",
-    "agent_sales_01",
+    "agent_local",
     "--action",
     "fetch",
     "--target",
@@ -182,20 +182,23 @@ if (blockedVerdict.decision !== "blocked" || blockedVerdict.guardTriggered !== "
   );
 }
 
-console.log("5/9 running zero-cost agent examples");
+console.log("5/10 running zero-cost agent examples");
 run(["--filter", "@limitrum/example-yolo-agent", "dev"]);
 run(["--filter", "@limitrum/example-mcp-agent", "dev"]);
 
-console.log("6/9 running protected tool-call example");
+console.log("6/10 running protected tool-call example");
 run(["example:protected-tool"]);
 
-console.log("7/9 running Mistral tool-call example");
+console.log("7/10 running Mistral tool-call example");
 run(["example:mistral-tool"]);
 
-console.log("8/9 running agent tool firewall example");
+console.log("8/10 running agent tool firewall example");
 run(["example:agent-firewall"]);
 
-console.log("9/9 running HTTP gateway verification");
+console.log("9/10 running provider matrix example");
+run(["example:provider-matrix"]);
+
+console.log("10/10 running HTTP gateway verification");
 await runGatewaySmoke();
 
 console.log("MVP smoke test passed: SDK, CLI, DB, policy kernel, adapters, MCP path, HTTP gateway, and protected tool calls are usable.");

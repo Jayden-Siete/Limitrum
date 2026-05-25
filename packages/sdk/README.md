@@ -12,7 +12,7 @@ import { LimitrumGuard, guardTool } from "@limitrum/sdk";
 const guard = new LimitrumGuard();
 
 const chargeCustomer = guardTool(guard, {
-  agentId: "agent_sales_01",
+  agentId: "agent_local",
   toolName: "stripe.createCharge",
   target: "api.stripe.com/v1/charges",
   amount: ({ input }) => input.amount,
@@ -38,11 +38,13 @@ Adapters included today:
 - `guardTool` for app-owned functions that must not execute before an allow verdict
 - `withLimitrum` for OpenAI-style `tool_calls`
 - `withLimitrumAnthropic` for Claude / Anthropic `tool_use` blocks
+- `withLimitrumGemini` for Gemini `functionCall` responses
 - `withLimitrumMistral` for Mistral function calling
+- `withLimitrumOpenAICompatible` for DeepSeek, Kimi, Grok, and custom OpenAI-compatible providers
 - `withLimitrumTool` and `withLimitrumToolkit` for LangChain tools
 
 Adapters extract risky targets from tool arguments such as `target`, `url`, `endpoint`, `domain`, `host`, and `apiUrl` before falling back to the model provider endpoint.
 
 This package is part of the Limitrum alpha MVP. I am keeping the core policy-kernel SDK open so developers can inspect how verdicts are produced before trusting it in agent workflows.
 
-See the main repository README for setup, CLI usage, MCP usage, and the open-core boundary.
+See the main repository README and `docs/USE_WITH_AGENT_STACK.md` for setup, CLI usage, MCP usage, provider-specific examples, and the open-core boundary.

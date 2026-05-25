@@ -19,9 +19,11 @@ This is the important product claim: Limitrum does not make the model safer by p
 | SDK direct call | Works | Any app that can call `LimitrumGuard.verify` before tool execution |
 | OpenAI adapter | Works | OpenAI-style `tool_calls` before the developer executes the function |
 | Claude / Anthropic adapter | Works | Claude `tool_use` blocks before the developer executes the tool |
+| Gemini adapter | Works | Gemini `functionCall` responses before the developer executes the function |
 | Mistral adapter | Works | Mistral function calls before the developer executes the function |
+| DeepSeek / Kimi / Grok adapter | Works | OpenAI-compatible `tool_calls` from provider APIs |
 | LangChain wrapper | Works | LangChain tools and toolkits before `invoke` or `call` |
-| MCP server | Works | Any MCP-compatible agent that calls `limitrum_guard` before a sensitive tool |
+| MCP server | Works | Any MCP-compatible agent that calls `limitrum_guard` or the protected MCP tools |
 
 Official tool-calling docs that match this model:
 
@@ -52,7 +54,7 @@ Example policy:
 What you can show publicly:
 
 ```bash
-pnpm --filter @limitrum/cli dev verify --agent-id agent_sales_01 --action shell.exec --target /bin/sh --amount 0 --json
+pnpm --filter @limitrum/cli dev verify --agent-id agent_local --action shell.exec --target /bin/sh --amount 0 --json
 ```
 
 Expected outcome: `BLOCK` with a syscall or destructive-action reason.
@@ -145,7 +147,7 @@ This is useful for developer tooling because MCP is a common way to connect agen
 
 Limitrum does not currently:
 
-- control ChatGPT, Claude, or Mistral consumer apps directly
+- control ChatGPT, Claude, Gemini, Grok, or Mistral consumer apps directly
 - prevent every possible bad text answer from a model
 - replace auth, RBAC, human approval, or infrastructure-level permissions
 - provide a hosted dashboard in the open-source core

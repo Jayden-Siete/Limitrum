@@ -1,6 +1,6 @@
 {
   "name": "@limitrum/db",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": false,
   "license": "MIT",
   "description": "Local SQLite/libSQL policy and audit store for Limitrum.",

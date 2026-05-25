@@ -47,6 +47,12 @@ export default function Footer() {
                 <a href="#guards" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Guards</a>
               </li>
               <li>
+                <a href="#integrations" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Integrations</a>
+              </li>
+              <li>
+                <a href="#docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Docs</a>
+              </li>
+              <li>
                 <a href="#pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
               </li>
               <li>
@@ -60,16 +66,19 @@ export default function Footer() {
             <h4 className="font-display font-semibold text-foreground mb-4 text-sm uppercase tracking-wider">Resources</h4>
             <ul className="space-y-2.5">
               <li>
-                <a href="https://github.com/Jayden-Siete/Limitrum#readme" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Documentation</a>
+                <a href="#docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Documentation</a>
               </li>
               <li>
-                <a href="https://github.com/Jayden-Siete/Limitrum/tree/dev/packages/sdk" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">API Reference</a>
+                <a href="https://github.com/Jayden-Siete/Limitrum/blob/main/docs/REAL_PRODUCT_USE.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use in a real project</a>
+              </li>
+              <li>
+                <a href="https://github.com/Jayden-Siete/Limitrum/tree/main/packages/sdk" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">API Reference</a>
               </li>
               <li>
                 <a href="https://github.com/Jayden-Siete/Limitrum" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">GitHub</a>
               </li>
               <li>
-                <a href="https://github.com/Jayden-Siete/Limitrum/blob/dev/SECURITY.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Security</a>
+                <a href="https://github.com/Jayden-Siete/Limitrum/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Security</a>
               </li>
             </ul>
           </div>

@@ -64,6 +64,14 @@ pnpm example:agent-firewall
 
 This is the best end-to-end product demo for developers. It shows `guardTool()` protecting app-owned functions, then shows OpenAI-style, Claude-style, Mistral-style, and LangChain-style tool calls going through the same policy boundary.
 
+For the broader provider matrix, run:
+
+```bash
+pnpm example:provider-matrix
+```
+
+That zero-cost example covers OpenAI, Claude, Mistral, Gemini, DeepSeek, Kimi, and Grok-shaped tool calls while still using real Limitrum policy checks.
+
 The important signal is `NOT_EXECUTED` on blocked actions. That means Limitrum returned `BLOCK` before the mocked sensitive tool ran.
 
 ## Verify One Intent
@@ -72,7 +80,7 @@ Allowed target:
 
 ```bash
 pnpm --filter @limitrum/cli dev verify \
-  --agent-id agent_sales_01 \
+  --agent-id agent_local \
   --action openai.chat.completions.create \
   --target api.openai.com/v1/chat/completions \
   --amount 1
@@ -82,7 +90,7 @@ Blocked target:
 
 ```bash
 pnpm --filter @limitrum/cli dev verify \
-  --agent-id agent_sales_01 \
+  --agent-id agent_local \
   --action fetch \
   --target api.unknown-exfil.io \
   --amount 1
@@ -92,7 +100,7 @@ JSON output for automation:
 
 ```bash
 pnpm --filter @limitrum/cli dev verify \
-  --agent-id agent_sales_01 \
+  --agent-id agent_local \
   --action fetch \
   --target api.unknown-exfil.io \
   --amount 1 \
@@ -141,11 +149,12 @@ Ready for public developer demos:
 - SDK adapters are implemented
 - CLI simulation works without model spend
 - CLI one-off verification returns allow/block verdicts
-- MCP server exposes a guard tool
+- MCP server exposes a guard tool and protected dry-run tools for HTTP fetch, shell, GitHub issues, and Stripe charge checks
 - local audit and budget behavior are testable
 - `pnpm smoke:mvp` validates the MVP path end to end
 - `pnpm example:protected-tool` shows the allow/block flow around a mocked sensitive tool call
 - `pnpm example:agent-firewall` shows the tool-call firewall path across provider-style integrations
+- `pnpm example:provider-matrix` shows the named provider path for OpenAI, Claude, Mistral, Gemini, DeepSeek, Kimi, and Grok
 
 Commercial roadmap:
 

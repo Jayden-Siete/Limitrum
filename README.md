@@ -79,7 +79,8 @@ Included here:
 - CLI simulator
 - MCP server for local tool enforcement
 - Local HTTP verification gateway compatible with `LIMITRUM_API_URL`
-- OpenAI, Anthropic, Mistral, and LangChain adapters
+- OpenAI, Anthropic, Gemini, Mistral, LangChain, and OpenAI-compatible provider adapters
+- Protected MCP tools for Claude/Cursor-style workflows
 - Zero-cost local examples and tests
 - Public marketing website
 
@@ -102,12 +103,12 @@ See [docs/COMMERCIAL_BOUNDARY.md](docs/COMMERCIAL_BOUNDARY.md) for the product b
 - **Runtime budgets**: cap daily spend, per-action cost, and request rate.
 - **Tool boundary**: block dangerous actions such as unknown domains, process spawn, destructive mutations, and data exfiltration.
 - **Audit trail**: every decision can be logged locally with the reason and guard that fired.
-- **Agent-native**: wraps OpenAI, Anthropic, Mistral, LangChain, MCP, and custom tool calls.
+- **Agent-native**: wraps OpenAI, Anthropic, Gemini, Mistral, LangChain, DeepSeek/Kimi/Grok-style OpenAI-compatible calls, MCP, and custom tool calls.
 - **Drop-in tool firewall**: `guardTool()` protects app-owned functions before they touch Stripe, GitHub, shell, databases, or internal APIs.
 
 ## Current Status
 
-Limitrum is an alpha MVP. It is ready for developers to clone, run locally, inspect, and test against real agent-tool flows. The hosted cloud product is intentionally not part of this public repo yet; this repository is the foundation and proof of the policy-kernel model.
+Limitrum is an alpha MVP. It is usable today as a local policy kernel, CLI, SDK adapter layer, MCP server, and HTTP verification gateway. The hosted cloud product is intentionally not part of this public repo yet; this repository is the foundation and proof of the policy-kernel model.
 
 The fastest way to verify that the MVP works end to end:
 
@@ -119,17 +120,25 @@ pnpm smoke:mvp
 
 If `pnpm` is not available, run `corepack enable` once or prefix the commands with `npx pnpm`.
 
-## What To Try First
+## What To Use First
 
 ```bash
-pnpm smoke:mvp
-pnpm example:agent-firewall
-pnpm gateway:dev
-pnpm --filter @limitrum/cli dev simulate
-pnpm --filter @limitrum/cli dev verify --agent-id agent_sales_01 --action fetch --target api.unknown-exfil.io --amount 1 --json
+npm install -g @limitrum/cli @limitrum/mcp-server
+limitrum init
+limitrum bots
+limitrum policy explain agent_local
+limitrum policy allow api.sendgrid.com
+limitrum policy block "rm\\s+-rf"
+limitrum protect --action fetch --target api.github.com --amount 1 -- node -e "console.log('allowed')"
+limitrum protect --action fetch --target api.unknown-exfil.io --amount 1 -- node -e "console.log('blocked')"
+limitrum doctor
 ```
 
+For the real install-and-use path, see [docs/REAL_PRODUCT_USE.md](docs/REAL_PRODUCT_USE.md).
+For dynamic bot policies and allow/block rules, see [docs/POLICY_MODEL.md](docs/POLICY_MODEL.md).
+For self-hosted cloud/API deployment, see [docs/DEPLOY_GATEWAY.md](docs/DEPLOY_GATEWAY.md).
 For the shortest integration path, see [docs/INTEGRATE_IN_5_MINUTES.md](docs/INTEGRATE_IN_5_MINUTES.md).
+For Claude/Cursor/MCP and provider-specific setup, see [docs/USE_WITH_AGENT_STACK.md](docs/USE_WITH_AGENT_STACK.md).
 For product-level examples, see [docs/REAL_WORLD_USE_CASES.md](docs/REAL_WORLD_USE_CASES.md).
 For the new tool-call firewall path, see [docs/AGENT_TOOL_FIREWALL.md](docs/AGENT_TOOL_FIREWALL.md).
 For the HTTP gateway path, see [docs/HOSTED_GATEWAY.md](docs/HOSTED_GATEWAY.md).
@@ -147,11 +156,21 @@ npm install @limitrum/sdk @limitrum/db
 For the CLI:
 
 ```bash
-npm install -D @limitrum/cli
-npx limitrum simulate --requests 4 --amount 1
+npm install -g @limitrum/cli
+limitrum init
+limitrum protect --action fetch --target api.github.com --amount 1 -- node -e "console.log('allowed')"
 ```
 
-The standalone CLI bootstraps its local tables automatically. Use the repo setup below when you want the seeded `agent_sales_01` policy and the full allow/block verification path.
+The standalone CLI bootstraps its local tables automatically in `~/.limitrum/limitrum.sqlite`. `limitrum init` creates a local agent, a policy, `limitrum.config.json`, and `limitrum.policy.json` for the current project. Developers can then change allow/block rules with `limitrum policy allow`, `limitrum policy block`, or by editing `limitrum.policy.json` and running `limitrum policy sync`.
+
+To connect Claude Desktop, Cursor, or another MCP client:
+
+```bash
+npm install -g @limitrum/mcp-server
+limitrum init
+```
+
+Then add the MCP config printed by `limitrum init` to your client. Claude/Cursor can then call `limitrum_guard` and the protected tools exposed by `@limitrum/mcp-server`.
 
 Published packages:
 
@@ -192,7 +211,7 @@ Allowed target:
 
 ```bash
 pnpm --filter @limitrum/cli dev verify \
-  --agent-id agent_sales_01 \
+  --agent-id agent_local \
   --action openai.chat.completions.create \
   --target api.openai.com/v1/chat/completions \
   --amount 1
@@ -202,7 +221,7 @@ Blocked exfiltration target:
 
 ```bash
 pnpm --filter @limitrum/cli dev verify \
-  --agent-id agent_sales_01 \
+  --agent-id agent_local \
   --action fetch \
   --target api.unknown-exfil.io \
   --amount 1
@@ -212,7 +231,7 @@ Machine-readable verdicts:
 
 ```bash
 pnpm --filter @limitrum/cli dev verify \
-  --agent-id agent_sales_01 \
+  --agent-id agent_local \
   --action fetch \
   --target api.unknown-exfil.io \
   --amount 1 \
@@ -268,6 +287,7 @@ apps/
   web/                 Public Limitrum website
   examples/
     agent-tool-firewall/
+    provider-matrix/    OpenAI, Claude, Mistral, Gemini, DeepSeek, Kimi, Grok
     yolo-agent/        Zero-cost OpenAI adapter simulation
     mcp-agent/         Zero-cost MCP client simulation
     protected-tool-call/
@@ -297,6 +317,28 @@ pnpm --filter @limitrum/mcp-server dev
 Available tool:
 
 - `limitrum_guard`: verifies an intent and returns an allow/block verdict.
+- `limitrum_http_fetch`: protected HTTP fetch.
+- `limitrum_shell_exec`: protected shell command.
+- `limitrum_github_create_issue`: protected GitHub issue creation.
+- `limitrum_stripe_create_charge`: protected Stripe charge dry-run.
+
+Claude Desktop / Cursor MCP config:
+
+```json
+{
+  "mcpServers": {
+    "limitrum": {
+      "command": "limitrum-mcp-server",
+      "args": [],
+      "env": {
+        "LIMITRUM_MCP_AGENT_ID": "agent_local"
+      }
+    }
+  }
+}
+```
+
+Protected tools are dry-run by default unless you explicitly enable execution with environment flags. See [docs/USE_WITH_AGENT_STACK.md](docs/USE_WITH_AGENT_STACK.md).
 
 SSE mode:
 
@@ -311,7 +353,7 @@ pnpm gateway:dev
 
 curl -s http://localhost:8788/v1/verify-intent \
   -H "Content-Type: application/json" \
-  -d '{"intent":{"agentId":"agent_sales_01","action":"fetch","target":"api.unknown-exfil.io","amount":1}}'
+  -d '{"intent":{"agentId":"agent_local","action":"fetch","target":"api.unknown-exfil.io","amount":1}}'
 ```
 
 SDK HTTP mode:
