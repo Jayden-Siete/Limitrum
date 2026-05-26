@@ -13,4 +13,4 @@ pnpm --filter @limitrum/db migrate
 pnpm --filter @limitrum/db seed
 ```
 
-See the main repository README for the full MVP workflow.
+See the main repository README for the full runtime-boundary workflow.

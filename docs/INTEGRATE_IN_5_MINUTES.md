@@ -2,14 +2,14 @@
 
 Limitrum sits before sensitive tool execution. Your app sends an intent, the policy kernel returns `ALLOW` or `BLOCK`, and your app only executes the tool when the verdict allows it.
 
-## 1. Run The Local MVP
+## 1. Run The Local Runtime Boundary
 
 ```bash
 git clone https://github.com/Jayden-Siete/Limitrum.git
 cd Limitrum
 corepack enable
 pnpm install
-pnpm smoke:mvp
+pnpm validate:runtime
 ```
 
 If `pnpm` is not available, run `corepack enable` once or use `npx pnpm` in place of `pnpm`.
@@ -205,12 +205,12 @@ For the full gateway path, see [HOSTED_GATEWAY.md](HOSTED_GATEWAY.md).
 ## What To Test First
 
 ```bash
-pnpm smoke:mvp
+pnpm validate:runtime
 pnpm example:provider-matrix
 pnpm gateway:dev
 pnpm --filter @limitrum/cli dev simulate
 pnpm --filter @limitrum/cli dev verify --agent-id agent_local --action fetch --target api.unknown-exfil.io --amount 1 --json
 ```
 
-For concrete product scenarios, see [REAL_WORLD_USE_CASES.md](REAL_WORLD_USE_CASES.md).
+For concrete product scenarios, see [USE_CASES.md](USE_CASES.md).
 For Claude/Cursor/MCP and provider-specific setup, see [USE_WITH_AGENT_STACK.md](USE_WITH_AGENT_STACK.md).

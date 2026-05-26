@@ -14,11 +14,11 @@
     "example:provider-matrix": "pnpm --filter @limitrum/example-provider-matrix dev",
     "db:migrate": "pnpm --filter @limitrum/db migrate",
     "db:seed": "pnpm --filter @limitrum/db seed",
-    "smoke:mvp": "node scripts/mvp-smoke.mjs",
+    "validate:runtime": "node scripts/validate-runtime-boundary.mjs",
     "example:agent-firewall": "pnpm --filter @limitrum/example-agent-tool-firewall dev",
     "gateway:dev": "pnpm --filter @limitrum/mcp-server dev:sse",
     "hosting:prepare": "node scripts/prepare-hosting.mjs",
-    "ci": "pnpm db:migrate && pnpm db:seed && pnpm --filter @limitrum/db build && pnpm --filter @limitrum/sdk build && pnpm typecheck && pnpm test:unit && pnpm build && pnpm smoke:mvp",
+    "ci": "pnpm db:migrate && pnpm db:seed && pnpm --filter @limitrum/db build && pnpm --filter @limitrum/sdk build && pnpm typecheck && pnpm test:unit && pnpm build && pnpm validate:runtime",
     "format": "turbo run format"
   },
   "devDependencies": {

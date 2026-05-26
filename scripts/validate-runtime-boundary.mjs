@@ -126,7 +126,7 @@ async function runGatewaySmoke() {
   }
 }
 
-console.log("Limitrum MVP smoke test");
+console.log("Limitrum runtime boundary validation");
 console.log("1/10 building local workspace packages");
 run(["--filter", "@limitrum/db", "build"]);
 run(["--filter", "@limitrum/sdk", "build"]);
@@ -183,7 +183,7 @@ if (blockedVerdict.decision !== "blocked" || blockedVerdict.guardTriggered !== "
 }
 
 console.log("5/10 running zero-cost agent examples");
-run(["--filter", "@limitrum/example-yolo-agent", "dev"]);
+run(["--filter", "@limitrum/example-unsafe-agent-simulation", "dev"]);
 run(["--filter", "@limitrum/example-mcp-agent", "dev"]);
 
 console.log("6/10 running protected tool-call example");
@@ -201,4 +201,4 @@ run(["example:provider-matrix"]);
 console.log("10/10 running HTTP gateway verification");
 await runGatewaySmoke();
 
-console.log("MVP smoke test passed: SDK, CLI, DB, policy kernel, adapters, MCP path, HTTP gateway, and protected tool calls are usable.");
+console.log("Runtime validation passed: SDK, CLI, DB, policy kernel, adapters, MCP path, HTTP gateway, and protected tool calls are usable.");

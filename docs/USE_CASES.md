@@ -1,4 +1,4 @@
-# Real-World Use Cases
+# Use Cases
 
 Limitrum protects the execution layer of AI agents. It does not try to control the model's text output. It sits between a model-generated tool call and the code that would actually touch money, data, infrastructure, or external APIs.
 
@@ -152,7 +152,7 @@ Limitrum does not currently:
 - replace auth, RBAC, human approval, or infrastructure-level permissions
 - provide a hosted dashboard in the open-source core
 
-The open-source MVP protects developer-owned execution paths. That is enough for real users who are building agents with tools.
+The open-source core protects developer-owned execution paths. That is enough for real users who are building agents with tools.
 
 ## Best First Public Demo
 
@@ -169,7 +169,7 @@ Use this command set:
 ```bash
 corepack enable
 pnpm install
-pnpm smoke:mvp
+pnpm validate:runtime
 pnpm example:agent-firewall
 pnpm example:protected-tool
 pnpm example:mistral-tool

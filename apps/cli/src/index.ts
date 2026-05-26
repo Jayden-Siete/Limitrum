@@ -741,22 +741,22 @@ program
 
 program
   .command("simulate")
-  .description("Run a YOLO-agent cumulative budget simulation locally (zero cost)")
+  .description("Run a cumulative budget simulation locally (zero cost)")
   .option("--agent-id <agentId>", "Agent identifier to use")
   .option("--requests <n>", "Number of requests to simulate", "12")
   .option("--amount <usd>", "Cost per request in USD", "5")
   .option("--target <url>", "Target endpoint", "api.openai.com/v1/chat/completions")
   .action(async (opts) => {
     const agentId =
-      (opts.agentId as string | undefined) ?? `agent_yolo_${randomUUID().slice(0, 8)}`;
+      (opts.agentId as string | undefined) ?? `agent_simulation_${randomUUID().slice(0, 8)}`;
     const requests = Number(opts.requests);
     const amount = Number(opts.amount);
     const target = opts.target as string;
 
-    await ensureYoloAgent(agentId, amount * requests);
+    await ensureSimulationAgent(agentId, amount * requests);
 
     console.log(`\n${"─".repeat(60)}`);
-    console.log(`  Limitrum YOLO Simulation`);
+    console.log(`  Limitrum Runtime Simulation`);
     console.log(`${"─".repeat(60)}`);
     console.log(fmt("Agent ID:", agentId));
     console.log(fmt("Budget:", `$${(amount * requests).toFixed(2)}`));
@@ -775,7 +775,7 @@ program
         target,
         amount,
         estimatedCostUsd: amount,
-        metadata: { source: "cli.simulate", mode: "yolo", iteration: i },
+        metadata: { source: "cli.simulate", mode: "simulation", iteration: i },
       });
       const latencyMs = Math.max(0.01, performance.now() - startedAt);
 
@@ -1337,7 +1337,7 @@ budgetCmd
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-async function ensureYoloAgent(agentId: string, budget: number) {
+async function ensureSimulationAgent(agentId: string, budget: number) {
   const now = Date.now();
   const organizationId = "org_limitrum_demo";
   const policyId = `policy_${agentId}`;
@@ -1353,7 +1353,7 @@ async function ensureYoloAgent(agentId: string, budget: number) {
     .values({
       id: agentId,
       organizationId,
-      name: "YOLO Agent",
+      name: "Unsafe Agent Simulation",
       environment: "development",
       status: "active",
       createdAt: now,

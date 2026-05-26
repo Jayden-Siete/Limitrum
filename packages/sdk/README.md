@@ -45,6 +45,6 @@ Adapters included today:
 
 Adapters extract risky targets from tool arguments such as `target`, `url`, `endpoint`, `domain`, `host`, and `apiUrl` before falling back to the model provider endpoint.
 
-This package is part of the Limitrum alpha MVP. I am keeping the core policy-kernel SDK open so developers can inspect how verdicts are produced before trusting it in agent workflows.
+This package is part of the Limitrum alpha developer release. I am keeping the core policy-kernel SDK open so developers can inspect how verdicts are produced before trusting it in agent workflows.
 
 See the main repository README and `docs/USE_WITH_AGENT_STACK.md` for setup, CLI usage, MCP usage, provider-specific examples, and the open-core boundary.

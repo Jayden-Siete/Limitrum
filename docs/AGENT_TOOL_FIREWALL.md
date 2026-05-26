@@ -12,7 +12,7 @@ This matters because most agent frameworks leave tool execution in the developer
 
 Limitrum protects that handoff.
 
-## What Ships In The MVP
+## What Ships In The Open-Source Core
 
 The open-source core now gives developers three integration paths:
 

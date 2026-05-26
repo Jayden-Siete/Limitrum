@@ -93,7 +93,7 @@ async function main() {
   });
 
   const text = result.choices?.[0]?.message?.content;
-  console.log("=== YOLO Agent Zero-Cost Simulation ===");
+  console.log("=== Unsafe Agent Zero-Cost Simulation ===");
   console.log("OpenAI network calls: mocked (no API spend)");
   console.log(String(text ?? "No assistant content"));
 }
