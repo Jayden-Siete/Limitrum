@@ -60,6 +60,9 @@ export const policies = sqliteTable("policies", {
   /** JSON array of additional blocked regex patterns applied to action + target */
   blockedPatterns: text("blocked_patterns").notNull().default("[]"),
 
+  /** JSON array of ordered policy rules with allow, deny, or require_approval effects */
+  policyRules: text("policy_rules").notNull().default("[]"),
+
   // -- Timestamps --------------------------------------------------
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
@@ -79,5 +82,17 @@ export const intentLogs = sqliteTable("intent_logs", {
   guardTriggered: text("guard_triggered"),
   amount: real("amount").notNull().default(0),
   estimatedCostUsd: real("estimated_cost_usd").notNull().default(0),
+  /** JSON metadata captured at decision time */
+  metadata: text("metadata").notNull().default("{}"),
+  /** Stable hash of the effective policy snapshot */
+  policyHash: text("policy_hash"),
+  /** Stable hash of the normalized intent payload */
+  intentHash: text("intent_hash"),
+  /** Stable hash of the audit event payload */
+  eventHash: text("event_hash"),
+  /** Previous event hash for this agent, used to build a tamper-evident local audit chain */
+  previousEventHash: text("previous_event_hash"),
+  /** Chain hash committing to the previous hash and current event hash */
+  chainHash: text("chain_hash"),
   createdAt: integer("created_at").notNull(),
 });

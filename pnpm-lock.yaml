@@ -21,14 +21,17 @@ importers:
   apps/cli:
     dependencies:
       '@limitrum/db':
-        specifier: ^0.1.2
-        version: 0.1.2(@types/better-sqlite3@7.6.13)(better-sqlite3@12.6.2)
+        specifier: workspace:^0.1.5
+        version: link:../../packages/db
       '@limitrum/sdk':
-        specifier: ^0.1.4
-        version: 0.1.4(@libsql/client@0.17.3)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.6.2)
+        specifier: workspace:^0.1.6
+        version: link:../../packages/sdk
       commander:
         specifier: latest
         version: 14.0.3
+      yaml:
+        specifier: ^2.9.0
+        version: 2.9.0
     devDependencies:
       '@types/node':
         specifier: latest
@@ -157,7 +160,7 @@ importers:
         specifier: latest
         version: 2.0.4(hono@4.12.23)
       '@limitrum/sdk':
-        specifier: workspace:^0.1.4
+        specifier: workspace:^0.1.6
         version: link:../../packages/sdk
       '@modelcontextprotocol/sdk':
         specifier: latest
@@ -346,7 +349,7 @@ importers:
         version: 19.2.3(@types/react@19.2.14)
       '@vitejs/plugin-react':
         specifier: ^5.1.1
-        version: 5.2.0(vite@7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3))
+        version: 5.2.0(vite@7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)(yaml@2.9.0))
       autoprefixer:
         specifier: ^10.4.23
         version: 10.5.0(postcss@8.5.6)
@@ -364,16 +367,16 @@ importers:
         version: 16.5.0
       kimi-plugin-inspect-react:
         specifier: ^1.0.3
-        version: 1.0.3(vite@7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3))
+        version: 1.0.3(vite@7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)(yaml@2.9.0))
       postcss:
         specifier: ^8.5.6
         version: 8.5.6
       tailwindcss:
         specifier: ^3.4.19
-        version: 3.4.19(tsx@4.22.3)
+        version: 3.4.19(tsx@4.22.3)(yaml@2.9.0)
       tailwindcss-animate:
         specifier: ^1.0.7
-        version: 1.0.7(tailwindcss@3.4.19(tsx@4.22.3))
+        version: 1.0.7(tailwindcss@3.4.19(tsx@4.22.3)(yaml@2.9.0))
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
@@ -385,7 +388,7 @@ importers:
         version: 8.59.1(eslint@9.39.3(jiti@1.21.7))(typescript@5.9.3)
       vite:
         specifier: ^7.2.4
-        version: 7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)
+        version: 7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)(yaml@2.9.0)
 
   packages/db:
     dependencies:
@@ -409,7 +412,7 @@ importers:
   packages/sdk:
     dependencies:
       '@limitrum/db':
-        specifier: workspace:^0.1.2
+        specifier: workspace:^0.1.5
         version: link:../db
       drizzle-orm:
         specifier: 0.45.1
@@ -1667,12 +1670,6 @@ packages:
     resolution: {integrity: sha512-4/0CvEdhi6+KjMxMaVbFM2n2Z44escBRoEYpR+gZg64DdetzGnYm8mcNLcoySaDJZNaBd6wz5DNdgRmcI4hXcg==}
     cpu: [x64]
     os: [win32]
-
-  '@limitrum/db@0.1.2':
-    resolution: {integrity: sha512-0Qzg8e7TW2rFaDo9JLQcImvtjSxbiFOXMVJMllGRZTcIWY+ai0igkcZTprwayPz5sl2T+1YKTfcCN9h1xdW5Dg==}
-
-  '@limitrum/sdk@0.1.4':
-    resolution: {integrity: sha512-o1eCjTgV5EJjYGVeM98s/2CXLoepBYca9IBbp6CGsSZHTrJpReuXUTZJch7jZ6b7DScwfUWKmjzphbaj+AXR/w==}
 
   '@modelcontextprotocol/sdk@1.29.0':
     resolution: {integrity: sha512-zo37mZA9hJWpULgkRpowewez1y6ML5GsXJPY8FI0tBBCd77HEvza4jDqRKOXgHNn867PVGCyTdzqpz0izu5ZjQ==}
@@ -4688,6 +4685,11 @@ packages:
   yallist@3.1.1:
     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
 
+  yaml@2.9.0:
+    resolution: {integrity: sha512-2AvhNX3mb8zd6Zy7INTtSpl1F15HW6Wnqj0srWlkKLcpYl/gMIMJiyuGq2KeI2YFxUPjdlB+3Lc10seMLtL4cA==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
   yocto-queue@0.1.0:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
@@ -5889,80 +5891,6 @@ snapshots:
   '@libsql/win32-x64-msvc@0.5.29':
     optional: true
 
-  '@limitrum/db@0.1.2(@types/better-sqlite3@7.6.13)(better-sqlite3@12.6.2)':
-    dependencies:
-      '@libsql/client': 0.17.3
-      drizzle-orm: 0.45.1(@libsql/client@0.17.3)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.6.2)
-    transitivePeerDependencies:
-      - '@aws-sdk/client-rds-data'
-      - '@cloudflare/workers-types'
-      - '@electric-sql/pglite'
-      - '@libsql/client-wasm'
-      - '@neondatabase/serverless'
-      - '@op-engineering/op-sqlite'
-      - '@opentelemetry/api'
-      - '@planetscale/database'
-      - '@prisma/client'
-      - '@tidbcloud/serverless'
-      - '@types/better-sqlite3'
-      - '@types/pg'
-      - '@types/sql.js'
-      - '@upstash/redis'
-      - '@vercel/postgres'
-      - '@xata.io/client'
-      - better-sqlite3
-      - bufferutil
-      - bun-types
-      - expo-sqlite
-      - gel
-      - knex
-      - kysely
-      - mysql2
-      - pg
-      - postgres
-      - prisma
-      - sql.js
-      - sqlite3
-      - utf-8-validate
-
-  '@limitrum/sdk@0.1.4(@libsql/client@0.17.3)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.6.2)':
-    dependencies:
-      '@limitrum/db': 0.1.2(@types/better-sqlite3@7.6.13)(better-sqlite3@12.6.2)
-      drizzle-orm: 0.45.1(@libsql/client@0.17.3)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.6.2)
-      zod: 4.4.3
-    transitivePeerDependencies:
-      - '@aws-sdk/client-rds-data'
-      - '@cloudflare/workers-types'
-      - '@electric-sql/pglite'
-      - '@libsql/client'
-      - '@libsql/client-wasm'
-      - '@neondatabase/serverless'
-      - '@op-engineering/op-sqlite'
-      - '@opentelemetry/api'
-      - '@planetscale/database'
-      - '@prisma/client'
-      - '@tidbcloud/serverless'
-      - '@types/better-sqlite3'
-      - '@types/pg'
-      - '@types/sql.js'
-      - '@upstash/redis'
-      - '@vercel/postgres'
-      - '@xata.io/client'
-      - better-sqlite3
-      - bufferutil
-      - bun-types
-      - expo-sqlite
-      - gel
-      - knex
-      - kysely
-      - mysql2
-      - pg
-      - postgres
-      - prisma
-      - sql.js
-      - sqlite3
-      - utf-8-validate
-
   '@modelcontextprotocol/sdk@1.29.0(zod@4.4.3)':
     dependencies:
       '@hono/node-server': 1.19.9(hono@4.12.3)
@@ -6941,7 +6869,7 @@ snapshots:
       '@typescript-eslint/types': 8.59.1
       eslint-visitor-keys: 5.0.1
 
-  '@vitejs/plugin-react@5.2.0(vite@7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3))':
+  '@vitejs/plugin-react@5.2.0(vite@7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)(yaml@2.9.0))':
     dependencies:
       '@babel/core': 7.29.0
       '@babel/plugin-transform-react-jsx-self': 7.27.1(@babel/core@7.29.0)
@@ -6949,7 +6877,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-rc.3
       '@types/babel__core': 7.20.5
       react-refresh: 0.18.0
-      vite: 7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)
+      vite: 7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)(yaml@2.9.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -7930,7 +7858,7 @@ snapshots:
     dependencies:
       json-buffer: 3.0.1
 
-  kimi-plugin-inspect-react@1.0.3(vite@7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)):
+  kimi-plugin-inspect-react@1.0.3(vite@7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)(yaml@2.9.0)):
     dependencies:
       '@babel/core': 7.29.0
       '@babel/plugin-proposal-decorators': 7.29.0(@babel/core@7.29.0)
@@ -7939,7 +7867,7 @@ snapshots:
       '@babel/preset-typescript': 7.28.5(@babel/core@7.29.0)
       '@babel/types': 7.29.0
       magic-string: 0.30.21
-      vite: 7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)
+      vite: 7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)(yaml@2.9.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -8225,13 +8153,14 @@ snapshots:
       camelcase-css: 2.0.1
       postcss: 8.5.6
 
-  postcss-load-config@6.0.1(jiti@1.21.7)(postcss@8.5.6)(tsx@4.22.3):
+  postcss-load-config@6.0.1(jiti@1.21.7)(postcss@8.5.6)(tsx@4.22.3)(yaml@2.9.0):
     dependencies:
       lilconfig: 3.1.3
     optionalDependencies:
       jiti: 1.21.7
       postcss: 8.5.6
       tsx: 4.22.3
+      yaml: 2.9.0
 
   postcss-nested@6.2.0(postcss@8.5.6):
     dependencies:
@@ -8654,11 +8583,11 @@ snapshots:
 
   tailwind-merge@3.5.0: {}
 
-  tailwindcss-animate@1.0.7(tailwindcss@3.4.19(tsx@4.22.3)):
+  tailwindcss-animate@1.0.7(tailwindcss@3.4.19(tsx@4.22.3)(yaml@2.9.0)):
     dependencies:
-      tailwindcss: 3.4.19(tsx@4.22.3)
+      tailwindcss: 3.4.19(tsx@4.22.3)(yaml@2.9.0)
 
-  tailwindcss@3.4.19(tsx@4.22.3):
+  tailwindcss@3.4.19(tsx@4.22.3)(yaml@2.9.0):
     dependencies:
       '@alloc/quick-lru': 5.2.0
       arg: 5.0.2
@@ -8677,7 +8606,7 @@ snapshots:
       postcss: 8.5.6
       postcss-import: 15.1.0(postcss@8.5.6)
       postcss-js: 4.1.0(postcss@8.5.6)
-      postcss-load-config: 6.0.1(jiti@1.21.7)(postcss@8.5.6)(tsx@4.22.3)
+      postcss-load-config: 6.0.1(jiti@1.21.7)(postcss@8.5.6)(tsx@4.22.3)(yaml@2.9.0)
       postcss-nested: 6.2.0(postcss@8.5.6)
       postcss-selector-parser: 6.1.2
       resolve: 1.22.11
@@ -8899,7 +8828,7 @@ snapshots:
       fsevents: 2.3.3
       lightningcss: 1.31.1
 
-  vite@7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3):
+  vite@7.3.2(@types/node@24.12.2)(jiti@1.21.7)(lightningcss@1.31.1)(tsx@4.22.3)(yaml@2.9.0):
     dependencies:
       esbuild: 0.27.3
       fdir: 6.5.0(picomatch@4.0.3)
@@ -8913,6 +8842,7 @@ snapshots:
       jiti: 1.21.7
       lightningcss: 1.31.1
       tsx: 4.22.3
+      yaml: 2.9.0
 
   vitest@2.1.9(@types/node@25.9.1)(lightningcss@1.31.1):
     dependencies:
@@ -8977,6 +8907,8 @@ snapshots:
   ws@8.19.0: {}
 
   yallist@3.1.1: {}
+
+  yaml@2.9.0: {}
 
   yocto-queue@0.1.0: {}
 

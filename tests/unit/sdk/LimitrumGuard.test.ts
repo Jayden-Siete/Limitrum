@@ -180,6 +180,60 @@ describe("LimitrumGuard", () => {
     });
   });
 
+  describe("policy rules", () => {
+    it("blocks matching deny rules before tool execution", async () => {
+      const policy = makeMockPolicy({
+        maxDailySpend: 1000,
+        policyRules: JSON.stringify([
+          {
+            name: "deny-private-exfil",
+            effect: "deny",
+            match: { domains: ["private.example.com"] },
+          },
+        ]),
+      });
+      setupDbMocks(policy);
+      const result = await guard.verify(makeMockIntent({ target: "private.example.com" }));
+      expect(result.allowed).toBe(false);
+      expect(result.guardTriggered).toBe("rule:deny-private-exfil");
+    });
+
+    it("requires approval metadata when a rule requests approval", async () => {
+      const policy = makeMockPolicy({
+        maxDailySpend: 1000,
+        policyRules: JSON.stringify([
+          {
+            name: "large-payment-approval",
+            effect: "require_approval",
+            match: { domains: ["api.stripe.com"], amountGte: 500 },
+          },
+        ]),
+      });
+      setupDbMocks(policy);
+      const blocked = await guard.verify(
+        makeMockIntent({ target: "api.stripe.com", amount: 800 }),
+      );
+      expect(blocked.allowed).toBe(false);
+      expect(blocked.guardTriggered).toBe("approval-required");
+
+      setupDbMocks(policy);
+      const allowed = await guard.verify(
+        makeMockIntent({
+          target: "api.stripe.com",
+          amount: 800,
+          metadata: {
+            approval: {
+              approved: true,
+              approvedBy: "owner@example.com",
+              approvalId: "approval_123",
+            },
+          },
+        }),
+      );
+      expect(allowed.allowed).toBe(true);
+    });
+  });
+
   // ── Syscall protection guard ────────────────────────────────────────────────
 
   describe("syscall-protection guard", () => {

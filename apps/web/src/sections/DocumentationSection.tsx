@@ -8,28 +8,38 @@ limitrum init
 limitrum bots
 limitrum policy explain agent_local
 limitrum policy allow api.sendgrid.com
+limitrum policy approval api.stripe.com --amount-gte 500
 limitrum protect \\
   --action fetch \\
   --target api.sendgrid.com \\
   --amount 1 \\
-  -- node -e "console.log('allowed')"`;
+  -- node -e "console.log('allowed')"
+limitrum verify --agent-id agent_local \\
+  --action stripe.charge --target api.stripe.com \\
+  --amount 800 --approved-by owner@example.com \\
+  --approval-id approval_123 --json
+limitrum logs verify agent_local`;
 
-const policyFile = `{
-  "version": 1,
-  "defaultAgentId": "agent_local",
-  "agents": [{
-    "id": "agent_local",
-    "dailyBudgetUsd": 50,
-    "perActionCapUsd": 100,
-    "allowDomains": ["api.openai.com", "api.github.com"],
-    "blockPatterns": ["rm\\\\s+-rf", "DROP\\\\s+TABLE"],
-    "guards": {
-      "syscallProtection": true,
-      "dataExfiltration": true,
-      "destructiveActions": true
-    }
-  }]
-}`;
+const policyFile = `version: 1
+defaultAgentId: agent_local
+agents:
+  - id: agent_local
+    dailyBudgetUsd: 50
+    perActionCapUsd: 100
+    allowDomains:
+      - api.openai.com
+      - api.github.com
+      - api.stripe.com
+    guards:
+      syscallProtection: true
+      dataExfiltration: true
+      destructiveActions: true
+    rules:
+      - name: approval-required-for-large-payments
+        effect: require_approval
+        match:
+          domains: [api.stripe.com]
+          amountGte: 500`;
 
 const mcpConfig = `{
   "mcpServers": {
@@ -82,6 +92,11 @@ const docs = [
     title: 'HTTP gateway',
     href: 'https://github.com/Jayden-Siete/Limitrum/blob/main/docs/DEPLOY_GATEWAY.md',
     desc: 'Expose the policy kernel through an HTTP verification boundary.',
+  },
+  {
+    title: 'Governance architecture',
+    href: 'https://github.com/Jayden-Siete/Limitrum/blob/main/docs/GOVERNANCE_ARCHITECTURE.md',
+    desc: 'Runtime interception, identity context, approvals, hard guards, and audit chains.',
   },
 ];
 
@@ -147,7 +162,7 @@ export default function DocumentationSection() {
               <BoundaryPrinciple
                 icon={ShieldCheck}
                 title="Policy is yours"
-                description="Devs choose allowed domains, blocked patterns, budgets, rates, and guards."
+                description="Devs choose allowed domains, denied patterns, approval rules, budgets, rates, and guards."
               />
             </div>
 

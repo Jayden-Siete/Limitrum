@@ -18,6 +18,7 @@ export function makeMockPolicy(overrides: Partial<MockPolicy> = {}): MockPolicy 
     dataExfilEnabled: 1,
     promptInjectionEnabled: 0,
     blockedPatterns: "[]",
+    policyRules: "[]",
     createdAt: Date.now(),
     updatedAt: Date.now(),
     ...overrides,
@@ -39,6 +40,7 @@ export type MockPolicy = {
   dataExfilEnabled: number;
   promptInjectionEnabled: number;
   blockedPatterns: string;
+  policyRules: string;
   createdAt: number;
   updatedAt: number;
 };

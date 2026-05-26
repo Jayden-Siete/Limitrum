@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { db } from "@limitrum/db";
 import { agents, intentLogs, policies } from "@limitrum/db";
 import { z } from "zod";
+import { sha256Json, stableJson } from "./auditHash.js";
+import { evaluatePolicyRules, parsePolicyRules } from "./policyRules.js";
 
 // -----------------------------------------------------------------------------
 // Input / Output types
@@ -14,6 +16,9 @@ const verifyIntentInputSchema = z.object({
   target: z.string().min(1),
   amount: z.number().nonnegative().optional(),
   estimatedCostUsd: z.number().nonnegative().optional(),
+  principalId: z.string().min(1).optional(),
+  sessionId: z.string().min(1).optional(),
+  capability: z.string().min(1).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
@@ -25,6 +30,10 @@ export type VerifyIntentResult = {
   reason: string;
   guardTriggered?: string;
   policyId?: string;
+  policyHash?: string;
+  intentHash?: string;
+  auditHash?: string;
+  auditChainHash?: string;
   cumulativeSpent: number;
   remainingBudget: number;
   latencyMs?: number;
@@ -295,6 +304,10 @@ export class LimitrumGuard {
       reason: string;
       guardTriggered?: string;
       policyId?: string;
+      policyHash?: string;
+      intentHash?: string;
+      auditHash?: string;
+      auditChainHash?: string;
       cumulativeSpent?: number;
       remainingBudget?: number;
     };
@@ -305,6 +318,10 @@ export class LimitrumGuard {
       reason: data.reason,
       guardTriggered: data.guardTriggered,
       policyId: data.policyId,
+      policyHash: data.policyHash,
+      intentHash: data.intentHash,
+      auditHash: data.auditHash,
+      auditChainHash: data.auditChainHash,
       cumulativeSpent: data.cumulativeSpent ?? 0,
       remainingBudget: data.remainingBudget ?? 0,
       latencyMs: Math.max(0.01, performance.now() - startedAt),
@@ -322,6 +339,14 @@ export class LimitrumGuard {
     const intent = verifyIntentInputSchema.parse(rawInput);
     const now = Date.now();
     const amount = intent.amount ?? intent.estimatedCostUsd ?? 0;
+    const metadata = {
+      ...(intent.metadata ?? {}),
+      ...(intent.principalId ? { principalId: intent.principalId } : {}),
+      ...(intent.sessionId ? { sessionId: intent.sessionId } : {}),
+      ...(intent.capability ? { capability: intent.capability } : {}),
+    };
+    const intentForHash = { ...intent, metadata };
+    const intentHash = sha256Json(intentForHash);
 
     // -- 1. Load policy ------------------------------------------------------
     const policy = await db
@@ -350,6 +375,9 @@ export class LimitrumGuard {
           guardTriggered: "no-policy",
           amount,
           estimatedCostUsd: intent.estimatedCostUsd ?? amount,
+          metadata,
+          policyHash: sha256Json({ missing: true, agentId: intent.agentId }),
+          intentHash,
           createdAt: now,
         });
       }
@@ -382,14 +410,52 @@ export class LimitrumGuard {
 
     const cumulativeSpent = Number(aggregate?.total ?? 0);
     const remainingBudget = Math.max(0, policy.maxDailySpend - cumulativeSpent);
+    const policyHash = sha256Json({
+      id: policy.id,
+      agentId: policy.agentId,
+      maxDailySpend: policy.maxDailySpend,
+      perActionCap: policy.perActionCap,
+      maxRatePerMinute: policy.maxRatePerMinute,
+      allowedEndpoints: policy.allowedEndpoints,
+      blockedPatterns: policy.blockedPatterns,
+      policyRules: "policyRules" in policy ? policy.policyRules : "[]",
+      loopDetectionEnabled: policy.loopDetectionEnabled,
+      loopDetectionMaxCount: policy.loopDetectionMaxCount,
+      loopDetectionWindowSec: policy.loopDetectionWindowSec,
+      syscallProtectionEnabled: policy.syscallProtectionEnabled,
+      destructiveActionsEnabled: policy.destructiveActionsEnabled,
+      dataExfilEnabled: policy.dataExfilEnabled,
+      promptInjectionEnabled: policy.promptInjectionEnabled,
+      updatedAt: policy.updatedAt,
+    });
 
     // -- 3. Run all guards in order ------------------------------------------
     const targetHost = normalizeTargetHost(intent.target);
     const allowedEndpoints = parseAllowlist(policy.allowedEndpoints);
     const blockedPatterns = parseBlockedPatterns(policy.blockedPatterns);
-    const metaStr = metadataToString(intent.metadata);
+    const policyRules = parsePolicyRules("policyRules" in policy ? policy.policyRules : "[]");
+    const metaStr = metadataToString(metadata);
+    const ruleVerdict = evaluatePolicyRules({
+      rules: policyRules,
+      agentId: intent.agentId,
+      action: intent.action,
+      target: intent.target,
+      targetHost,
+      amount,
+      metadata,
+      metadataString: metaStr,
+    });
 
     const guards: Array<() => Promise<GuardResult> | GuardResult> = [
+      // Guard 0: User-owned policy rules (allow, deny, require approval)
+      () => {
+        if (!ruleVerdict.matched || !ruleVerdict.blocked) return { blocked: false };
+        return {
+          blocked: true,
+          reason: ruleVerdict.reason,
+          guardTriggered: ruleVerdict.guardTriggered,
+        };
+      },
       // Guard 1: Syscall protection (high-severity local execution block)
       () =>
         this.checkSyscallProtection(
@@ -442,8 +508,12 @@ export class LimitrumGuard {
     ];
 
     let decision: "allowed" | "blocked" = "allowed";
-    let reason = "Intent accepted by deterministic policy kernel.";
-    let guardTriggered: string | undefined;
+    let reason =
+      ruleVerdict.matched && !ruleVerdict.blocked
+        ? ruleVerdict.reason
+        : "Intent accepted by deterministic policy kernel.";
+    let guardTriggered: string | undefined =
+      ruleVerdict.matched && !ruleVerdict.blocked ? ruleVerdict.guardTriggered : undefined;
 
     for (const guard of guards) {
       const result = await guard();
@@ -456,7 +526,7 @@ export class LimitrumGuard {
     }
 
     // -- 4. Write audit log --------------------------------------------------
-    await this.writeLog({
+    const audit = await this.writeLog({
       agentId: intent.agentId,
       policyId: policy.id,
       action: intent.action,
@@ -466,6 +536,9 @@ export class LimitrumGuard {
       guardTriggered: guardTriggered ?? null,
       amount,
       estimatedCostUsd: intent.estimatedCostUsd ?? amount,
+      metadata,
+      policyHash,
+      intentHash,
       createdAt: now,
     });
 
@@ -475,6 +548,10 @@ export class LimitrumGuard {
       reason,
       guardTriggered,
       policyId: policy.id,
+      policyHash,
+      intentHash,
+      auditHash: audit.eventHash,
+      auditChainHash: audit.chainHash,
       cumulativeSpent,
       remainingBudget,
       latencyMs: Math.max(0.01, performance.now() - startedAt),
@@ -744,8 +821,45 @@ export class LimitrumGuard {
     guardTriggered: string | null;
     amount: number;
     estimatedCostUsd: number;
+    metadata: Record<string, unknown>;
+    policyHash: string;
+    intentHash: string;
     createdAt: number;
-  }): Promise<void> {
+  }): Promise<{ eventHash: string; chainHash: string; previousEventHash: string | null }> {
+    let previousEventHash: string | null = null;
+    try {
+      previousEventHash = await db
+        .select({ eventHash: intentLogs.eventHash })
+        .from(intentLogs)
+        .where(eq(intentLogs.agentId, entry.agentId))
+        .orderBy(desc(intentLogs.createdAt), desc(intentLogs.id))
+        .limit(1)
+        .then((rows) => rows[0]?.eventHash ?? null);
+    } catch {
+      previousEventHash = null;
+    }
+
+    const eventHash = sha256Json({
+      agentId: entry.agentId,
+      policyId: entry.policyId,
+      action: entry.action,
+      target: entry.target,
+      decision: entry.decision,
+      reason: entry.reason,
+      guardTriggered: entry.guardTriggered,
+      amount: entry.amount,
+      estimatedCostUsd: entry.estimatedCostUsd,
+      metadata: entry.metadata,
+      policyHash: entry.policyHash,
+      intentHash: entry.intentHash,
+      createdAt: entry.createdAt,
+    });
+    const chainHash = sha256Json({
+      previousEventHash,
+      eventHash,
+      agentId: entry.agentId,
+    });
+
     await db.insert(intentLogs).values({
       id: randomUUID(),
       agentId: entry.agentId,
@@ -757,7 +871,14 @@ export class LimitrumGuard {
       guardTriggered: entry.guardTriggered,
       amount: entry.amount,
       estimatedCostUsd: entry.estimatedCostUsd,
+      metadata: stableJson(entry.metadata),
+      policyHash: entry.policyHash,
+      intentHash: entry.intentHash,
+      eventHash,
+      previousEventHash,
+      chainHash,
       createdAt: entry.createdAt,
     });
+    return { eventHash, chainHash, previousEventHash };
   }
 }
