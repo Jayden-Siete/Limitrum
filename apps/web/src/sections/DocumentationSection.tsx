@@ -8,7 +8,11 @@ limitrum init
 limitrum bots
 limitrum policy explain agent_local
 limitrum policy allow api.sendgrid.com
-limitrum protect --action fetch --target api.sendgrid.com --amount 1 -- node -e "console.log('allowed')"`;
+limitrum protect \\
+  --action fetch \\
+  --target api.sendgrid.com \\
+  --amount 1 \\
+  -- node -e "console.log('allowed')"`;
 
 const policyFile = `{
   "version": 1,
@@ -66,7 +70,7 @@ const docs = [
   },
   {
     title: 'Real project use',
-    href: 'https://github.com/Jayden-Siete/Limitrum/blob/main/docs/REAL_PRODUCT_USE.md',
+    href: 'https://github.com/Jayden-Siete/Limitrum/blob/main/docs/GETTING_STARTED.md',
     desc: 'Install Limitrum and protect real local commands, MCP tools, and SDK functions.',
   },
   {
@@ -83,14 +87,36 @@ const docs = [
 
 function CodeBlock({ value }: { value: string }) {
   return (
-    <div className="rounded-lg border border-border bg-background/80 overflow-hidden">
+    <div className="rounded-xl border border-border bg-background/80 overflow-hidden">
       <div className="flex items-center gap-2 px-4 py-3 border-b border-border text-xs text-muted-foreground font-mono">
         <Terminal className="w-3.5 h-3.5" />
         copy into your project
       </div>
-      <pre className="p-4 overflow-x-auto text-xs md:text-sm font-mono leading-relaxed text-muted-foreground">
+      <pre className="p-4 overflow-x-auto whitespace-pre-wrap break-words text-xs md:text-sm font-mono leading-relaxed text-muted-foreground">
         <code>{value}</code>
       </pre>
+    </div>
+  );
+}
+
+function BoundaryPrinciple({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: typeof Bot;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="flex items-start gap-4 rounded-xl border border-border bg-card/70 p-4">
+      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-limitrum-steel/20 bg-limitrum-steel/10">
+        <Icon className="h-4 w-4 text-limitrum-steel" />
+      </div>
+      <div className="min-w-0">
+        <div className="font-display text-base font-semibold leading-tight text-foreground">{title}</div>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p>
+      </div>
     </div>
   );
 }
@@ -99,7 +125,7 @@ export default function DocumentationSection() {
   return (
     <section id="docs" className="relative section-padding">
       <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-[0.86fr_1.14fr] gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[0.78fr_1.22fr] gap-12 items-start">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-limitrum-steel/10 border border-limitrum-steel/20 text-limitrum-steel text-xs font-medium mb-6">
               <BookOpen className="w-3 h-3" />
@@ -112,29 +138,17 @@ export default function DocumentationSection() {
               Limitrum is useful when it sits in the execution path. A model proposes a tool call, your app sends the intent to the policy kernel, and the tool only runs when Limitrum returns ALLOW.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
-              <Card className="bg-card/70 border-border">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-base">
-                    <Bot className="w-4 h-4 text-limitrum-steel" />
-                    Bots are dynamic
-                  </CardTitle>
-                  <CardDescription>
-                    A bot is any agent identity: Claude MCP, billing agent, ops agent, or your app worker.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-              <Card className="bg-card/70 border-border">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-base">
-                    <ShieldCheck className="w-4 h-4 text-limitrum-steel" />
-                    Policy is yours
-                  </CardTitle>
-                  <CardDescription>
-                    Devs choose allowed domains, blocked patterns, budgets, rates, and guards.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+            <div className="grid grid-cols-1 gap-3 mb-8">
+              <BoundaryPrinciple
+                icon={Bot}
+                title="Bots are dynamic"
+                description="A bot is any agent identity: Claude MCP, billing agent, ops agent, or your app worker."
+              />
+              <BoundaryPrinciple
+                icon={ShieldCheck}
+                title="Policy is yours"
+                description="Devs choose allowed domains, blocked patterns, budgets, rates, and guards."
+              />
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
@@ -145,7 +159,7 @@ export default function DocumentationSection() {
                 </a>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <a href="https://github.com/Jayden-Siete/Limitrum/blob/main/docs/REAL_PRODUCT_USE.md" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/Jayden-Siete/Limitrum/blob/main/docs/GETTING_STARTED.md" target="_blank" rel="noopener noreferrer">
                   Full docs
                   <ArrowRight data-icon="inline-end" />
                 </a>
@@ -185,7 +199,7 @@ export default function DocumentationSection() {
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_0.72fr] gap-6 mt-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-10">
           <Card className="bg-card/70 border-border">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">

@@ -132,7 +132,7 @@ importers:
         specifier: latest
         version: 6.0.3
 
-  apps/examples/yolo-agent:
+  apps/examples/unsafe-agent-simulation:
     dependencies:
       '@limitrum/sdk':
         specifier: workspace:*

@@ -1,5 +1,5 @@
 {
-  "name": "@limitrum/example-yolo-agent",
+  "name": "@limitrum/example-unsafe-agent-simulation",
   "version": "0.1.1",
   "private": true,
   "type": "module",

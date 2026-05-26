@@ -1,4 +1,4 @@
-# How Limitrum Works And How To Test It
+# Architecture And Validation
 
 Limitrum is a policy kernel for autonomous AI agents.
 
@@ -138,10 +138,10 @@ pnpm test:unit
 pnpm typecheck
 pnpm lint
 pnpm build
-pnpm smoke:mvp
+pnpm validate:runtime
 ```
 
-## MVP Status
+## Release Status
 
 Ready for public developer demos:
 
@@ -151,7 +151,7 @@ Ready for public developer demos:
 - CLI one-off verification returns allow/block verdicts
 - MCP server exposes a guard tool and protected dry-run tools for HTTP fetch, shell, GitHub issues, and Stripe charge checks
 - local audit and budget behavior are testable
-- `pnpm smoke:mvp` validates the MVP path end to end
+- `pnpm validate:runtime` validates the runtime boundary path end to end
 - `pnpm example:protected-tool` shows the allow/block flow around a mocked sensitive tool call
 - `pnpm example:agent-firewall` shows the tool-call firewall path across provider-style integrations
 - `pnpm example:provider-matrix` shows the named provider path for OpenAI, Claude, Mistral, Gemini, DeepSeek, Kimi, and Grok

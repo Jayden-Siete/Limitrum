@@ -85,7 +85,7 @@ curl -s http://localhost:8788/v1/verify-intent \
 
 Set `LIMITRUM_GATEWAY_API_KEY` to require `X-Limitrum-API-Key` or `Authorization: Bearer ...`.
 
-See the main repository README for the full MVP workflow.
+See the main repository README for the full runtime-boundary workflow.
 See `docs/AGENT_TOOL_FIREWALL.md` for the product-level gateway pattern.
 See `docs/HOSTED_GATEWAY.md` for the HTTP gateway path.
 See `docs/USE_WITH_AGENT_STACK.md` for Claude/Cursor/provider setup.

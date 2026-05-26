@@ -1,4 +1,4 @@
-# Use Limitrum In A Real Project
+# Getting Started
 
 Limitrum is not a prompt. It only protects actions that pass through its execution path.
 

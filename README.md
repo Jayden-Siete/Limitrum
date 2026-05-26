@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <img alt="Limitrum MVP demo" src=".github/assets/limitrum-demo.gif" width="920">
+  <img alt="Limitrum runtime boundary demo" src=".github/assets/limitrum-demo.gif" width="920">
 </p>
 
 ---
@@ -108,14 +108,14 @@ See [docs/COMMERCIAL_BOUNDARY.md](docs/COMMERCIAL_BOUNDARY.md) for the product b
 
 ## Current Status
 
-Limitrum is an alpha MVP. It is usable today as a local policy kernel, CLI, SDK adapter layer, MCP server, and HTTP verification gateway. The hosted cloud product is intentionally not part of this public repo yet; this repository is the foundation and proof of the policy-kernel model.
+Limitrum is an alpha developer release. It is usable today as a local policy kernel, CLI, SDK adapter layer, MCP server, and HTTP verification gateway. The hosted cloud product is intentionally not part of this public repo yet; this repository is the foundation and proof of the policy-kernel model.
 
-The fastest way to verify that the MVP works end to end:
+The fastest way to verify that the runtime boundary works end to end:
 
 ```bash
 corepack enable
 pnpm install
-pnpm smoke:mvp
+pnpm validate:runtime
 ```
 
 If `pnpm` is not available, run `corepack enable` once or prefix the commands with `npx pnpm`.
@@ -134,12 +134,12 @@ limitrum protect --action fetch --target api.unknown-exfil.io --amount 1 -- node
 limitrum doctor
 ```
 
-For the real install-and-use path, see [docs/REAL_PRODUCT_USE.md](docs/REAL_PRODUCT_USE.md).
+For the real install-and-use path, see [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 For dynamic bot policies and allow/block rules, see [docs/POLICY_MODEL.md](docs/POLICY_MODEL.md).
 For self-hosted cloud/API deployment, see [docs/DEPLOY_GATEWAY.md](docs/DEPLOY_GATEWAY.md).
 For the shortest integration path, see [docs/INTEGRATE_IN_5_MINUTES.md](docs/INTEGRATE_IN_5_MINUTES.md).
 For Claude/Cursor/MCP and provider-specific setup, see [docs/USE_WITH_AGENT_STACK.md](docs/USE_WITH_AGENT_STACK.md).
-For product-level examples, see [docs/REAL_WORLD_USE_CASES.md](docs/REAL_WORLD_USE_CASES.md).
+For product-level examples, see [docs/USE_CASES.md](docs/USE_CASES.md).
 For the new tool-call firewall path, see [docs/AGENT_TOOL_FIREWALL.md](docs/AGENT_TOOL_FIREWALL.md).
 For the HTTP gateway path, see [docs/HOSTED_GATEWAY.md](docs/HOSTED_GATEWAY.md).
 
@@ -240,10 +240,10 @@ pnpm --filter @limitrum/cli dev verify \
 
 Use `--fail-on-block` when you want blocked verdicts to fail a CI step.
 
-One-command MVP smoke test:
+One-command runtime validation:
 
 ```bash
-pnpm smoke:mvp
+pnpm validate:runtime
 ```
 
 ## SDK Example
@@ -288,7 +288,7 @@ apps/
   examples/
     agent-tool-firewall/
     provider-matrix/    OpenAI, Claude, Mistral, Gemini, DeepSeek, Kimi, Grok
-    yolo-agent/        Zero-cost OpenAI adapter simulation
+    unsafe-agent-simulation/        Zero-cost OpenAI adapter simulation
     mcp-agent/         Zero-cost MCP client simulation
     protected-tool-call/
     mistral-tool-call/
@@ -302,7 +302,7 @@ docs/
   COMMERCIAL_BOUNDARY.md
   AGENT_TOOL_FIREWALL.md
   HOSTED_GATEWAY.md
-  HOW_LIMITRUM_WORKS_AND_TESTS.md
+  ARCHITECTURE_AND_VALIDATION.md
   INTEGRATE_IN_5_MINUTES.md
 ```
 
@@ -385,7 +385,7 @@ pnpm typecheck
 pnpm lint
 pnpm test:unit
 pnpm build
-pnpm smoke:mvp
+pnpm validate:runtime
 ```
 
 ## Security

@@ -69,7 +69,7 @@ export default function Footer() {
                 <a href="#docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Documentation</a>
               </li>
               <li>
-                <a href="https://github.com/Jayden-Siete/Limitrum/blob/main/docs/REAL_PRODUCT_USE.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use in a real project</a>
+                <a href="https://github.com/Jayden-Siete/Limitrum/blob/main/docs/GETTING_STARTED.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use in a real project</a>
               </li>
               <li>
                 <a href="https://github.com/Jayden-Siete/Limitrum/tree/main/packages/sdk" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">API Reference</a>
