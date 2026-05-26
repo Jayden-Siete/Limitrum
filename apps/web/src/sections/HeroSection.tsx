@@ -20,7 +20,7 @@ const terminalLines = [
   { text: '✓ domain check   api.stripe.com -> allowed', type: 'check', delay: 4.6 },
   { text: '✓ rate limit     1 req / 60s', type: 'check', delay: 4.9 },
   { text: '✓ syscall guard  no process spawn', type: 'check', delay: 5.2 },
-  { text: 'audit hash      policyHash + intentHash + auditHash', type: 'check', delay: 5.5 },
+  { text: 'audit chain     policyHash + intentHash + auditChainHash', type: 'check', delay: 5.5 },
   { text: '', type: 'empty', delay: 5.8 },
   { text: '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', type: 'sep', delay: 6.0 },
   { text: 'VERDICT: ALLOWED    latency: 4.2ms', type: 'allowed', delay: 6.2 },

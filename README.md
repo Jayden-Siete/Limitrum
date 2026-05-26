@@ -103,7 +103,9 @@ See [docs/COMMERCIAL_BOUNDARY.md](docs/COMMERCIAL_BOUNDARY.md) for the product b
 - **Runtime budgets**: cap daily spend, per-action cost, and request rate.
 - **Tool boundary**: block dangerous actions such as unknown domains, process spawn, destructive mutations, and data exfiltration.
 - **Policy rules**: developers define ordered `allow`, `deny`, and `require_approval` rules in `limitrum.policy.yml`.
-- **Tamper-evident audit**: every decision can be logged locally with the reason, guard, `policyHash`, `intentHash`, and `auditHash`.
+- **Signed agent identity**: require Ed25519-signed intents from trusted agent keys when the workflow needs stronger identity separation.
+- **Policy QA**: lint policies and run scenario files before shipping a changed boundary.
+- **Tamper-evident audit**: every decision can be logged locally with the reason, guard, `policyHash`, `intentHash`, `auditHash`, and `auditChainHash`.
 - **Agent-native**: wraps OpenAI, Anthropic, Gemini, Mistral, LangChain, DeepSeek/Kimi/Grok-style OpenAI-compatible calls, MCP, and custom tool calls.
 - **Drop-in tool firewall**: `guardTool()` protects app-owned functions before they touch Stripe, GitHub, shell, databases, or internal APIs.
 
@@ -131,7 +133,10 @@ limitrum policy explain agent_local
 limitrum policy allow api.sendgrid.com
 limitrum policy block "rm\\s+-rf"
 limitrum policy approval api.stripe.com --amount-gte 500
+limitrum identity generate --trust --require
+limitrum policy lint
 limitrum protect --action fetch --target api.github.com --amount 1 -- node -e "console.log('allowed')"
+limitrum verify --action fetch --target api.github.com --identity-key .limitrum/agent_local.ed25519.private.pem --json
 limitrum protect --action fetch --target api.unknown-exfil.io --amount 1 -- node -e "console.log('blocked')"
 limitrum verify --agent-id agent_local --action stripe.charge --target api.stripe.com --amount 800 --approved-by owner@example.com --approval-id approval_123 --json
 limitrum logs verify agent_local

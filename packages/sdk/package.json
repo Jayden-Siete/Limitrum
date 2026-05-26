@@ -1,6 +1,6 @@
 {
   "name": "@limitrum/sdk",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": false,
   "license": "MIT",
   "description": "Policy kernel SDK for verifying autonomous AI agent actions before execution.",
@@ -73,7 +73,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@limitrum/db": "workspace:^0.1.5",
+    "@limitrum/db": "workspace:^0.1.6",
     "drizzle-orm": "latest",
     "zod": "latest"
   },

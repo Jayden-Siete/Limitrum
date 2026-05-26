@@ -5,7 +5,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { Command } from "commander";
 import YAML from "yaml";
-import { LimitrumGuard } from "@limitrum/sdk";
+import {
+  LimitrumGuard,
+  createLimitrumIdentity,
+  fingerprintPublicKey,
+  signLimitrumIntent,
+} from "@limitrum/sdk";
 import {
   agents,
   db,
@@ -111,6 +116,10 @@ type PolicyConfigAgent = {
     dataExfiltration?: boolean;
     promptInjection?: boolean;
   };
+  identity?: {
+    requireSignedIdentity?: boolean;
+    trustedFingerprints?: string[];
+  };
   rules?: PolicyRule[];
 };
 
@@ -123,7 +132,7 @@ type PolicyConfig = {
 program
   .name("limitrum")
   .description("Limitrum CLI — deterministic safety for autonomous agents")
-  .version("0.1.7");
+  .version("0.1.8");
 
 program.hook("preAction", async () => {
   await bootstrapSchema();
@@ -238,6 +247,38 @@ function readMetadataOptions(opts: {
   return metadata;
 }
 
+function withIdentityProof(
+  intent: {
+    agentId: string;
+    action: string;
+    target: string;
+    amount?: number;
+    estimatedCostUsd?: number;
+    principalId?: string;
+    sessionId?: string;
+    capability?: string;
+  },
+  metadata: Record<string, unknown> | undefined,
+  opts: { identityKey?: string; identityPublicKey?: string; identityKeyId?: string },
+) {
+  if (!opts.identityKey) return metadata;
+
+  const privateKey = fs.readFileSync(path.resolve(process.cwd(), opts.identityKey), "utf8");
+  const publicKey = opts.identityPublicKey
+    ? fs.readFileSync(path.resolve(process.cwd(), opts.identityPublicKey), "utf8")
+    : undefined;
+  const proof = signLimitrumIntent(
+    { ...intent, metadata },
+    privateKey,
+    { publicKey, keyId: opts.identityKeyId ? String(opts.identityKeyId) : undefined },
+  );
+
+  return {
+    ...(metadata ?? {}),
+    limitrumIdentity: proof,
+  };
+}
+
 function loadProjectConfig(): { agentId?: string } {
   const configPath = path.resolve(process.cwd(), projectConfigFile);
   if (!fs.existsSync(configPath)) return {};
@@ -280,6 +321,10 @@ function defaultPolicyConfig(input?: {
           destructiveActions: true,
           dataExfiltration: true,
           promptInjection: Boolean(input?.promptInjection),
+        },
+        identity: {
+          requireSignedIdentity: false,
+          trustedFingerprints: [],
         },
         rules: defaultPolicyRules,
       },
@@ -335,10 +380,63 @@ function readPolicyConfig(file?: string): PolicyConfig | null {
         id: String(agent.id),
         allowDomains: uniqueStrings((agent.allowDomains ?? []).map(normalizeDomain)),
         blockPatterns: uniqueStrings(agent.blockPatterns ?? []),
+        identity: {
+          requireSignedIdentity: Boolean(agent.identity?.requireSignedIdentity),
+          trustedFingerprints: uniqueStrings(agent.identity?.trustedFingerprints ?? []),
+        },
         rules: Array.isArray(agent.rules) ? agent.rules : [],
       };
     }),
   };
+}
+
+function lintPolicyConfig(config: PolicyConfig) {
+  const issues: string[] = [];
+  const seenAgents = new Set<string>();
+
+  for (const agent of config.agents) {
+    if (seenAgents.has(agent.id)) issues.push(`duplicate agent id: ${agent.id}`);
+    seenAgents.add(agent.id);
+    if ((agent.allowDomains ?? []).some((domain) => domain.includes("*"))) {
+      issues.push(`${agent.id}: wildcard domains are not supported; use explicit domains`);
+    }
+    for (const pattern of agent.blockPatterns ?? []) {
+      try {
+        new RegExp(pattern);
+      } catch {
+        issues.push(`${agent.id}: invalid block pattern '${pattern}'`);
+      }
+    }
+    for (const rule of agent.rules ?? []) {
+      if (!rule.name) issues.push(`${agent.id}: policy rule missing name`);
+      if (!["allow", "deny", "require_approval"].includes(rule.effect)) {
+        issues.push(`${agent.id}: invalid policy rule effect '${rule.effect}'`);
+      }
+      if (rule.match.actionPattern) {
+        try {
+          new RegExp(rule.match.actionPattern);
+        } catch {
+          issues.push(`${agent.id}/${rule.name}: invalid actionPattern`);
+        }
+      }
+      if (rule.match.targetPattern) {
+        try {
+          new RegExp(rule.match.targetPattern);
+        } catch {
+          issues.push(`${agent.id}/${rule.name}: invalid targetPattern`);
+        }
+      }
+      if (rule.match.metadataPattern) {
+        try {
+          new RegExp(rule.match.metadataPattern);
+        } catch {
+          issues.push(`${agent.id}/${rule.name}: invalid metadataPattern`);
+        }
+      }
+    }
+  }
+
+  return issues;
 }
 
 function writePolicyConfig(config: PolicyConfig, file = policyConfigFile) {
@@ -411,6 +509,8 @@ async function ensureLocalAgentPolicy(input: {
   dataExfilEnabled?: boolean;
   promptInjectionEnabled?: boolean;
   policyRules?: PolicyRule[];
+  requireSignedIdentity?: boolean;
+  trustedIdentityFingerprints?: string[];
 }) {
   const now = Date.now();
 
@@ -460,6 +560,8 @@ async function ensureLocalAgentPolicy(input: {
     promptInjectionEnabled: input.promptInjectionEnabled ? 1 : 0,
     blockedPatterns: JSON.stringify(uniqueStrings(input.blockedPatterns ?? [])),
     policyRules: JSON.stringify(input.policyRules ?? []),
+    requireSignedIdentity: input.requireSignedIdentity ? 1 : 0,
+    trustedIdentityFingerprints: JSON.stringify(uniqueStrings(input.trustedIdentityFingerprints ?? [])),
     updatedAt: now,
   };
 
@@ -496,6 +598,8 @@ async function syncPolicyConfig(config: PolicyConfig) {
       dataExfilEnabled: guards.dataExfiltration,
       promptInjectionEnabled: guards.promptInjection,
       policyRules: agent.rules ?? [],
+      requireSignedIdentity: agent.identity?.requireSignedIdentity,
+      trustedIdentityFingerprints: agent.identity?.trustedFingerprints,
     });
     synced.push({ agentId: agent.id, policyId });
   }
@@ -535,6 +639,10 @@ async function buildPolicyConfigFromDatabase(agentId: string): Promise<PolicyCon
         allowDomains: parseJsonArray(policy.allowedEndpoints),
         blockPatterns: parseJsonArray(policy.blockedPatterns),
         rules: JSON.parse(policy.policyRules) as PolicyRule[],
+        identity: {
+          requireSignedIdentity: Boolean(policy.requireSignedIdentity),
+          trustedFingerprints: parseJsonArray(policy.trustedIdentityFingerprints),
+        },
         guards: {
           loopDetection: Boolean(policy.loopDetectionEnabled),
           syscallProtection: Boolean(policy.syscallProtectionEnabled),
@@ -704,6 +812,9 @@ program
   .option("--capability <capability>", "Capability requested by the action")
   .option("--approved-by <identity>", "Attach approval metadata from a human or service identity")
   .option("--approval-id <id>", "Attach an approval identifier")
+  .option("--identity-key <path>", "Sign this intent with an Ed25519 private key")
+  .option("--identity-public-key <path>", "Public key paired with --identity-key")
+  .option("--identity-key-id <id>", "Optional key identifier stored in the identity proof")
   .argument("[command...]", "Command to execute after -- when the verdict is ALLOW")
   .action(async (commandArgs: string[], opts) => {
     try {
@@ -712,13 +823,10 @@ program
       const commandParts = commandArgs[0] === "--" ? commandArgs.slice(1) : commandArgs;
       const command = commandParts.join(" ").trim();
 
-      const metadata = readMetadataOptions(opts);
-
       const amount = parseOptionalNumber(opts.amount, 0) ?? 0;
       const estimatedCostUsd = parseOptionalNumber(opts.cost, amount) ?? amount;
       const target = String(opts.target ?? command ?? opts.action);
-
-      const result = await guard.verify({
+      const baseIntent = {
         agentId,
         action: String(opts.action),
         target,
@@ -727,11 +835,20 @@ program
         principalId: opts.principalId ? String(opts.principalId) : undefined,
         sessionId: opts.sessionId ? String(opts.sessionId) : undefined,
         capability: opts.capability ? String(opts.capability) : undefined,
-        metadata: {
-          ...metadata,
+      };
+      const metadata = withIdentityProof(
+        baseIntent,
+        {
+          ...readMetadataOptions(opts),
           source: "limitrum.protect",
           command: command || undefined,
         },
+        opts,
+      );
+
+      const result = await guard.verify({
+        ...baseIntent,
+        metadata,
       });
 
       printVerdict(result);
@@ -821,6 +938,9 @@ program
   .option("--capability <capability>", "Capability requested by the action")
   .option("--approved-by <identity>", "Attach approval metadata from a human or service identity")
   .option("--approval-id <id>", "Attach an approval identifier")
+  .option("--identity-key <path>", "Sign this intent with an Ed25519 private key")
+  .option("--identity-public-key <path>", "Public key paired with --identity-key")
+  .option("--identity-key-id <id>", "Optional key identifier stored in the identity proof")
   .option("--json", "Print machine-readable JSON")
   .option("--fail-on-block", "Exit with code 2 when the policy blocks the intent")
   .action(async (opts) => {
@@ -844,7 +964,7 @@ program
       process.exit(1);
     }
 
-    const result = await guard.verify({
+    const baseIntent = {
       agentId: String(opts.agentId),
       action: String(opts.action),
       target: String(opts.target),
@@ -853,7 +973,10 @@ program
       principalId: opts.principalId ? String(opts.principalId) : undefined,
       sessionId: opts.sessionId ? String(opts.sessionId) : undefined,
       capability: opts.capability ? String(opts.capability) : undefined,
-      metadata,
+    };
+    const result = await guard.verify({
+      ...baseIntent,
+      metadata: withIdentityProof(baseIntent, metadata, opts),
     });
 
     if (opts.json) {
@@ -1092,6 +1215,7 @@ policyCmd
     const allowedEndpoints = JSON.parse(policy.allowedEndpoints) as string[];
     const blockedPatterns = JSON.parse(policy.blockedPatterns) as string[];
     const ruleList = JSON.parse(policy.policyRules) as PolicyRule[];
+    const trustedFingerprints = parseJsonArray(policy.trustedIdentityFingerprints);
 
     console.log(`\n${"─".repeat(60)}`);
     console.log(`  Policy: ${policy.id}`);
@@ -1103,6 +1227,8 @@ policyCmd
     console.log(fmt("Allowed endpoints:", allowedEndpoints.length > 0 ? allowedEndpoints.join(", ") : "none (open)"));
     console.log(fmt("Blocked patterns:", blockedPatterns.length > 0 ? blockedPatterns.join(", ") : "none"));
     console.log(fmt("Policy rules:", ruleList.length));
+    console.log(fmt("Signed identity:", policy.requireSignedIdentity ? "required" : "optional"));
+    console.log(fmt("Trusted keys:", trustedFingerprints.length));
     for (const rule of ruleList) {
       console.log(fmt(`  ${rule.effect}:`, `${rule.name} (${rule.description ?? "no description"})`));
     }
@@ -1136,6 +1262,7 @@ policyCmd
     const allowedEndpoints = parseJsonArray(policy.allowedEndpoints);
     const blockedPatterns = parseJsonArray(policy.blockedPatterns);
     const ruleList = JSON.parse(policy.policyRules) as PolicyRule[];
+    const trustedFingerprints = parseJsonArray(policy.trustedIdentityFingerprints);
 
     console.log(`\n  How Limitrum will decide for '${agentId}'`);
     console.log(`  ${"─".repeat(58)}`);
@@ -1144,8 +1271,14 @@ policyCmd
     console.log(`    - daily budget stays under $${policy.maxDailySpend.toFixed(2)}`);
     console.log(`    - action amount stays under $${policy.perActionCap.toFixed(2)}`);
     console.log(`    - rate stays under ${policy.maxRatePerMinute}/min`);
+    if (policy.requireSignedIdentity) {
+      console.log(`    - intent is signed by a trusted agent key (${trustedFingerprints.length} configured)`);
+    }
     console.log("\n  BLOCK when:");
     console.log("    - target domain is not allowlisted");
+    if (policy.requireSignedIdentity) {
+      console.log("    - signed identity proof is missing, expired, invalid, or untrusted");
+    }
     console.log("    - budget, rate, syscall, destructive action, or exfil guard triggers");
     console.log(`    - action/target matches: ${blockedPatterns.join(", ") || "no custom patterns"}`);
     if (ruleList.length > 0) {
@@ -1184,6 +1317,76 @@ policyCmd
     } catch (error) {
       const message = error instanceof Error ? error.message : "policy sync failed";
       console.error(`\n  Policy sync failed: ${message}\n`);
+      process.exit(1);
+    }
+  });
+
+policyCmd
+  .command("lint [file]")
+  .description("Validate policy structure, regexes, and risky configuration")
+  .action((file: string | undefined) => {
+    try {
+      const config = readPolicyConfig(file);
+      if (!config) {
+        console.error(`\n  No policy file found. Run \`limitrum init\` first.\n`);
+        process.exit(1);
+      }
+      const issues = lintPolicyConfig(config);
+      if (issues.length === 0) {
+        console.log(`\n  Policy lint passed for ${file ?? policyConfigFile}.\n`);
+        return;
+      }
+
+      console.error(`\n  Policy lint failed for ${file ?? policyConfigFile}:`);
+      for (const issue of issues) console.error(`  - ${issue}`);
+      console.error();
+      process.exit(2);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "policy lint failed";
+      console.error(`\n  Policy lint failed: ${message}\n`);
+      process.exit(1);
+    }
+  });
+
+policyCmd
+  .command("test <scenariosFile>")
+  .description("Run policy scenarios against the local kernel")
+  .action(async (scenariosFile: string) => {
+    try {
+      const source = fs.readFileSync(path.resolve(process.cwd(), scenariosFile), "utf8");
+      const parsed = scenariosFile.endsWith(".yml") || scenariosFile.endsWith(".yaml")
+        ? YAML.parse(source) as unknown
+        : JSON.parse(source) as unknown;
+      const scenarios = Array.isArray(parsed)
+        ? parsed
+        : parsed && typeof parsed === "object" && Array.isArray((parsed as { scenarios?: unknown[] }).scenarios)
+          ? (parsed as { scenarios: unknown[] }).scenarios
+          : [];
+
+      let failed = 0;
+      for (const entry of scenarios) {
+        const scenario = entry as {
+          name?: string;
+          intent?: Record<string, unknown>;
+          expectedDecision?: "allowed" | "blocked";
+          expectedGuard?: string;
+        };
+        const result = await guard.verify(scenario.intent as Parameters<LimitrumGuard["verify"]>[0]);
+        const ok =
+          (!scenario.expectedDecision || result.decision === scenario.expectedDecision) &&
+          (!scenario.expectedGuard || result.guardTriggered === scenario.expectedGuard);
+        console.log(
+          `  ${ok ? "PASS" : "FAIL"} ${scenario.name ?? "unnamed"} -> ${result.decision}${result.guardTriggered ? ` (${result.guardTriggered})` : ""}`,
+        );
+        if (!ok) failed++;
+      }
+
+      console.log(`\n  Scenarios checked: ${scenarios.length}`);
+      console.log(`  Failed: ${failed}\n`);
+      if (failed > 0) process.exit(2);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "policy test failed";
+      console.error(`\n  Policy test failed: ${message}\n`);
       process.exit(1);
     }
   });
@@ -1265,6 +1468,100 @@ policyCmd
     } catch (error) {
       const message = error instanceof Error ? error.message : "policy approval failed";
       console.error(`\n  Policy approval failed: ${message}\n`);
+      process.exit(1);
+    }
+  });
+
+const identityCmd = program.command("identity").description("Manage signed agent identities");
+
+identityCmd
+  .command("generate")
+  .description("Create an Ed25519 agent identity and optionally trust it in policy")
+  .option("--agent-id <agentId>", "Agent identifier from limitrum.config.json by default")
+  .option("--out <dir>", "Output directory for key files", ".limitrum")
+  .option("--trust", "Add the public key fingerprint to limitrum.policy.yml and sync")
+  .option("--require", "Require signed identity for this agent when trusting the key")
+  .action(async (opts) => {
+    try {
+      const agentId = resolveAgentId(opts.agentId);
+      const outDir = path.resolve(process.cwd(), String(opts.out ?? ".limitrum"));
+      fs.mkdirSync(outDir, { recursive: true });
+
+      const identity = createLimitrumIdentity();
+      const privatePath = path.join(outDir, `${agentId}.ed25519.private.pem`);
+      const publicPath = path.join(outDir, `${agentId}.ed25519.public.pem`);
+      fs.writeFileSync(privatePath, identity.privateKey, { encoding: "utf8", mode: 0o600 });
+      fs.writeFileSync(publicPath, identity.publicKey, "utf8");
+
+      if (opts.trust) {
+        const config = await loadEditablePolicyConfig(agentId);
+        const agent = upsertConfigAgent(config, agentId);
+        agent.identity = {
+          requireSignedIdentity: Boolean(opts.require),
+          trustedFingerprints: uniqueStrings([
+            ...(agent.identity?.trustedFingerprints ?? []),
+            identity.fingerprint,
+          ]),
+        };
+        writePolicyConfig(config);
+        await syncPolicyConfig(config);
+      }
+
+      console.log("\n  Created Limitrum agent identity.");
+      console.log(fmt("Agent ID:", agentId));
+      console.log(fmt("Private key:", path.relative(process.cwd(), privatePath)));
+      console.log(fmt("Public key:", path.relative(process.cwd(), publicPath)));
+      console.log(fmt("Fingerprint:", identity.fingerprint));
+      if (opts.trust) {
+        console.log(fmt("Policy trust:", opts.require ? "trusted and required" : "trusted"));
+      }
+      console.log("\n  Use it:");
+      console.log(
+        `    limitrum verify --action fetch --target api.github.com --identity-key ${path.relative(process.cwd(), privatePath)} --json`,
+      );
+      console.log();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "identity generation failed";
+      console.error(`\n  Identity generation failed: ${message}\n`);
+      process.exit(1);
+    }
+  });
+
+identityCmd
+  .command("trust <publicKeyOrFingerprint>")
+  .description("Trust a public key file or fingerprint for an agent")
+  .option("--agent-id <agentId>", "Agent identifier from limitrum.config.json by default")
+  .option("--require", "Require signed identity for this agent")
+  .action(async (publicKeyOrFingerprint: string, opts) => {
+    try {
+      const agentId = resolveAgentId(opts.agentId);
+      const resolved = path.resolve(process.cwd(), publicKeyOrFingerprint);
+      const keyOrFingerprint = fs.existsSync(resolved)
+        ? fs.readFileSync(resolved, "utf8")
+        : publicKeyOrFingerprint;
+      const fingerprint = keyOrFingerprint.includes("BEGIN PUBLIC KEY")
+        ? fingerprintPublicKey(keyOrFingerprint)
+        : keyOrFingerprint.trim();
+
+      const config = await loadEditablePolicyConfig(agentId);
+      const agent = upsertConfigAgent(config, agentId);
+      agent.identity = {
+        requireSignedIdentity: Boolean(opts.require ?? agent.identity?.requireSignedIdentity),
+        trustedFingerprints: uniqueStrings([
+          ...(agent.identity?.trustedFingerprints ?? []),
+          fingerprint,
+        ]),
+      };
+      writePolicyConfig(config);
+      await syncPolicyConfig(config);
+
+      console.log(`\n  Trusted identity fingerprint for '${agentId}'.`);
+      console.log(fmt("Fingerprint:", fingerprint));
+      console.log(fmt("Signed identity:", agent.identity.requireSignedIdentity ? "required" : "optional"));
+      console.log(`  Updated ${policyConfigFile} and local policy store.\n`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "identity trust failed";
+      console.error(`\n  Identity trust failed: ${message}\n`);
       process.exit(1);
     }
   });
