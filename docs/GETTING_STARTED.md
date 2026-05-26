@@ -88,6 +88,17 @@ Require approval for high-value actions:
 limitrum policy approval api.stripe.com --amount-gte 500
 ```
 
+Require a signed agent identity when the workflow needs stronger separation between agents:
+
+```bash
+limitrum identity generate --trust --require
+limitrum verify \
+  --action fetch \
+  --target api.github.com \
+  --identity-key .limitrum/agent_local.ed25519.private.pem \
+  --json
+```
+
 Approve one verified action from the CLI:
 
 ```bash
@@ -128,6 +139,10 @@ agents:
       destructiveActions: true
       dataExfiltration: true
       promptInjection: false
+    identity:
+      requireSignedIdentity: true
+      trustedFingerprints:
+        - sha256-public-key-fingerprint
     rules:
       - name: approval-required-for-large-payments
         effect: require_approval
@@ -143,6 +158,7 @@ Apply the file:
 
 ```bash
 limitrum policy sync
+limitrum policy lint
 ```
 
 ## 5. Protect A Real Command

@@ -63,6 +63,12 @@ export const policies = sqliteTable("policies", {
   /** JSON array of ordered policy rules with allow, deny, or require_approval effects */
   policyRules: text("policy_rules").notNull().default("[]"),
 
+  /** Require a valid signed identity proof on every intent */
+  requireSignedIdentity: integer("require_signed_identity").notNull().default(0),
+
+  /** JSON array of trusted Ed25519 public key fingerprints */
+  trustedIdentityFingerprints: text("trusted_identity_fingerprints").notNull().default("[]"),
+
   // -- Timestamps --------------------------------------------------
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),

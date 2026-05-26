@@ -4,6 +4,7 @@ import { db } from "@limitrum/db";
 import { agents, intentLogs, policies } from "@limitrum/db";
 import { z } from "zod";
 import { sha256Json, stableJson } from "./auditHash.js";
+import { verifyLimitrumIntentSignature, type LimitrumIdentityProof } from "./identity.js";
 import { evaluatePolicyRules, parsePolicyRules } from "./policyRules.js";
 
 // -----------------------------------------------------------------------------
@@ -99,6 +100,18 @@ function parseBlockedPatterns(raw: string): RegExp[] {
   }
 }
 
+function parseStringList(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed)
+      ? parsed.filter((entry): entry is string => typeof entry === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 function getStartOfUtcDayTimestampMs(nowMs: number): number {
   const date = new Date(nowMs);
   date.setUTCHours(0, 0, 0, 0);
@@ -112,6 +125,26 @@ function metadataToString(metadata: Record<string, unknown> | undefined): string
   } catch {
     return "";
   }
+}
+
+function getIdentityProof(metadata: Record<string, unknown> | undefined): LimitrumIdentityProof | null {
+  const candidate = metadata?.limitrumIdentity;
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return null;
+  const proof = candidate as Record<string, unknown>;
+  if (
+    typeof proof.publicKey !== "string" ||
+    typeof proof.signature !== "string" ||
+    typeof proof.signedAt !== "number"
+  ) {
+    return null;
+  }
+
+  return {
+    publicKey: proof.publicKey,
+    signature: proof.signature,
+    signedAt: proof.signedAt,
+    keyId: typeof proof.keyId === "string" ? proof.keyId : undefined,
+  };
 }
 
 // -----------------------------------------------------------------------------
@@ -419,6 +452,10 @@ export class LimitrumGuard {
       allowedEndpoints: policy.allowedEndpoints,
       blockedPatterns: policy.blockedPatterns,
       policyRules: "policyRules" in policy ? policy.policyRules : "[]",
+      requireSignedIdentity:
+        "requireSignedIdentity" in policy ? policy.requireSignedIdentity : 0,
+      trustedIdentityFingerprints:
+        "trustedIdentityFingerprints" in policy ? policy.trustedIdentityFingerprints : "[]",
       loopDetectionEnabled: policy.loopDetectionEnabled,
       loopDetectionMaxCount: policy.loopDetectionMaxCount,
       loopDetectionWindowSec: policy.loopDetectionWindowSec,
@@ -434,6 +471,9 @@ export class LimitrumGuard {
     const allowedEndpoints = parseAllowlist(policy.allowedEndpoints);
     const blockedPatterns = parseBlockedPatterns(policy.blockedPatterns);
     const policyRules = parsePolicyRules("policyRules" in policy ? policy.policyRules : "[]");
+    const trustedIdentityFingerprints = parseStringList(
+      "trustedIdentityFingerprints" in policy ? String(policy.trustedIdentityFingerprints) : "[]",
+    );
     const metaStr = metadataToString(metadata);
     const ruleVerdict = evaluatePolicyRules({
       rules: policyRules,
@@ -447,7 +487,15 @@ export class LimitrumGuard {
     });
 
     const guards: Array<() => Promise<GuardResult> | GuardResult> = [
-      // Guard 0: User-owned policy rules (allow, deny, require approval)
+      // Guard 0: Signed agent identity when required by policy
+      () =>
+        this.checkSignedIdentity(
+          { ...intent, metadata },
+          metadata,
+          Boolean("requireSignedIdentity" in policy ? policy.requireSignedIdentity : 0),
+          trustedIdentityFingerprints,
+        ),
+      // Guard 1: User-owned policy rules (allow, deny, require approval)
       () => {
         if (!ruleVerdict.matched || !ruleVerdict.blocked) return { blocked: false };
         return {
@@ -456,22 +504,22 @@ export class LimitrumGuard {
           guardTriggered: ruleVerdict.guardTriggered,
         };
       },
-      // Guard 1: Syscall protection (high-severity local execution block)
+      // Guard 2: Syscall protection (high-severity local execution block)
       () =>
         this.checkSyscallProtection(
           intent.action,
           intent.target,
           policy.syscallProtectionEnabled,
         ),
-      // Guard 2: Domain allowlist
+      // Guard 3: Domain allowlist
       () => this.checkDomainAllowlist(targetHost, allowedEndpoints),
-      // Guard 3: Daily budget cap
+      // Guard 4: Daily budget cap
       () => this.checkDailyBudget(amount, cumulativeSpent, policy.maxDailySpend, remainingBudget),
-      // Guard 4: Per-action cap
+      // Guard 5: Per-action cap
       () => this.checkPerActionCap(amount, policy.perActionCap),
-      // Guard 5: Rate limiting
+      // Guard 6: Rate limiting
       () => this.checkRateLimit(intent.agentId, policy.maxRatePerMinute, now),
-      // Guard 6: Loop detection
+      // Guard 7: Loop detection
       () =>
         this.checkLoopDetection(
           intent.agentId,
@@ -482,28 +530,28 @@ export class LimitrumGuard {
           policy.loopDetectionWindowSec,
           now,
         ),
-      // Guard 7: Destructive action guard
+      // Guard 8: Destructive action guard
       () =>
         this.checkDestructiveActions(
           intent.action,
           intent.target,
           policy.destructiveActionsEnabled,
         ),
-      // Guard 8: Data exfiltration detection
+      // Guard 9: Data exfiltration detection
       () =>
         this.checkDataExfil(
           targetHost,
           allowedEndpoints,
           policy.dataExfilEnabled,
         ),
-      // Guard 9: Prompt injection shield
+      // Guard 10: Prompt injection shield
       () =>
         this.checkPromptInjection(
           intent.action,
           metaStr,
           policy.promptInjectionEnabled,
         ),
-      // Guard 10: Custom blocked patterns
+      // Guard 11: Custom blocked patterns
       () => this.checkBlockedPatterns(intent.action, intent.target, blockedPatterns),
     ];
 
@@ -561,6 +609,35 @@ export class LimitrumGuard {
   // ---------------------------------------------------------------------------
   // Individual Guards
   // ---------------------------------------------------------------------------
+
+  /** Guard 0 - Signed identity proof */
+  private checkSignedIdentity(
+    intent: VerifyIntentInput,
+    metadata: Record<string, unknown>,
+    required: boolean,
+    trustedFingerprints: string[],
+  ): GuardResult {
+    const proof = getIdentityProof(metadata);
+    if (!required && !proof) return { blocked: false };
+    if (!proof) {
+      return {
+        blocked: true,
+        reason: "Signed agent identity is required by policy.",
+        guardTriggered: "identity-required",
+      };
+    }
+
+    const result = verifyLimitrumIntentSignature(intent, proof, { trustedFingerprints });
+    if (!result.valid) {
+      return {
+        blocked: true,
+        reason: `Signed agent identity rejected: ${result.reason}.`,
+        guardTriggered: "identity-verification",
+      };
+    }
+
+    return { blocked: false };
+  }
 
   /** Guard 1 - Domain allowlist */
   private checkDomainAllowlist(targetHost: string, allowedEndpoints: string[]): GuardResult {

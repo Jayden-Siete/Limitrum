@@ -22,7 +22,11 @@ vi.mock("@limitrum/db", () => ({
   sql: vi.fn(),
 }));
 
-import { LimitrumGuard } from "@limitrum/sdk";
+import {
+  LimitrumGuard,
+  createLimitrumIdentity,
+  signLimitrumIntent,
+} from "@limitrum/sdk";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -235,6 +239,64 @@ describe("LimitrumGuard", () => {
   });
 
   // ── Syscall protection guard ────────────────────────────────────────────────
+
+  describe("signed identity guard", () => {
+    it("blocks when signed identity is required and missing", async () => {
+      const policy = makeMockPolicy({
+        requireSignedIdentity: 1,
+      });
+      setupDbMocks(policy);
+      const result = await guard.verify(makeMockIntent());
+      expect(result.allowed).toBe(false);
+      expect(result.guardTriggered).toBe("identity-required");
+    });
+
+    it("allows a signed intent from a trusted identity", async () => {
+      const identity = createLimitrumIdentity();
+      const intent = makeMockIntent();
+      const policy = makeMockPolicy({
+        requireSignedIdentity: 1,
+        trustedIdentityFingerprints: JSON.stringify([identity.fingerprint]),
+      });
+      const proof = signLimitrumIntent(intent, identity.privateKey, {
+        publicKey: identity.publicKey,
+      });
+
+      setupDbMocks(policy);
+      const result = await guard.verify({
+        ...intent,
+        metadata: {
+          limitrumIdentity: proof,
+        },
+      });
+
+      expect(result.allowed).toBe(true);
+    });
+
+    it("blocks a signed intent from an untrusted identity", async () => {
+      const identity = createLimitrumIdentity();
+      const otherIdentity = createLimitrumIdentity();
+      const intent = makeMockIntent();
+      const policy = makeMockPolicy({
+        requireSignedIdentity: 1,
+        trustedIdentityFingerprints: JSON.stringify([otherIdentity.fingerprint]),
+      });
+      const proof = signLimitrumIntent(intent, identity.privateKey, {
+        publicKey: identity.publicKey,
+      });
+
+      setupDbMocks(policy);
+      const result = await guard.verify({
+        ...intent,
+        metadata: {
+          limitrumIdentity: proof,
+        },
+      });
+
+      expect(result.allowed).toBe(false);
+      expect(result.guardTriggered).toBe("identity-verification");
+    });
+  });
 
   describe("syscall-protection guard", () => {
     it("blocks syscall actions when protection is enabled", async () => {

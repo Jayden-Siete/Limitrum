@@ -13,6 +13,7 @@ agent/tool runner
   -> normalized intent
   -> Limitrum policy kernel
   -> identity + capability context
+  -> signed identity check when required
   -> policy rules + hard guards
   -> allow/block verdict
   -> hashed audit chain
@@ -44,6 +45,7 @@ Policies include:
 - budgets
 - rate limits
 - hard guards
+- signed identity requirements
 - ordered rules with `allow`, `deny`, and `require_approval`
 
 Example:
@@ -75,6 +77,19 @@ Every intent has an `agentId`. Developers can also pass:
 - custom metadata
 
 These fields can be matched by policy rules. This keeps Limitrum lightweight while still supporting real identity separation between a billing agent, support agent, ops agent, MCP client, or background worker.
+
+For stronger boundaries, policies can require signed identity. Limitrum uses local Ed25519 keys:
+
+```bash
+limitrum identity generate --trust --require
+limitrum verify \
+  --action fetch \
+  --target api.github.com \
+  --identity-key .limitrum/agent_local.ed25519.private.pem \
+  --json
+```
+
+When signed identity is required, an action is blocked if the proof is missing, expired, invalid, or signed by an untrusted public key fingerprint. This is not a full enterprise PKI or mTLS stack. It is the lightweight open-source identity boundary developers can use immediately before moving to hosted key lifecycle and organization controls.
 
 CLI example:
 
@@ -124,6 +139,7 @@ Policy rules are developer-owned. Hard guards provide a safer default baseline:
 - data exfiltration protection
 - prompt injection metadata patterns
 - custom blocked regex patterns
+- signed identity enforcement when enabled
 
 The important product principle: the tool runs only after all active checks pass.
 
@@ -144,7 +160,18 @@ limitrum logs verify agent_local
 
 This is intentionally local-first. Hosted retention, external anchoring, SIEM export, and team dashboards belong in the managed product.
 
-## 7. Product Boundary
+## 7. Policy Quality
+
+Teams should be able to prove the boundary before it reaches production:
+
+```bash
+limitrum policy lint
+limitrum policy test limitrum.scenarios.yml
+```
+
+`policy lint` checks policy structure, regexes, duplicate agents, and risky wildcard-like configuration. `policy test` runs declared intents against the local kernel and fails when the observed decision or guard does not match expectation.
+
+## 8. Product Boundary
 
 Open-source Limitrum focuses on:
 
@@ -155,12 +182,15 @@ Open-source Limitrum focuses on:
 - HTTP verification gateway
 - local SQLite audit store
 - framework/provider adapters
+- signed local agent identity
+- policy linting and scenario testing
 
 Managed Limitrum Cloud should add:
 
 - hosted policy API
 - team workspaces
 - API key lifecycle
+- hosted identity/key lifecycle
 - dashboard
 - long-term audit retention
 - SIEM export

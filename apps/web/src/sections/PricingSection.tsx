@@ -7,7 +7,7 @@ const tiers = [
     price: 'Free',
     period: '',
     desc: 'Self-hosted SDK & local kernel. Community support.',
-    features: ['TypeScript SDK', 'Local SQLite kernel', 'All 9 policy guards', 'Audit logs', 'Budget reports', 'Community support'],
+    features: ['TypeScript SDK', 'Local SQLite kernel', 'Runtime policy guards', 'Signed identity', 'Audit logs', 'Community support'],
     cta: 'Get Started',
     highlight: false,
     href: '#demo',

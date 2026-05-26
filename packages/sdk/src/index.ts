@@ -1,6 +1,7 @@
 export * from "./LimitrumGuard.js";
 export * from "./guardTool.js";
 export * from "./auditHash.js";
+export * from "./identity.js";
 export * from "./policyRules.js";
 export * from "./adapters/openai.js";
 export * from "./adapters/anthropic.js";

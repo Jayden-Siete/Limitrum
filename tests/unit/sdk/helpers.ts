@@ -19,6 +19,8 @@ export function makeMockPolicy(overrides: Partial<MockPolicy> = {}): MockPolicy 
     promptInjectionEnabled: 0,
     blockedPatterns: "[]",
     policyRules: "[]",
+    requireSignedIdentity: 0,
+    trustedIdentityFingerprints: "[]",
     createdAt: Date.now(),
     updatedAt: Date.now(),
     ...overrides,
@@ -41,6 +43,8 @@ export type MockPolicy = {
   promptInjectionEnabled: number;
   blockedPatterns: string;
   policyRules: string;
+  requireSignedIdentity: number;
+  trustedIdentityFingerprints: string;
   createdAt: number;
   updatedAt: number;
 };

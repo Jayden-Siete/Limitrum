@@ -48,6 +48,8 @@ export async function bootstrapSchema() {
       prompt_injection_enabled INTEGER NOT NULL DEFAULT 0,
       blocked_patterns TEXT NOT NULL DEFAULT '[]',
       policy_rules TEXT NOT NULL DEFAULT '[]',
+      require_signed_identity INTEGER NOT NULL DEFAULT 0,
+      trusted_identity_fingerprints TEXT NOT NULL DEFAULT '[]',
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL,
       FOREIGN KEY (agent_id) REFERENCES agents(id)
@@ -88,6 +90,8 @@ export async function bootstrapSchema() {
   }
 
   await ensureColumn("policies", "policy_rules", "TEXT NOT NULL DEFAULT '[]'");
+  await ensureColumn("policies", "require_signed_identity", "INTEGER NOT NULL DEFAULT 0");
+  await ensureColumn("policies", "trusted_identity_fingerprints", "TEXT NOT NULL DEFAULT '[]'");
   await ensureColumn("intent_logs", "metadata", "TEXT NOT NULL DEFAULT '{}'");
   await ensureColumn("intent_logs", "policy_hash", "TEXT");
   await ensureColumn("intent_logs", "intent_hash", "TEXT");

@@ -9,11 +9,16 @@ limitrum bots
 limitrum policy explain agent_local
 limitrum policy allow api.sendgrid.com
 limitrum policy approval api.stripe.com --amount-gte 500
+limitrum identity generate --trust --require
+limitrum policy lint
 limitrum protect \\
   --action fetch \\
   --target api.sendgrid.com \\
   --amount 1 \\
   -- node -e "console.log('allowed')"
+limitrum verify --action fetch --target api.github.com \\
+  --identity-key .limitrum/agent_local.ed25519.private.pem \\
+  --json
 limitrum verify --agent-id agent_local \\
   --action stripe.charge --target api.stripe.com \\
   --amount 800 --approved-by owner@example.com \\
@@ -34,6 +39,10 @@ agents:
       syscallProtection: true
       dataExfiltration: true
       destructiveActions: true
+    identity:
+      requireSignedIdentity: true
+      trustedFingerprints:
+        - sha256-public-key-fingerprint
     rules:
       - name: approval-required-for-large-payments
         effect: require_approval
@@ -97,6 +106,11 @@ const docs = [
     title: 'Governance architecture',
     href: 'https://github.com/Jayden-Siete/Limitrum/blob/main/docs/GOVERNANCE_ARCHITECTURE.md',
     desc: 'Runtime interception, identity context, approvals, hard guards, and audit chains.',
+  },
+  {
+    title: 'Policy quality',
+    href: 'https://github.com/Jayden-Siete/Limitrum/blob/main/docs/GOVERNANCE_ARCHITECTURE.md#7-policy-quality',
+    desc: 'Signed identities, policy linting, scenario tests, and audit verification.',
   },
 ];
 
@@ -162,7 +176,7 @@ export default function DocumentationSection() {
               <BoundaryPrinciple
                 icon={ShieldCheck}
                 title="Policy is yours"
-                description="Devs choose allowed domains, denied patterns, approval rules, budgets, rates, and guards."
+                description="Devs choose allowed domains, denied patterns, approvals, budgets, signed identities, rates, and guards."
               />
             </div>
 

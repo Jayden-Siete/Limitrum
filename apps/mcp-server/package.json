@@ -1,6 +1,6 @@
 {
   "name": "@limitrum/mcp-server",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": false,
   "license": "MIT",
   "description": "MCP server exposing Limitrum policy verification as an agent tool.",
@@ -36,7 +36,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@limitrum/sdk": "workspace:^0.1.6",
+    "@limitrum/sdk": "workspace:^0.1.7",
     "@modelcontextprotocol/sdk": "latest",
     "cross-env": "latest",
     "hono": "latest",

@@ -23,7 +23,7 @@ const steps = [
   {
     num: '04',
     title: 'Log',
-    desc: 'The complete decision is written to the audit trail with policyHash, intentHash, and auditHash for compliance and debugging.',
+    desc: 'The complete decision is written to the audit trail with policyHash, intentHash, auditHash, and auditChainHash for compliance and debugging.',
     icon: ClipboardList,
   },
   {
