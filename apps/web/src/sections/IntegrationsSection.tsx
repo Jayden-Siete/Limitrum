@@ -102,7 +102,7 @@ export default function IntegrationsSection() {
               Plug Limitrum into the tools developers already use.
             </h2>
               <p className="body-lg text-muted-foreground mb-8">
-              Claude, Cursor, OpenAI, Gemini, Mistral, DeepSeek, Kimi, Grok, LangChain, and custom tools all follow the same runtime boundary: the model can propose an action, but Limitrum verifies it before your app executes. Developers define the allow/block rules in `limitrum.policy.json` or through the CLI.
+              Claude, Cursor, OpenAI, Gemini, Mistral, DeepSeek, Kimi, Grok, LangChain, and custom tools all follow the same runtime boundary: the model can propose an action, but Limitrum verifies it before your app executes. Developers define allow, deny, and approval rules in `limitrum.policy.yml` or through the CLI.
             </p>
 
             <div className="flex flex-wrap gap-2 mb-8">

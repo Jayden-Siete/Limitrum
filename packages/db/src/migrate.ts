@@ -3,6 +3,15 @@ import { sqlite } from "./client.js";
 
 const MIGRATION_VERSION = "0001_initial_schema";
 
+async function ensureColumn(tableName: string, columnName: string, definition: string) {
+  const result = await sqlite.execute(`PRAGMA table_info(${tableName})`);
+  const rows = Array.isArray(result.rows) ? result.rows : [];
+  const exists = rows.some((row) => String(row.name) === columnName);
+  if (!exists) {
+    await sqlite.execute(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${definition}`);
+  }
+}
+
 export async function bootstrapSchema() {
   const ddl = [
     `CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -38,6 +47,7 @@ export async function bootstrapSchema() {
       data_exfil_enabled INTEGER NOT NULL DEFAULT 1,
       prompt_injection_enabled INTEGER NOT NULL DEFAULT 0,
       blocked_patterns TEXT NOT NULL DEFAULT '[]',
+      policy_rules TEXT NOT NULL DEFAULT '[]',
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL,
       FOREIGN KEY (agent_id) REFERENCES agents(id)
@@ -53,6 +63,12 @@ export async function bootstrapSchema() {
       guard_triggered TEXT,
       amount REAL NOT NULL DEFAULT 0,
       estimated_cost_usd REAL NOT NULL DEFAULT 0,
+      metadata TEXT NOT NULL DEFAULT '{}',
+      policy_hash TEXT,
+      intent_hash TEXT,
+      event_hash TEXT,
+      previous_event_hash TEXT,
+      chain_hash TEXT,
       created_at INTEGER NOT NULL,
       FOREIGN KEY (agent_id) REFERENCES agents(id),
       FOREIGN KEY (policy_id) REFERENCES policies(id)
@@ -70,6 +86,14 @@ export async function bootstrapSchema() {
   for (const statement of ddl) {
     await sqlite.execute(statement);
   }
+
+  await ensureColumn("policies", "policy_rules", "TEXT NOT NULL DEFAULT '[]'");
+  await ensureColumn("intent_logs", "metadata", "TEXT NOT NULL DEFAULT '{}'");
+  await ensureColumn("intent_logs", "policy_hash", "TEXT");
+  await ensureColumn("intent_logs", "intent_hash", "TEXT");
+  await ensureColumn("intent_logs", "event_hash", "TEXT");
+  await ensureColumn("intent_logs", "previous_event_hash", "TEXT");
+  await ensureColumn("intent_logs", "chain_hash", "TEXT");
 }
 
 async function migrate() {

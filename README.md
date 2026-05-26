@@ -102,7 +102,8 @@ See [docs/COMMERCIAL_BOUNDARY.md](docs/COMMERCIAL_BOUNDARY.md) for the product b
 - **Deterministic enforcement**: explicit rules return clear allow/block verdicts.
 - **Runtime budgets**: cap daily spend, per-action cost, and request rate.
 - **Tool boundary**: block dangerous actions such as unknown domains, process spawn, destructive mutations, and data exfiltration.
-- **Audit trail**: every decision can be logged locally with the reason and guard that fired.
+- **Policy rules**: developers define ordered `allow`, `deny`, and `require_approval` rules in `limitrum.policy.yml`.
+- **Tamper-evident audit**: every decision can be logged locally with the reason, guard, `policyHash`, `intentHash`, and `auditHash`.
 - **Agent-native**: wraps OpenAI, Anthropic, Gemini, Mistral, LangChain, DeepSeek/Kimi/Grok-style OpenAI-compatible calls, MCP, and custom tool calls.
 - **Drop-in tool firewall**: `guardTool()` protects app-owned functions before they touch Stripe, GitHub, shell, databases, or internal APIs.
 
@@ -129,8 +130,11 @@ limitrum bots
 limitrum policy explain agent_local
 limitrum policy allow api.sendgrid.com
 limitrum policy block "rm\\s+-rf"
+limitrum policy approval api.stripe.com --amount-gte 500
 limitrum protect --action fetch --target api.github.com --amount 1 -- node -e "console.log('allowed')"
 limitrum protect --action fetch --target api.unknown-exfil.io --amount 1 -- node -e "console.log('blocked')"
+limitrum verify --agent-id agent_local --action stripe.charge --target api.stripe.com --amount 800 --approved-by owner@example.com --approval-id approval_123 --json
+limitrum logs verify agent_local
 limitrum doctor
 ```
 
@@ -142,6 +146,7 @@ For Claude/Cursor/MCP and provider-specific setup, see [docs/USE_WITH_AGENT_STAC
 For product-level examples, see [docs/USE_CASES.md](docs/USE_CASES.md).
 For the new tool-call firewall path, see [docs/AGENT_TOOL_FIREWALL.md](docs/AGENT_TOOL_FIREWALL.md).
 For the HTTP gateway path, see [docs/HOSTED_GATEWAY.md](docs/HOSTED_GATEWAY.md).
+For the governance architecture, see [docs/GOVERNANCE_ARCHITECTURE.md](docs/GOVERNANCE_ARCHITECTURE.md).
 
 ## Quickstart
 
@@ -161,7 +166,7 @@ limitrum init
 limitrum protect --action fetch --target api.github.com --amount 1 -- node -e "console.log('allowed')"
 ```
 
-The standalone CLI bootstraps its local tables automatically in `~/.limitrum/limitrum.sqlite`. `limitrum init` creates a local agent, a policy, `limitrum.config.json`, and `limitrum.policy.json` for the current project. Developers can then change allow/block rules with `limitrum policy allow`, `limitrum policy block`, or by editing `limitrum.policy.json` and running `limitrum policy sync`.
+The standalone CLI bootstraps its local tables automatically in `~/.limitrum/limitrum.sqlite`. `limitrum init` creates a local agent, a policy, `limitrum.config.json`, and `limitrum.policy.yml` for the current project. Developers can then change allow/block/approval rules with `limitrum policy allow`, `limitrum policy block`, `limitrum policy approval`, or by editing `limitrum.policy.yml` and running `limitrum policy sync`.
 
 To connect Claude Desktop, Cursor, or another MCP client:
 

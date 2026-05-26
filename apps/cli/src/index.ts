@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { Command } from "commander";
+import YAML from "yaml";
 import { LimitrumGuard } from "@limitrum/sdk";
 import {
   agents,
@@ -24,7 +25,8 @@ import {
 const program = new Command();
 const guard = new LimitrumGuard();
 const projectConfigFile = "limitrum.config.json";
-const policyConfigFile = "limitrum.policy.json";
+const policyConfigFile = "limitrum.policy.yml";
+const legacyPolicyConfigFile = "limitrum.policy.json";
 const defaultOrganizationId = "org_limitrum_local";
 const defaultAgentId = "agent_local";
 const defaultAllowedEndpoints = [
@@ -40,6 +42,57 @@ const defaultBlockedPatterns = [
   "DROP\\s+TABLE",
   "curl\\s+.*\\|\\s*sh",
   "api\\.unknown-exfil\\.io",
+];
+
+type PolicyRuleEffect = "allow" | "deny" | "require_approval";
+
+type PolicyRule = {
+  name: string;
+  effect: PolicyRuleEffect;
+  description?: string;
+  priority?: number;
+  match: {
+    actions?: string[];
+    actionPattern?: string;
+    domains?: string[];
+    targets?: string[];
+    targetPattern?: string;
+    toolNames?: string[];
+    amountGte?: number;
+    amountGt?: number;
+    metadataPattern?: string;
+  };
+};
+
+const defaultPolicyRules: PolicyRule[] = [
+  {
+    name: "deny-shell-and-destructive-actions",
+    effect: "deny",
+    priority: 1000,
+    description: "Shell execution and destructive mutations are blocked before execution.",
+    match: {
+      actionPattern: "(shell|exec|spawn|subprocess|DROP\\s+TABLE|TRUNCATE|rm\\s+-rf)",
+    },
+  },
+  {
+    name: "approval-required-for-large-payments",
+    effect: "require_approval",
+    priority: 800,
+    description: "Large payment actions require an explicit approval object in metadata.",
+    match: {
+      domains: ["api.stripe.com"],
+      amountGte: 500,
+    },
+  },
+  {
+    name: "allow-model-and-dev-apis",
+    effect: "allow",
+    priority: 100,
+    description: "Core model and developer APIs are allowed when all hard guards pass.",
+    match: {
+      domains: defaultAllowedEndpoints,
+    },
+  },
 ];
 
 type PolicyConfigAgent = {
@@ -58,6 +111,7 @@ type PolicyConfigAgent = {
     dataExfiltration?: boolean;
     promptInjection?: boolean;
   };
+  rules?: PolicyRule[];
 };
 
 type PolicyConfig = {
@@ -69,7 +123,7 @@ type PolicyConfig = {
 program
   .name("limitrum")
   .description("Limitrum CLI — deterministic safety for autonomous agents")
-  .version("0.1.4");
+  .version("0.1.7");
 
 program.hook("preAction", async () => {
   await bootstrapSchema();
@@ -143,6 +197,47 @@ function parseOptionalNumber(value: unknown, fallback?: number) {
   return numberValue;
 }
 
+function readMetadataOptions(opts: {
+  metadata?: string;
+  metadataFile?: string;
+  approvedBy?: string;
+  approvalId?: string;
+}): Record<string, unknown> | undefined {
+  let metadata: Record<string, unknown> | undefined;
+
+  if (opts.metadataFile) {
+    const parsed = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), opts.metadataFile), "utf8")) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("metadata file must contain a JSON object");
+    }
+    metadata = parsed as Record<string, unknown>;
+  }
+
+  if (opts.metadata) {
+    const parsed = JSON.parse(String(opts.metadata)) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("metadata must be a JSON object");
+    }
+    metadata = { ...(metadata ?? {}), ...(parsed as Record<string, unknown>) };
+  }
+
+  if (opts.approvedBy || opts.approvalId) {
+    if (!opts.approvedBy || !opts.approvalId) {
+      throw new Error("--approved-by and --approval-id must be provided together");
+    }
+    metadata = {
+      ...(metadata ?? {}),
+      approval: {
+        approved: true,
+        approvedBy: opts.approvedBy,
+        approvalId: opts.approvalId,
+      },
+    };
+  }
+
+  return metadata;
+}
+
 function loadProjectConfig(): { agentId?: string } {
   const configPath = path.resolve(process.cwd(), projectConfigFile);
   if (!fs.existsSync(configPath)) return {};
@@ -186,23 +281,42 @@ function defaultPolicyConfig(input?: {
           dataExfiltration: true,
           promptInjection: Boolean(input?.promptInjection),
         },
+        rules: defaultPolicyRules,
       },
     ],
   };
 }
 
-function readPolicyConfig(file = policyConfigFile): PolicyConfig | null {
-  const configPath = path.resolve(process.cwd(), file);
-  if (!fs.existsSync(configPath)) return null;
+function resolvePolicyConfigPath(file?: string): string | null {
+  if (file) return path.resolve(process.cwd(), file);
+  const current = path.resolve(process.cwd(), policyConfigFile);
+  if (fs.existsSync(current)) return current;
+  const legacy = path.resolve(process.cwd(), legacyPolicyConfigFile);
+  if (fs.existsSync(legacy)) return legacy;
+  return null;
+}
 
-  const parsed = JSON.parse(fs.readFileSync(configPath, "utf8")) as unknown;
+function parsePolicyConfigSource(source: string, file: string) {
+  if (file.endsWith(".yml") || file.endsWith(".yaml")) {
+    return YAML.parse(source) as unknown;
+  }
+  return JSON.parse(source) as unknown;
+}
+
+function readPolicyConfig(file?: string): PolicyConfig | null {
+  const configPath = resolvePolicyConfigPath(file);
+  if (!configPath) return null;
+  if (!fs.existsSync(configPath)) return null;
+  const label = path.basename(configPath);
+
+  const parsed = parsePolicyConfigSource(fs.readFileSync(configPath, "utf8"), configPath);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new Error(`${file} must contain a JSON object.`);
+    throw new Error(`${label} must contain a policy object.`);
   }
 
   const config = parsed as Partial<PolicyConfig>;
   if (config.version !== 1 || !Array.isArray(config.agents)) {
-    throw new Error(`${file} must contain { "version": 1, "agents": [...] }.`);
+    throw new Error(`${label} must contain { version: 1, agents: [...] }.`);
   }
 
   return {
@@ -221,13 +335,19 @@ function readPolicyConfig(file = policyConfigFile): PolicyConfig | null {
         id: String(agent.id),
         allowDomains: uniqueStrings((agent.allowDomains ?? []).map(normalizeDomain)),
         blockPatterns: uniqueStrings(agent.blockPatterns ?? []),
+        rules: Array.isArray(agent.rules) ? agent.rules : [],
       };
     }),
   };
 }
 
 function writePolicyConfig(config: PolicyConfig, file = policyConfigFile) {
-  fs.writeFileSync(path.resolve(process.cwd(), file), `${JSON.stringify(config, null, 2)}\n`, "utf8");
+  const configPath = path.resolve(process.cwd(), file);
+  const serialized =
+    file.endsWith(".yml") || file.endsWith(".yaml")
+      ? YAML.stringify(config)
+      : `${JSON.stringify(config, null, 2)}\n`;
+  fs.writeFileSync(configPath, serialized, "utf8");
 }
 
 function getConfigAgent(config: PolicyConfig, agentId: string) {
@@ -290,6 +410,7 @@ async function ensureLocalAgentPolicy(input: {
   destructiveActionsEnabled?: boolean;
   dataExfilEnabled?: boolean;
   promptInjectionEnabled?: boolean;
+  policyRules?: PolicyRule[];
 }) {
   const now = Date.now();
 
@@ -338,6 +459,7 @@ async function ensureLocalAgentPolicy(input: {
     dataExfilEnabled: input.dataExfilEnabled === false ? 0 : 1,
     promptInjectionEnabled: input.promptInjectionEnabled ? 1 : 0,
     blockedPatterns: JSON.stringify(uniqueStrings(input.blockedPatterns ?? [])),
+    policyRules: JSON.stringify(input.policyRules ?? []),
     updatedAt: now,
   };
 
@@ -373,6 +495,7 @@ async function syncPolicyConfig(config: PolicyConfig) {
       destructiveActionsEnabled: guards.destructiveActions,
       dataExfilEnabled: guards.dataExfiltration,
       promptInjectionEnabled: guards.promptInjection,
+      policyRules: agent.rules ?? [],
     });
     synced.push({ agentId: agent.id, policyId });
   }
@@ -411,6 +534,7 @@ async function buildPolicyConfigFromDatabase(agentId: string): Promise<PolicyCon
         rateLimitPerMinute: policy.maxRatePerMinute,
         allowDomains: parseJsonArray(policy.allowedEndpoints),
         blockPatterns: parseJsonArray(policy.blockedPatterns),
+        rules: JSON.parse(policy.policyRules) as PolicyRule[],
         guards: {
           loopDetection: Boolean(policy.loopDetectionEnabled),
           syscallProtection: Boolean(policy.syscallProtectionEnabled),
@@ -432,6 +556,9 @@ function printVerdict(result: Awaited<ReturnType<LimitrumGuard["verify"]>>) {
   console.log(`\n  ${fmtDecision(result.decision)}${guard_}`);
   console.log(fmt("Reason:", result.reason));
   console.log(fmt("Policy:", result.policyId ?? "none"));
+  if (result.policyHash) console.log(fmt("Policy hash:", result.policyHash.slice(0, 16)));
+  if (result.auditHash) console.log(fmt("Audit hash:", result.auditHash.slice(0, 16)));
+  if (result.auditChainHash) console.log(fmt("Chain hash:", result.auditChainHash.slice(0, 16)));
   console.log(fmt("Cumulative spend:", `$${result.cumulativeSpent.toFixed(2)}`));
   console.log(fmt("Remaining budget:", `$${result.remainingBudget.toFixed(2)}`));
   console.log(fmt("Latency:", `${(result.latencyMs ?? 0).toFixed(2)}ms`));
@@ -512,7 +639,7 @@ program
   )
   .option("--prompt-injection", "Enable prompt injection metadata guard")
   .option("--no-config", "Do not write limitrum.config.json")
-  .option("--no-policy-file", "Do not write limitrum.policy.json")
+  .option("--no-policy-file", "Do not write limitrum.policy.yml")
   .action(async (opts) => {
     try {
       const agentId = String(opts.agentId);
@@ -549,6 +676,7 @@ program
       console.log("\n  Change policy without code:");
       console.log(`    limitrum policy allow api.sendgrid.com`);
       console.log(`    limitrum policy block "rm\\\\s+-rf"`);
+      console.log(`    limitrum policy approval api.stripe.com --amount-gte 500`);
       console.log(`    limitrum policy sync`);
       console.log("\n  Claude Desktop / Cursor MCP config:");
       console.log(formatMcpConfig(agentId));
@@ -570,6 +698,12 @@ program
   .option("--amount <usd>", "Transaction amount in USD", "0")
   .option("--cost <usd>", "Estimated action cost in USD")
   .option("--metadata <json>", "JSON metadata object")
+  .option("--metadata-file <path>", "Path to a JSON metadata file")
+  .option("--principal-id <identity>", "Identity of the calling agent, user, or service")
+  .option("--session-id <id>", "Session or run identifier")
+  .option("--capability <capability>", "Capability requested by the action")
+  .option("--approved-by <identity>", "Attach approval metadata from a human or service identity")
+  .option("--approval-id <id>", "Attach an approval identifier")
   .argument("[command...]", "Command to execute after -- when the verdict is ALLOW")
   .action(async (commandArgs: string[], opts) => {
     try {
@@ -578,14 +712,7 @@ program
       const commandParts = commandArgs[0] === "--" ? commandArgs.slice(1) : commandArgs;
       const command = commandParts.join(" ").trim();
 
-      let metadata: Record<string, unknown> | undefined;
-      if (opts.metadata) {
-        const parsed = JSON.parse(String(opts.metadata)) as unknown;
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-          throw new Error("metadata must be a JSON object");
-        }
-        metadata = parsed as Record<string, unknown>;
-      }
+      const metadata = readMetadataOptions(opts);
 
       const amount = parseOptionalNumber(opts.amount, 0) ?? 0;
       const estimatedCostUsd = parseOptionalNumber(opts.cost, amount) ?? amount;
@@ -597,6 +724,9 @@ program
         target,
         amount,
         estimatedCostUsd,
+        principalId: opts.principalId ? String(opts.principalId) : undefined,
+        sessionId: opts.sessionId ? String(opts.sessionId) : undefined,
+        capability: opts.capability ? String(opts.capability) : undefined,
         metadata: {
           ...metadata,
           source: "limitrum.protect",
@@ -685,22 +815,22 @@ program
   .option("--amount <usd>", "Transaction amount in USD")
   .option("--cost <usd>", "Estimated action cost in USD")
   .option("--metadata <json>", "JSON metadata object")
+  .option("--metadata-file <path>", "Path to a JSON metadata file")
+  .option("--principal-id <identity>", "Identity of the calling agent, user, or service")
+  .option("--session-id <id>", "Session or run identifier")
+  .option("--capability <capability>", "Capability requested by the action")
+  .option("--approved-by <identity>", "Attach approval metadata from a human or service identity")
+  .option("--approval-id <id>", "Attach an approval identifier")
   .option("--json", "Print machine-readable JSON")
   .option("--fail-on-block", "Exit with code 2 when the policy blocks the intent")
   .action(async (opts) => {
     let metadata: Record<string, unknown> | undefined;
-    if (opts.metadata) {
-      try {
-        const parsed = JSON.parse(String(opts.metadata)) as unknown;
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-          throw new Error("metadata must be a JSON object");
-        }
-        metadata = parsed as Record<string, unknown>;
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "invalid metadata JSON";
-        console.error(`\n  Invalid --metadata JSON: ${message}\n`);
-        process.exit(1);
-      }
+    try {
+      metadata = readMetadataOptions(opts);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "invalid metadata";
+      console.error(`\n  Invalid metadata: ${message}\n`);
+      process.exit(1);
     }
 
     const amount = opts.amount === undefined ? undefined : Number(opts.amount);
@@ -720,6 +850,9 @@ program
       target: String(opts.target),
       amount,
       estimatedCostUsd,
+      principalId: opts.principalId ? String(opts.principalId) : undefined,
+      sessionId: opts.sessionId ? String(opts.sessionId) : undefined,
+      capability: opts.capability ? String(opts.capability) : undefined,
       metadata,
     });
 
@@ -958,6 +1091,7 @@ policyCmd
 
     const allowedEndpoints = JSON.parse(policy.allowedEndpoints) as string[];
     const blockedPatterns = JSON.parse(policy.blockedPatterns) as string[];
+    const ruleList = JSON.parse(policy.policyRules) as PolicyRule[];
 
     console.log(`\n${"─".repeat(60)}`);
     console.log(`  Policy: ${policy.id}`);
@@ -968,6 +1102,10 @@ policyCmd
     console.log(fmt("Rate limit:", policy.maxRatePerMinute > 0 ? `${policy.maxRatePerMinute}/min` : "none"));
     console.log(fmt("Allowed endpoints:", allowedEndpoints.length > 0 ? allowedEndpoints.join(", ") : "none (open)"));
     console.log(fmt("Blocked patterns:", blockedPatterns.length > 0 ? blockedPatterns.join(", ") : "none"));
+    console.log(fmt("Policy rules:", ruleList.length));
+    for (const rule of ruleList) {
+      console.log(fmt(`  ${rule.effect}:`, `${rule.name} (${rule.description ?? "no description"})`));
+    }
     console.log(`\n  Guards`);
     console.log(fmt("  Loop detection:", `${policy.loopDetectionEnabled ? "✅ on" : "⬜ off"} (max ${policy.loopDetectionMaxCount} in ${policy.loopDetectionWindowSec}s)`));
     console.log(fmt("  Syscall protection:", policy.syscallProtectionEnabled ? "✅ on" : "⬜ off"));
@@ -997,6 +1135,7 @@ policyCmd
 
     const allowedEndpoints = parseJsonArray(policy.allowedEndpoints);
     const blockedPatterns = parseJsonArray(policy.blockedPatterns);
+    const ruleList = JSON.parse(policy.policyRules) as PolicyRule[];
 
     console.log(`\n  How Limitrum will decide for '${agentId}'`);
     console.log(`  ${"─".repeat(58)}`);
@@ -1009,18 +1148,25 @@ policyCmd
     console.log("    - target domain is not allowlisted");
     console.log("    - budget, rate, syscall, destructive action, or exfil guard triggers");
     console.log(`    - action/target matches: ${blockedPatterns.join(", ") || "no custom patterns"}`);
+    if (ruleList.length > 0) {
+      console.log("\n  POLICY RULES:");
+      for (const rule of ruleList) {
+        console.log(`    - ${rule.effect.toUpperCase()} ${rule.name}: ${rule.description ?? "no description"}`);
+      }
+    }
     console.log("\n  Change it:");
     console.log("    limitrum policy allow api.sendgrid.com");
     console.log('    limitrum policy block "rm\\\\s+-rf"');
+    console.log("    limitrum policy approval api.stripe.com --amount-gte 500");
     console.log(`    edit ${policyConfigFile}, then run: limitrum policy sync\n`);
   });
 
 policyCmd
   .command("sync [file]")
-  .description("Apply limitrum.policy.json to the local policy kernel")
+  .description("Apply limitrum.policy.yml or limitrum.policy.json to the local policy kernel")
   .action(async (file: string | undefined) => {
     try {
-      const config = readPolicyConfig(file ?? policyConfigFile);
+      const config = readPolicyConfig(file);
       if (!config) {
         const fallback = defaultPolicyConfig({ agentId: resolveAgentId() });
         writePolicyConfig(fallback, file ?? policyConfigFile);
@@ -1081,6 +1227,44 @@ policyCmd
     } catch (error) {
       const message = error instanceof Error ? error.message : "policy block failed";
       console.error(`\n  Policy block failed: ${message}\n`);
+      process.exit(1);
+    }
+  });
+
+policyCmd
+  .command("approval <domain>")
+  .description("Require explicit approval metadata for a domain above an amount")
+  .option("--agent-id <agentId>", "Agent identifier from limitrum.config.json by default")
+  .option("--amount-gte <usd>", "Require approval at or above this amount", "500")
+  .action(async (domain: string, opts) => {
+    try {
+      const agentId = resolveAgentId(opts.agentId);
+      const normalized = normalizeDomain(domain);
+      const amountGte = parseOptionalNumber(opts.amountGte, 500) ?? 500;
+      const config = await loadEditablePolicyConfig(agentId);
+      const agent = upsertConfigAgent(config, agentId);
+      const rules = agent.rules ?? [];
+      const ruleName = `approval-required-${normalized.replace(/[^a-z0-9]+/gi, "-")}-${amountGte}`;
+      agent.rules = [
+        ...rules.filter((rule) => rule.name !== ruleName),
+        {
+          name: ruleName,
+          effect: "require_approval",
+          priority: 850,
+          description: `Require approval for ${normalized} actions at or above $${amountGte}.`,
+          match: {
+            domains: [normalized],
+            amountGte,
+          },
+        },
+      ];
+      writePolicyConfig(config);
+      await syncPolicyConfig(config);
+      console.log(`\n  Approval now required for '${normalized}' at or above $${amountGte}.`);
+      console.log(`  Updated ${policyConfigFile} and local policy store.\n`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "policy approval failed";
+      console.error(`\n  Policy approval failed: ${message}\n`);
       process.exit(1);
     }
   });
@@ -1179,7 +1363,7 @@ logsCmd
       .select()
       .from(intentLogs)
       .where(conditions.length > 0 ? and(...conditions) : undefined)
-      .orderBy(desc(intentLogs.createdAt))
+      .orderBy(desc(intentLogs.createdAt), desc(intentLogs.id))
       .limit(limit);
 
     if (rows.length === 0) {
@@ -1200,8 +1384,77 @@ logsCmd
       console.log(`    Agent: ${log.agentId} | Action: ${log.action}`);
       console.log(`    Target: ${log.target} | Amount: $${log.amount.toFixed(2)}`);
       console.log(`    Reason: ${log.reason}`);
+      if (log.eventHash) console.log(`    Audit hash: ${log.eventHash}`);
+      if (log.chainHash) console.log(`    Chain hash: ${log.chainHash}`);
       console.log();
     }
+  });
+
+logsCmd
+  .command("verify [agentId]")
+  .description("Recompute audit hashes for recent logs and report tampering")
+  .option("-n, --lines <n>", "Number of lines to verify", "100")
+  .action(async (agentId: string | undefined, opts) => {
+    const limit = Number(opts.lines);
+    const conditions = agentId ? [eq(intentLogs.agentId, agentId)] : [];
+    const rows = await db
+      .select()
+      .from(intentLogs)
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(intentLogs.createdAt), desc(intentLogs.id))
+      .limit(limit);
+
+    let ok = 0;
+    let chainOk = 0;
+    let failed = 0;
+    const { sha256Json } = await import("@limitrum/sdk");
+    const orderedRows = [...rows].reverse();
+    let expectedPrevious: string | null = orderedRows[0]?.previousEventHash ?? null;
+
+    for (const log of orderedRows) {
+      if (!log.eventHash || !log.policyHash || !log.intentHash) {
+        failed++;
+        continue;
+      }
+      const expected = sha256Json({
+        agentId: log.agentId,
+        policyId: log.policyId,
+        action: log.action,
+        target: log.target,
+        decision: log.decision,
+        reason: log.reason,
+        guardTriggered: log.guardTriggered,
+        amount: log.amount,
+        estimatedCostUsd: log.estimatedCostUsd,
+        metadata: JSON.parse(log.metadata || "{}") as unknown,
+        policyHash: log.policyHash,
+        intentHash: log.intentHash,
+        createdAt: log.createdAt,
+      });
+      const expectedChain = sha256Json({
+        previousEventHash: log.previousEventHash ?? null,
+        eventHash: log.eventHash,
+        agentId: log.agentId,
+      });
+      const eventValid = expected === log.eventHash;
+      const chainValid =
+        Boolean(log.chainHash) &&
+        expectedChain === log.chainHash &&
+        (log.previousEventHash ?? null) === expectedPrevious;
+
+      if (eventValid) ok++;
+      if (chainValid) chainOk++;
+      if (!eventValid || !chainValid) failed++;
+      expectedPrevious = log.eventHash;
+    }
+
+    console.log(`\n  Audit verification`);
+    console.log(fmt("Checked:", rows.length));
+    console.log(fmt("Valid events:", ok));
+    console.log(fmt("Valid chain:", chainOk));
+    console.log(fmt("Failed:", failed));
+    console.log();
+    if (failed > 0) process.exit(2);
   });
 
 logsCmd

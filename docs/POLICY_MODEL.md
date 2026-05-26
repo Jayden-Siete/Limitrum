@@ -35,7 +35,7 @@ The developer does.
 Limitrum ships safe defaults, then the team changes the policy for each bot through:
 
 - CLI commands: `limitrum policy allow`, `limitrum policy block`
-- policy-as-code: `limitrum.policy.json`
+- policy-as-code: `limitrum.policy.yml` or legacy `limitrum.policy.json`
 - database/API setup in hosted deployments
 
 ## Default Policy
@@ -48,36 +48,50 @@ Limitrum ships safe defaults, then the team changes the policy for each bot thro
 - allowlist: OpenAI, Anthropic, Mistral, Gemini, GitHub, Stripe
 - blocked patterns: `rm -rf`, `DROP TABLE`, `curl | sh`, unknown exfil domain example
 - guards: loop detection, syscall protection, destructive action protection, data exfiltration protection
+- ordered policy rules: `allow`, `deny`, and `require_approval`
+- hashed audit events for every verdict
 
 These defaults are not the product boundary. They are just a starter policy.
 
 ## Dynamic Policy File
 
-`limitrum.policy.json` is the editable source of truth for local projects:
+`limitrum.policy.yml` is the editable source of truth for local projects:
 
-```json
-{
-  "version": 1,
-  "defaultAgentId": "agent_local",
-  "agents": [
-    {
-      "id": "agent_local",
-      "name": "Local Agent",
-      "dailyBudgetUsd": 50,
-      "perActionCapUsd": 100,
-      "rateLimitPerMinute": 60,
-      "allowDomains": ["api.openai.com", "api.github.com"],
-      "blockPatterns": ["rm\\s+-rf", "DROP\\s+TABLE"],
-      "guards": {
-        "loopDetection": true,
-        "syscallProtection": true,
-        "destructiveActions": true,
-        "dataExfiltration": true,
-        "promptInjection": false
-      }
-    }
-  ]
-}
+```yaml
+version: 1
+defaultAgentId: agent_local
+agents:
+  - id: agent_local
+    name: Local Agent
+    dailyBudgetUsd: 50
+    perActionCapUsd: 100
+    rateLimitPerMinute: 60
+    allowDomains:
+      - api.openai.com
+      - api.github.com
+      - api.stripe.com
+    blockPatterns:
+      - rm\s+-rf
+      - DROP\s+TABLE
+    guards:
+      loopDetection: true
+      syscallProtection: true
+      destructiveActions: true
+      dataExfiltration: true
+      promptInjection: false
+    rules:
+      - name: deny-shell-and-destructive-actions
+        effect: deny
+        priority: 1000
+        match:
+          actionPattern: (shell|exec|spawn|subprocess|DROP\s+TABLE|TRUNCATE|rm\s+-rf)
+      - name: approval-required-for-large-payments
+        effect: require_approval
+        priority: 800
+        match:
+          domains:
+            - api.stripe.com
+          amountGte: 500
 ```
 
 Apply changes:
@@ -111,6 +125,28 @@ Block an exfiltration endpoint:
 limitrum policy block "api\\.unknown-exfil\\.io"
 ```
 
+Require approval for high-value Stripe actions:
+
+```bash
+limitrum policy approval api.stripe.com --amount-gte 500
+```
+
+Then provide approval metadata at verification time:
+
+```bash
+limitrum verify \
+  --agent-id agent_local \
+  --principal-id user_123 \
+  --session-id run_456 \
+  --capability payments.charge \
+  --action stripe.charge \
+  --target api.stripe.com \
+  --amount 800 \
+  --approved-by owner@example.com \
+  --approval-id approval_123 \
+  --json
+```
+
 Protect a real local command:
 
 ```bash
@@ -124,3 +160,11 @@ limitrum protect --action fetch --target api.unknown-exfil.io --amount 1 -- node
 ```
 
 If the verdict is `BLOCK`, the command is not executed.
+
+Verify audit hashes:
+
+```bash
+limitrum logs verify agent_local
+```
+
+Verdicts now include `policyHash`, `intentHash`, and `auditHash`, so teams can detect whether a stored audit event was modified after the fact.

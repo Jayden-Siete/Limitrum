@@ -32,7 +32,7 @@ This creates:
 - a local agent named `agent_local`
 - a default policy with budgets, rate limits, domain allowlist, destructive action guard, syscall guard, and audit logs
 - `limitrum.config.json` in your project
-- `limitrum.policy.json`, the policy-as-code file developers edit or sync
+- `limitrum.policy.yml`, the policy-as-code file developers edit or sync
 
 ## 3. Understand Bots / Agents
 
@@ -66,7 +66,8 @@ Developers are not locked into our defaults. The default policy is only a safe s
 - block high spend
 - block process-spawn/syscall risk
 - block destructive patterns such as `rm -rf` and `DROP TABLE`
-- write an audit log for every verdict
+- require approval for high-value payment actions
+- write a hashed audit log for every verdict
 
 Allow a new domain:
 
@@ -81,31 +82,61 @@ limitrum policy block "api\\.unknown-exfil\\.io"
 limitrum policy block "rm\\s+-rf"
 ```
 
-Or edit `limitrum.policy.json` directly:
+Require approval for high-value actions:
 
-```json
-{
-  "version": 1,
-  "defaultAgentId": "agent_local",
-  "agents": [
-    {
-      "id": "agent_local",
-      "name": "Local Agent",
-      "dailyBudgetUsd": 50,
-      "perActionCapUsd": 100,
-      "rateLimitPerMinute": 60,
-      "allowDomains": ["api.openai.com", "api.github.com"],
-      "blockPatterns": ["rm\\s+-rf", "DROP\\s+TABLE"],
-      "guards": {
-        "loopDetection": true,
-        "syscallProtection": true,
-        "destructiveActions": true,
-        "dataExfiltration": true,
-        "promptInjection": false
-      }
-    }
-  ]
-}
+```bash
+limitrum policy approval api.stripe.com --amount-gte 500
+```
+
+Approve one verified action from the CLI:
+
+```bash
+limitrum verify \
+  --agent-id agent_local \
+  --principal-id user_123 \
+  --session-id run_456 \
+  --capability payments.charge \
+  --action stripe.charge \
+  --target api.stripe.com \
+  --amount 800 \
+  --approved-by owner@example.com \
+  --approval-id approval_123 \
+  --json
+```
+
+Or edit `limitrum.policy.yml` directly:
+
+```yaml
+version: 1
+defaultAgentId: agent_local
+agents:
+  - id: agent_local
+    name: Local Agent
+    dailyBudgetUsd: 50
+    perActionCapUsd: 100
+    rateLimitPerMinute: 60
+    allowDomains:
+      - api.openai.com
+      - api.github.com
+      - api.stripe.com
+    blockPatterns:
+      - rm\s+-rf
+      - DROP\s+TABLE
+    guards:
+      loopDetection: true
+      syscallProtection: true
+      destructiveActions: true
+      dataExfiltration: true
+      promptInjection: false
+    rules:
+      - name: approval-required-for-large-payments
+        effect: require_approval
+        priority: 800
+        description: Large payment actions require explicit approval metadata.
+        match:
+          domains:
+            - api.stripe.com
+          amountGte: 500
 ```
 
 Apply the file:
@@ -181,19 +212,20 @@ import { LimitrumGuard, guardTool } from "@limitrum/sdk";
 const guard = new LimitrumGuard();
 
 const createGithubIssue = guardTool(
+  guard,
   {
-    guard,
     agentId: "agent_local",
-    action: "github.createIssue",
+    toolName: "github.createIssue",
+    action: "tool:github.createIssue",
     target: "api.github.com",
     amount: 0,
-  },
-  async () => {
-    return github.issues.create({
-      owner: "acme",
-      repo: "app",
-      title: "Agent-created issue",
-    });
+    execute: async () => {
+      return github.issues.create({
+        owner: "acme",
+        repo: "app",
+        title: "Agent-created issue",
+      });
+    },
   },
 );
 
@@ -231,6 +263,7 @@ Anthropic, Mistral, LangChain, and the OpenAI adapter are also exported from `@l
 
 ```bash
 limitrum logs tail agent_local
+limitrum logs verify agent_local
 limitrum logs stats agent_local
 limitrum budget report agent_local
 limitrum policy show agent_local
@@ -239,5 +272,5 @@ limitrum policy show agent_local
 This is the real product loop:
 
 ```text
-model proposes action -> Limitrum verifies -> command/tool executes only if ALLOW -> audit log is written
+model proposes action -> Limitrum verifies -> command/tool executes only if ALLOW -> hashed audit log is written
 ```
