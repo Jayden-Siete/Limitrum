@@ -23,13 +23,16 @@
 <p align="center">
   <a href="https://limitrum.com">Website</a>
   |
-  <a href="https://github.com/Jayden-Siete/Limitrum/releases/tag/v0.1.4">Release</a>
+  <a href="https://github.com/Jayden-Siete/Limitrum/releases/tag/v0.1.5">Release</a>
   |
   <a href="https://www.npmjs.com/package/@limitrum/sdk">npm</a>
+  |
+  <a href="https://doi.org/10.5281/zenodo.25489968">Zenodo</a>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-111111"></a>
+  <a href="https://doi.org/10.5281/zenodo.25489968"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25489968.svg"></a>
   <a href="https://www.npmjs.com/package/@limitrum/sdk"><img alt="npm sdk" src="https://img.shields.io/npm/v/@limitrum/sdk?label=%40limitrum%2Fsdk&color=111111"></a>
   <a href="SECURITY.md"><img alt="Security" src="https://img.shields.io/badge/security-responsible%20disclosure-6B8CAE"></a>
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6">
@@ -403,6 +406,17 @@ pnpm validate:runtime
 Please do not open public issues for vulnerabilities.
 
 Report security issues through [SECURITY.md](SECURITY.md).
+
+
+## Citation
+
+If you use Limitrum in your research, please cite:
+
+Agba, J. E. (2026). *Limitrum: Policy Kernel for Autonomous AI Agents* (Version 0.1.5) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25489968
+
+**Author:** Jay Ess Agba  
+**Affiliation:** Sustainnov  
+**ORCID:** https://orcid.org/0009-0002-9232-8259
 
 ## License
 
