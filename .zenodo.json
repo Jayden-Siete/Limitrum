@@ -1,0 +1,21 @@
+{
+  "title": "Limitrum: Policy Kernel for Autonomous AI Agents",
+  "description": "An open-source policy kernel for deterministic runtime governance of autonomous AI agents, including policy-as-code, execution budgets, signed agent identities, and tamper-evident audit records.",
+  "creators": [
+    {
+      "name": "Agba, Jay Ess",
+      "affiliation": "Sustainnov",
+      "orcid": "0009-0002-9232-8259"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "Agentic AI",
+    "AI Safety",
+    "Trustworthy AI",
+    "Runtime Governance",
+    "Multi-Agent Systems",
+    "Policy Enforcement"
+  ],
+  "upload_type": "software"
+}
