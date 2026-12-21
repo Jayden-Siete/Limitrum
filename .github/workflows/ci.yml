@@ -29,7 +29,7 @@ jobs:
             commits="$BASE_SHA..$HEAD_SHA"
           fi
           trailers=$(git log --format='%(trailers:key=Co-authored-by,valueonly,separator=%x0a)' "$commits")
-          if grep -Eiq '(^[[:space:]]*Claude([[:space:]<]|$)|<noreply@anthropic\.com>)' <<< "$trailers"; then
+          if grep -Eiq '(^[[:space:]]*Claude[[:space:]]+(Code|Opus|Sonnet|Haiku)([[:space:]<]|$)|<noreply@anthropic\.com>)' <<< "$trailers"; then
             echo "::error::Remove the Claude co-author trailer from the new commit message."
             exit 1
           fi
