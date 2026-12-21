@@ -1,7 +1,7 @@
 {
   "name": "Limitrum",
   "short_name": "Limitrum",
-  "description": "Policy kernel for autonomous AI agents.",
+  "description": "Sustainnov’s open-source policy kernel for checking sensitive AI agent actions before execution.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -92,3 +92,7 @@ Use Conventional Commits:
 ## Security
 
 For vulnerabilities, do not open a public issue. Follow [SECURITY.md](SECURITY.md).
+
+## Commit attribution
+
+Record human co-authors who contributed to the change using the usual Git trailers. The commit attribution check rejects new Claude co-author trailers. Product documentation can refer to Claude integrations where applicable.
