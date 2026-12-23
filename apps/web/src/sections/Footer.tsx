@@ -105,7 +105,7 @@ export default function Footer() {
 
         <div className="pt-8 border-t border-border/50 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-xs text-muted-foreground/60">
-            &copy; {new Date().getFullYear()} Limitrum. All rights reserved.
+            &copy; {new Date().getFullYear()} Jay Ess Agba / Sustainnov. Software MIT; report CC BY 4.0.
           </p>
           <div className="flex gap-6">
             <a href="mailto:contact@limitrum.com?subject=Limitrum%20Privacy" className="text-xs text-muted-foreground/60 hover:text-foreground transition-colors">Privacy</a>

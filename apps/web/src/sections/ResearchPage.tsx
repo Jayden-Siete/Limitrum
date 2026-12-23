@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { useHashScroll } from '../hooks/useHashScroll';
+import { useSeo } from '../hooks/useSeo';
 import Navigation from './Navigation';
 import {
   Download,
@@ -20,6 +21,11 @@ const REPORT_CONCEPT_DOI = '10.5281/zenodo.25544033';
 const ORCID = 'https://orcid.org/0009-0002-9232-8259';
 const GITHUB = 'https://github.com/Jayden-Siete/Limitrum';
 const NPM = 'https://www.npmjs.com/package/@limitrum/sdk';
+const GOOGLE_SCHOLAR = 'https://scholar.google.com/citations?user=p3GOUIQAAAAJ';
+const SUSTAINNOV = 'https://sustainnov.net';
+const REPORT_SHA256 = 'AE4C1A2B3C9E7168A771BB251DC9F08CA7036A92A0247576FD9DB34CD0417887';
+const REPORT_SIZE_BYTES = 1023050;
+const REPORT_PAGES = 23;
 
 const figures = [
   { id: 'fig_a', title: 'Context & boundaries', desc: 'System context and trust boundaries.' },
@@ -38,35 +44,114 @@ const figures = [
   { id: 'fig_n', title: 'Security responsibility', desc: 'Security responsibility matrix.' },
 ];
 
+const researchGraph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TechArticle',
+      '@id': 'https://limitrum.com/research#report',
+      headline:
+        'Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents',
+      abstract:
+        'Formal Authorization Model, Exact Source-Verified Guard Pipeline, Integration Surfaces, Security Boundaries, and Open Research Perspectives.',
+      author: { '@id': 'https://limitrum.com/research#author' },
+      license: 'https://creativecommons.org/licenses/by/4.0/',
+      version: '2.0',
+      datePublished: '2026-12-22',
+      dateModified: '2026-12-22',
+      identifier: 'TR-LIMITRUM-2.0',
+      doi: '10.5281/zenodo.25544034',
+      url: 'https://doi.org/10.5281/zenodo.25544034',
+      inLanguage: 'en',
+      isAccessibleForFree: true,
+      isPartOf: {
+        '@type': 'Publication',
+        name: 'Sustainnov Technical Report Series',
+        url: 'https://doi.org/10.5281/zenodo.25544033',
+      },
+      keywords: ['agentic AI', 'runtime governance', 'policy engine', 'authorization', 'AI safety'],
+      description:
+        'Independent technical research report (not formally peer-reviewed) documenting the Limitrum authorization model and guard pipeline.',
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': 'https://limitrum.com/research#software',
+      name: 'Limitrum',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Cross-platform',
+      author: { '@id': 'https://limitrum.com/research#author' },
+      license: 'https://opensource.org/licenses/MIT',
+      url: 'https://limitrum.com/',
+      downloadUrl: 'https://www.npmjs.com/package/@limitrum/sdk',
+      softwareVersion: '0.1.5',
+      description:
+        'Policy kernel for verifying autonomous AI agent actions before execution.',
+      sameAs: [
+        'https://github.com/Jayden-Siete/Limitrum',
+        'https://www.npmjs.com/package/@limitrum/sdk',
+      ],
+    },
+    {
+      '@type': 'Person',
+      '@id': 'https://limitrum.com/research#author',
+      name: 'Jay Ess Agba',
+      jobTitle: 'Founder and Independent Researcher',
+      affiliation: {
+        '@type': 'Organization',
+        '@id': 'https://limitrum.com/research#organization',
+        name: 'Sustainnov',
+        url: 'https://sustainnov.net',
+      },
+      sameAs: [
+        ORCID,
+        GOOGLE_SCHOLAR,
+        GITHUB,
+        'https://jayden-siete.github.io',
+      ],
+    },
+    {
+      '@type': 'Organization',
+      '@id': 'https://limitrum.com/research#organization',
+      name: 'Sustainnov',
+      url: 'https://sustainnov.net',
+      founder: { '@id': 'https://limitrum.com/research#author' },
+    },
+  ],
+};
+
+const RESEARCH_JSON_LD = JSON.stringify(researchGraph);
+
 export default function ResearchPage() {
-  useEffect(() => {
-    document.title = 'Research & Publications — Limitrum';
-    const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.setAttribute('href', 'https://limitrum.com/research');
-    const meta = document.createElement('meta');
-    meta.name = 'description';
-    meta.content =
-      'Limitrum research software (v0.1.5, MIT) and the technical research report v2.0 (CC BY 4.0), with DOIs, citations, and official architecture figures.';
-    document.head.appendChild(meta);
-    return () => {
-      document.title = 'Limitrum - Policy Kernel for Autonomous AI Agents';
-      meta.remove();
-    };
-  }, []);
+  useSeo({
+    title: 'Research & Publications — Limitrum',
+    description:
+      'Limitrum research software (v0.1.5, MIT) and the 23-page technical research report v2.0 (CC BY 4.0), with DOIs, citations, and official architecture figures.',
+    path: '/research',
+    type: 'article',
+    image: '/og-image.png',
+    imageAlt: 'Limitrum: an enforcement-first policy kernel for autonomous AI agents.',
+    jsonLd: RESEARCH_JSON_LD,
+    publishedTime: '2026-12-22T00:00:00Z',
+    modifiedTime: '2026-12-22T00:00:00Z',
+  });
 
   useHashScroll((id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   const [copied, setCopied] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
 
   async function copy(text: string, key: string) {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(key);
+      setCopyError(null);
       setTimeout(() => setCopied(null), 2000);
     } catch {
-      setCopied('error');
+      setCopied(null);
+      setCopyError(key);
+      setTimeout(() => setCopyError(null), 2000);
     }
   }
 
@@ -161,7 +246,7 @@ export default function ResearchPage() {
                 <h3 className="font-display text-xl font-semibold mb-2">Limitrum: Policy Kernel for Autonomous AI Agents</h3>
                 <p className="text-sm text-muted-foreground mb-4">Archived version v0.1.5 &middot; Published 2026-12-21 &middot; Resource type: Software</p>
                 <dl className="text-sm space-y-1.5 mb-4">
-                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">DOI</dt><dd className="font-mono text-right break-words">{SOFTWARE_DOI}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">DOI</dt><dd className="font-mono text-right break-words"><a href={`https://doi.org/${SOFTWARE_DOI}`} target="_blank" rel="noopener noreferrer" className="text-foreground underline-offset-2 hover:underline">{SOFTWARE_DOI}</a></dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-muted-foreground">License</dt><dd>MIT</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Author</dt><dd>Jay Ess Agba</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Affiliation</dt><dd>Sustainnov</dd></div>
@@ -190,8 +275,8 @@ export default function ResearchPage() {
                 </p>
                 <p className="text-sm text-muted-foreground mb-4">Version 2.0 &middot; Report ID TR-LIMITRUM-2.0 &middot; 23 pages &middot; Published 2026-12-22</p>
                 <dl className="text-sm space-y-1.5 mb-4">
-                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">DOI</dt><dd className="font-mono text-right break-words">{REPORT_DOI}</dd></div>
-                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Concept DOI</dt><dd className="font-mono text-right break-words">{REPORT_CONCEPT_DOI}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">DOI</dt><dd className="font-mono text-right break-words"><a href={`https://doi.org/${REPORT_DOI}`} target="_blank" rel="noopener noreferrer" className="text-foreground underline-offset-2 hover:underline">{REPORT_DOI}</a></dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Concept DOI</dt><dd className="font-mono text-right break-words"><a href={`https://doi.org/${REPORT_CONCEPT_DOI}`} target="_blank" rel="noopener noreferrer" className="text-foreground underline-offset-2 hover:underline">{REPORT_CONCEPT_DOI}</a></dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-muted-foreground">License</dt><dd>CC BY 4.0</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Author</dt><dd>Jay Ess Agba, Sustainnov</dd></div>
                 </dl>
@@ -225,6 +310,12 @@ export default function ResearchPage() {
                   <a href="https://jayden-siete.github.io" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">
                     Personal site
                   </a>
+                  <a href={GOOGLE_SCHOLAR} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">
+                    Google Scholar
+                  </a>
+                  <a href={SUSTAINNOV} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">
+                    Sustainnov
+                  </a>
                 </div>
               </div>
             </div>
@@ -251,8 +342,18 @@ export default function ResearchPage() {
                       onClick={() => copy(c.text, c.key)}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm border border-border rounded-lg hover:bg-muted transition-colors"
                     >
-                      {copied === c.key ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      {copied === c.key ? 'Copied' : 'Copy'}
+                      {copyError === c.key ? (
+                        <AlertTriangle className="w-4 h-4" />
+                      ) : copied === c.key ? (
+                        <Check className="w-4 h-4" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                      {copyError === c.key
+                        ? 'Copy failed'
+                        : copied === c.key
+                          ? 'Copied'
+                          : 'Copy'}
                     </button>
                   </div>
                   <pre className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap break-words font-mono">{c.text}</pre>
@@ -277,7 +378,31 @@ export default function ResearchPage() {
                 loading="lazy"
               />
               <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-border bg-card">
-                <span className="text-sm text-muted-foreground">Limitrum Technical Report v2.0 (1.2 MB)</span>
+                <div className="min-w-0">
+                  <div className="text-sm text-muted-foreground">
+                    Limitrum Technical Report v2.0 — Editorial ({REPORT_PAGES} pages, {(REPORT_SIZE_BYTES / 1024 / 1024).toFixed(1)} MB)
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copy(REPORT_SHA256, 'pdf-hash')}
+                    className="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label="Copy the PDF SHA-256 fingerprint"
+                  >
+                    {copyError === 'pdf-hash' ? (
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                    ) : copied === 'pdf-hash' ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    {copyError === 'pdf-hash'
+                      ? 'Copy failed'
+                      : copied === 'pdf-hash'
+                        ? 'Copied SHA-256'
+                        : 'Copy SHA-256'}
+                  </button>
+                  <div className="mt-1 break-all font-mono text-[11px] text-muted-foreground">{REPORT_SHA256}</div>
+                </div>
                 <div className="flex gap-2">
                   <a href="/assets/research/report.pdf" download className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm bg-foreground text-background rounded-lg hover:opacity-90 transition-all">
                     <Download className="w-3.5 h-3.5" /> Download PDF
@@ -291,11 +416,20 @@ export default function ResearchPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {figures.map((f) => (
-                <div key={f.id} className="rounded-lg border border-border p-4">
-                  <div className="font-mono text-xs text-muted-foreground mb-1">{f.id}</div>
-                  <div className="font-semibold text-sm mb-1">{f.title}</div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
-                </div>
+                <figure key={f.id} className="rounded-lg border border-border p-3">
+                  <img
+                    src={`/assets/research/figures/${f.id}.png`}
+                    alt={`${f.title} (${f.id})`}
+                    className="w-full h-auto rounded-md border border-border bg-white"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption className="pt-3">
+                    <div className="font-mono text-xs text-muted-foreground mb-1">{f.id}</div>
+                    <div className="font-semibold text-sm mb-1">{f.title}</div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
+                  </figcaption>
+                </figure>
               ))}
             </div>
           </section>
@@ -334,7 +468,7 @@ export default function ResearchPage() {
 
           <div className="border-t border-border/50 pt-10 flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} Limitrum / Sustainnov. All rights reserved.
+              &copy; {new Date().getFullYear()} Jay Ess Agba / Sustainnov. Software MIT; report CC BY 4.0.
             </p>
             <div className="flex gap-4">
               <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Home</Link>

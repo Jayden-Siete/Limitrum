@@ -24,10 +24,19 @@ const problems = [
   },
 ];
 
-const stats = [
-  { value: '$8B', label: 'AI Agent Market 2025' },
-  { value: '23%', label: 'Enterprises Scaling Agents' },
-  { value: '41%', label: 'Annual Growth Rate' },
+const boundaryItems = [
+  {
+    title: 'Before execution',
+    text: 'The kernel evaluates policy and returns ALLOW or BLOCK before the action runs.',
+  },
+  {
+    title: 'Deterministic',
+    text: 'Ed25519 signatures and hash-chained logs make decisions and records verifiable.',
+  },
+  {
+    title: 'Auditable',
+    text: 'Every decision produces an audit reason and a tamper-evident record.',
+  },
 ];
 
 export default function ProblemSection() {
@@ -95,15 +104,13 @@ export default function ProblemSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {stats.map((stat, i) => (
+          {boundaryItems.map((item, i) => (
             <div
               key={i}
               className="text-center p-8 rounded-xl border border-border hover:border-limitrum-steel/30 transition-all duration-300"
             >
-              <div className="text-4xl md:text-5xl font-display font-bold text-foreground mb-2">
-                {stat.value}
-              </div>
-              <div className="text-sm text-muted-foreground">{stat.label}</div>
+              <div className="font-display font-semibold text-foreground mb-2">{item.title}</div>
+              <div className="text-sm text-muted-foreground">{item.text}</div>
             </div>
           ))}
         </div>

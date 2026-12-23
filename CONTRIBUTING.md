@@ -92,3 +92,7 @@ Use Conventional Commits:
 ## Security
 
 For vulnerabilities, do not open a public issue. Follow [SECURITY.md](SECURITY.md).
+
+## Commit attribution
+
+Use Git co-author trailers for people who materially contributed to a change. Do not add an AI tool as a co-author; CI rejects Anthropic's tool-generated `noreply@anthropic.com` trailer while preserving legitimate human credits.

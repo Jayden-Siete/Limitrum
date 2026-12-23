@@ -9,7 +9,7 @@
       content="Limitrum is the official policy kernel for autonomous AI agents. Verify sensitive actions before they touch money, data, infrastructure, or external APIs."
     />
     <meta name="robots" content="index,follow,max-image-preview:large" />
-    <meta name="author" content="Limitrum" />
+    <meta name="author" content="Jay Ess Agba" />
     <meta
       name="keywords"
       content="Limitrum, AI agents, policy kernel, agent security, autonomous agents, AI guardrails, MCP, TypeScript SDK"
@@ -29,7 +29,9 @@
     />
     <meta property="og:url" content="https://limitrum.com/" />
     <meta property="og:image" content="https://limitrum.com/og-image.png" />
-    <meta property="og:image:alt" content="Limitrum policy kernel demo" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+    <meta property="og:image:alt" content="Limitrum: an enforcement-first policy kernel for autonomous AI agents." />
     <meta property="og:locale" content="en_US" />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -39,8 +41,9 @@
       content="Verify sensitive AI agent actions before they touch money, data, infrastructure, or external APIs."
     />
     <meta name="twitter:image" content="https://limitrum.com/og-image.png" />
+    <meta name="twitter:image:alt" content="Limitrum: an enforcement-first policy kernel for autonomous AI agents." />
 
-    <script type="application/ld+json">
+    <script id="structured-data" type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
@@ -56,6 +59,31 @@
             ]
           },
           {
+            "@type": "Person",
+            "@id": "https://limitrum.com/#author",
+            "name": "Jay Ess Agba",
+            "jobTitle": "Founder and Independent Researcher",
+            "affiliation": {
+              "@type": "Organization",
+              "@id": "https://limitrum.com/#sustainnov",
+              "name": "Sustainnov",
+              "url": "https://sustainnov.net"
+            },
+            "sameAs": [
+              "https://orcid.org/0009-0002-9232-8259",
+              "https://scholar.google.com/citations?user=p3GOUIQAAAAJ",
+              "https://github.com/Jayden-Siete/Limitrum",
+              "https://jayden-siete.github.io"
+            ]
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://limitrum.com/#sustainnov",
+            "name": "Sustainnov",
+            "url": "https://sustainnov.net",
+            "founder": { "@id": "https://limitrum.com/#author" }
+          },
+          {
             "@type": "WebSite",
             "@id": "https://limitrum.com/#website",
             "name": "Limitrum",
@@ -68,6 +96,7 @@
             "@type": "SoftwareSourceCode",
             "@id": "https://limitrum.com/#source",
             "name": "Limitrum",
+            "author": { "@id": "https://limitrum.com/#author" },
             "codeRepository": "https://github.com/Jayden-Siete/Limitrum",
             "programmingLanguage": "TypeScript",
             "license": "https://github.com/Jayden-Siete/Limitrum/blob/main/LICENSE",
@@ -80,30 +109,37 @@
             "name": "Limitrum",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Cross-platform",
+            "author": { "@id": "https://limitrum.com/#author" },
+            "license": "https://opensource.org/licenses/MIT",
             "url": "https://limitrum.com/",
             "downloadUrl": "https://www.npmjs.com/package/@limitrum/sdk",
             "softwareVersion": "0.1.5",
-            "description": "Policy kernel for verifying autonomous AI agent actions before execution."
+            "description": "Policy kernel for verifying autonomous AI agent actions before execution.",
+            "sameAs": [
+              "https://github.com/Jayden-Siete/Limitrum",
+              "https://www.npmjs.com/package/@limitrum/sdk"
+            ]
           },
           {
-            "@type": "Report",
+            "@type": "TechArticle",
             "@id": "https://limitrum.com/#report",
-            "name": "Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents",
+            "headline": "Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents",
             "abstract": "Formal Authorization Model, Exact Source-Verified Guard Pipeline, Integration Surfaces, Security Boundaries, and Open Research Perspectives.",
-            "author": {
-              "@type": "Person",
-              "name": "Jay Ess Agba",
-              "affiliation": { "@type": "Organization", "name": "Sustainnov" },
-              "orcid": "https://orcid.org/0009-0002-9232-8259"
-            },
+            "author": { "@id": "https://limitrum.com/#author" },
             "license": "https://creativecommons.org/licenses/by/4.0/",
             "version": "2.0",
             "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
             "identifier": "TR-LIMITRUM-2.0",
             "doi": "10.5281/zenodo.25544034",
             "url": "https://doi.org/10.5281/zenodo.25544034",
             "inLanguage": "en",
-            "isPartOf": { "@type": "CreativeWork", "identifier": "10.5281/zenodo.25544033" },
+            "isAccessibleForFree": true,
+            "isPartOf": {
+              "@type": "Publication",
+              "name": "Sustainnov Technical Report Series",
+              "url": "https://doi.org/10.5281/zenodo.25544033"
+            },
             "keywords": ["agentic AI", "runtime governance", "policy engine", "authorization", "AI safety"],
             "description": "Independent technical research report (not formally peer-reviewed) documenting the Limitrum authorization model and guard pipeline."
           }

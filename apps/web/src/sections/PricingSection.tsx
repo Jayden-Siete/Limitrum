@@ -16,9 +16,9 @@ const tiers = [
     name: 'Developer Cloud',
     price: '$49',
     period: '/month',
-    desc: 'Hosted policy API for individual developers.',
+    desc: 'Hosted policy API for individual developers; availability limited.',
     features: ['Everything in Open Source', 'Hosted policy API', '50K verifications/mo', 'API key lifecycle', 'Metrics dashboard', 'Email support'],
-    cta: 'Start Free Trial',
+    cta: 'Request Access',
     highlight: true,
     href: '#demo',
   },
@@ -130,6 +130,11 @@ export default function PricingSection() {
             </div>
           ))}
         </div>
+
+        <p className="mt-8 text-center text-xs text-muted-foreground max-w-3xl mx-auto">
+          Open-source tiers are available in this repository. Hosted and commercial features described above are
+          prospective offerings; current availability and pricing should be confirmed with the maintainers.
+        </p>
       </div>
     </section>
   );

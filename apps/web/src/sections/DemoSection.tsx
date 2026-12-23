@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Play, CheckCircle, XCircle, Terminal, FileCode, Activity } from 'lucide-react';
 
 type GuardResult = { name: string; status: 'pass' | 'fail'; detail: string };
@@ -15,7 +15,6 @@ const scenarios = [
       { name: 'Data Exfiltration', status: 'pass' as const, detail: 'no outbound data flow' },
     ] as GuardResult[],
     verdict: 'ALLOWED' as const,
-    verdictId: 'ver_8x9k2m1p',
   },
   {
     name: 'Suspicious Shell',
@@ -28,7 +27,6 @@ const scenarios = [
       { name: 'Data Exfiltration', status: 'pass' as const, detail: 'no outbound data flow' },
     ] as GuardResult[],
     verdict: 'BLOCKED' as const,
-    verdictId: 'ver_2n4q8w5z',
   },
   {
     name: 'Overspend Attempt',
@@ -41,7 +39,6 @@ const scenarios = [
       { name: 'Data Exfiltration', status: 'pass' as const, detail: 'no outbound data flow' },
     ] as GuardResult[],
     verdict: 'BLOCKED' as const,
-    verdictId: 'ver_7m3p9k2x',
   },
 ];
 
@@ -50,18 +47,37 @@ export default function DemoSection() {
   const [running, setRunning] = useState(false);
   const [step, setStep] = useState(-1);
   const [showVerdict, setShowVerdict] = useState(false);
+  const intervalRef = useRef<number | null>(null);
 
   const scenario = scenarios[activeScenario];
 
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current !== null) {
+        window.clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+  }, []);
+
+  const stopDemo = () => {
+    if (intervalRef.current !== null) {
+      window.clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    setRunning(false);
+  };
+
   const runDemo = () => {
+    stopDemo();
     setRunning(true);
     setStep(-1);
     setShowVerdict(false);
 
     let currentStep = 0;
-    const interval = setInterval(() => {
+    intervalRef.current = window.setInterval(() => {
       if (currentStep >= scenario.results.length) {
-        clearInterval(interval);
+        intervalRef.current = null;
         setShowVerdict(true);
         setRunning(false);
         return;
@@ -72,8 +88,8 @@ export default function DemoSection() {
   };
 
   const switchScenario = (idx: number) => {
+    stopDemo();
     setActiveScenario(idx);
-    setRunning(false);
     setStep(-1);
     setShowVerdict(false);
   };
@@ -83,13 +99,13 @@ export default function DemoSection() {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
           <span className="inline-block text-xs uppercase tracking-widest text-limitrum-steel font-medium mb-4">
-            Live Demo
+            Policy Walkthrough
           </span>
           <h2 className="heading-lg mb-6">
             See It in <span className="text-gradient">Action</span>
           </h2>
           <p className="body-lg text-muted-foreground max-w-2xl mx-auto">
-            Run real intent verification scenarios. Watch every guard check execute in real-time.
+            Explore representative intents and their expected policy outcomes. This browser walkthrough is illustrative; run Limitrum locally to verify your own policy.
           </p>
         </div>
 
@@ -135,7 +151,7 @@ export default function DemoSection() {
               ) : (
                 <>
                   <Play className="w-4 h-4" />
-                  Run Verification
+                  Run Example
                 </>
               )}
             </button>
@@ -198,9 +214,9 @@ export default function DemoSection() {
                 {showVerdict && (
                   <div className="mt-4 pt-4 border-t border-border animate-in">
                     <div className={`text-sm font-bold ${scenario.verdict === 'ALLOWED' ? 'text-green-400' : 'text-red-400'}`}>
-                      VERDICT: {scenario.verdict}
+                      EXAMPLE VERDICT: {scenario.verdict}
                     </div>
-                    <div className="text-xs text-muted-foreground mt-1">{scenario.verdictId} · latency: 4.2ms</div>
+                    <div className="text-xs text-muted-foreground mt-1">Illustrative policy outcome; no tool call is executed in this page.</div>
                   </div>
                 )}
               </div>

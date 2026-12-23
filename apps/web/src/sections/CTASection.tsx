@@ -63,9 +63,10 @@ export default function CTASection() {
             <p className="text-xs text-muted-foreground/60 mb-5 uppercase tracking-widest">Built with</p>
             <div className="flex flex-wrap justify-center gap-6 text-muted-foreground/40 text-sm">
               <span>TypeScript</span>
+              <span>React</span>
+              <span>Vite</span>
               <span>Hono</span>
               <span>SQLite</span>
-              <span>Next.js</span>
               <span>Deterministic</span>
               <span>Open Source</span>
             </div>

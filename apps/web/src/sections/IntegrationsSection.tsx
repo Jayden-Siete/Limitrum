@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { Bot, CheckCircle, Copy, Cpu, Github, Server, Shield, Terminal, Zap } from 'lucide-react';
+import { Bot, AlertTriangle, CheckCircle, Copy, Cpu, Github, Server, Shield, Terminal, Zap } from 'lucide-react';
 
 type Stack = {
   name: string;
@@ -77,6 +77,7 @@ const verdictRows = [
 export default function IntegrationsSection() {
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const stack = stacks[active];
 
   const providerLabels = useMemo(
@@ -85,9 +86,16 @@ export default function IntegrationsSection() {
   );
 
   const copyText = async (id: string, text: string) => {
-    await navigator.clipboard?.writeText(text);
-    setCopied(id);
-    window.setTimeout(() => setCopied(null), 1400);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(id);
+      setCopyError(null);
+      window.setTimeout(() => setCopied(null), 1400);
+    } catch {
+      setCopied(null);
+      setCopyError(id);
+      window.setTimeout(() => setCopyError(null), 1400);
+    }
   };
 
   return (
@@ -175,8 +183,14 @@ limitrum policy sync`}</code></pre>
                     onClick={() => copyText(`cmd-${active}`, stack.command)}
                     className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
                   >
-                    {copied === `cmd-${active}` ? <CheckCircle className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copied === `cmd-${active}` ? 'copied' : 'copy'}
+                    {copyError === `cmd-${active}` ? (
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                    ) : copied === `cmd-${active}` ? (
+                      <CheckCircle className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    {copyError === `cmd-${active}` ? 'copy failed' : copied === `cmd-${active}` ? 'copied' : 'copy'}
                   </button>
                 </div>
                 <pre className="p-4 overflow-x-auto text-xs font-mono text-foreground"><code>{stack.command}</code></pre>
@@ -193,8 +207,14 @@ limitrum policy sync`}</code></pre>
                     onClick={() => copyText(`code-${active}`, stack.code)}
                     className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
                   >
-                    {copied === `code-${active}` ? <CheckCircle className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copied === `code-${active}` ? 'copied' : 'copy'}
+                    {copyError === `code-${active}` ? (
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                    ) : copied === `code-${active}` ? (
+                      <CheckCircle className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    {copyError === `code-${active}` ? 'copy failed' : copied === `code-${active}` ? 'copied' : 'copy'}
                   </button>
                 </div>
                 <pre className="p-4 overflow-x-auto text-xs font-mono text-muted-foreground leading-relaxed"><code>{stack.code}</code></pre>
@@ -206,8 +226,8 @@ limitrum policy sync`}</code></pre>
         <div className="mt-12 rounded-xl border border-border bg-card/80 overflow-hidden">
           <div className="px-5 py-4 border-b border-border flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div>
-              <div className="font-display font-semibold">Runtime verification path</div>
-              <p className="text-sm text-muted-foreground">Install the CLI, initialize a policy, and block unsafe actions before your tool code runs.</p>
+              <div className="font-display font-semibold">Example policy outcomes</div>
+              <p className="text-sm text-muted-foreground">Illustrative outcomes only; this page does not call an external model or execute these tools.</p>
             </div>
             <Link
               to="/#docs"
