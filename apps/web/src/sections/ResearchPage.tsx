@@ -57,6 +57,7 @@ const researchGraph = {
       abstract:
         'Formal Authorization Model, Exact Source-Verified Guard Pipeline, Integration Surfaces, Security Boundaries, and Open Research Perspectives.',
       author: { '@id': 'https://limitrum.com/research#author' },
+      publisher: { '@id': 'https://limitrum.com/research#organization' },
       license: 'https://creativecommons.org/licenses/by/4.0/',
       version: '2.0',
       datePublished: '2026-12-22',
@@ -85,7 +86,7 @@ const researchGraph = {
       license: 'https://opensource.org/licenses/MIT',
       url: 'https://limitrum.com/',
       downloadUrl: 'https://www.npmjs.com/package/@limitrum/sdk',
-      softwareVersion: '0.1.5',
+      softwareVersion: '0.1.7',
       description:
         'Policy kernel for verifying autonomous AI agent actions before execution.',
       sameAs: [
@@ -98,6 +99,7 @@ const researchGraph = {
       '@id': 'https://limitrum.com/research#author',
       name: 'Jay Ess Agba',
       jobTitle: 'Founder and Independent Researcher',
+      alternateName: 'Jay Agba',
       affiliation: {
         '@type': 'Organization',
         '@id': 'https://limitrum.com/research#organization',
@@ -107,7 +109,8 @@ const researchGraph = {
       sameAs: [
         ORCID,
         GOOGLE_SCHOLAR,
-        GITHUB,
+        'https://github.com/Jayden-Siete',
+        'https://x.com/jaydensiete',
         'https://jayden-siete.github.io',
       ],
     },

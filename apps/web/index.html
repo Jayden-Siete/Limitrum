@@ -12,13 +12,16 @@
     <meta name="author" content="Jay Ess Agba" />
     <meta
       name="keywords"
-      content="Limitrum, AI agents, policy kernel, agent security, autonomous agents, AI guardrails, MCP, TypeScript SDK"
+      content="Limitrum, AI policy kernel, deterministic runtime governance, autonomous AI agent governance, AI agent authorization, execution authority, runtime policy enforcement, AI agent security, Jay Ess Agba, Sustainnov"
     />
     <link rel="canonical" href="https://limitrum.com/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#090a0b" media="(prefers-color-scheme: dark)" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Limitrum" />
@@ -35,6 +38,7 @@
     <meta property="og:locale" content="en_US" />
 
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@jaydensiete" />
     <meta name="twitter:title" content="Limitrum - Policy Kernel for Autonomous AI Agents" />
     <meta
       name="twitter:description"
@@ -72,7 +76,8 @@
             "sameAs": [
               "https://orcid.org/0009-0002-9232-8259",
               "https://scholar.google.com/citations?user=p3GOUIQAAAAJ",
-              "https://github.com/Jayden-Siete/Limitrum",
+              "https://github.com/Jayden-Siete",
+              "https://x.com/jaydensiete",
               "https://jayden-siete.github.io"
             ]
           },
@@ -113,7 +118,7 @@
             "license": "https://opensource.org/licenses/MIT",
             "url": "https://limitrum.com/",
             "downloadUrl": "https://www.npmjs.com/package/@limitrum/sdk",
-            "softwareVersion": "0.1.5",
+            "softwareVersion": "0.1.7",
             "description": "Policy kernel for verifying autonomous AI agent actions before execution.",
             "sameAs": [
               "https://github.com/Jayden-Siete/Limitrum",
@@ -148,7 +153,15 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <noscript>
+        <main>
+          <h1>Limitrum: AI policy kernel for autonomous agents</h1>
+          <p>Limitrum provides deterministic runtime policy enforcement and authorization for autonomous AI agent actions. Developers define the execution boundary; the host checks an action before a protected tool runs and records the decision.</p>
+          <p><a href="/research">Read the technical report and research archive</a> · <a href="https://github.com/Jayden-Siete/Limitrum">Source code</a> · <a href="https://www.npmjs.com/package/@limitrum/sdk">TypeScript SDK</a></p>
+        </main>
+      </noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

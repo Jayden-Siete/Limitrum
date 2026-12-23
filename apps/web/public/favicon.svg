@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect id="background" width="64" height="64" rx="12" fill="#fff" />
+  <image id="logo-dark" href="/assets/logo-dark.png" x="5" y="10" width="54" height="44" preserveAspectRatio="xMidYMid meet" />
+  <image id="logo-light" href="/assets/logo-white.png" x="5" y="10" width="54" height="44" preserveAspectRatio="xMidYMid meet" />
+  <style>
+    #logo-light { display: none; }
+    @media (prefers-color-scheme: dark) {
+      #background { fill: #090a0b; }
+      #logo-dark { display: none; }
+      #logo-light { display: inline; }
+    }
+  </style>
+</svg>
