@@ -28,20 +28,20 @@ const REPORT_SIZE_BYTES = 1023050;
 const REPORT_PAGES = 23;
 
 const figures = [
-  { id: 'fig_a', title: 'Context & boundaries', desc: 'System context and trust boundaries.' },
-  { id: 'fig_b', title: 'Package dependencies', desc: 'Dependency surface across SDK, DB, MCP server, CLI.' },
-  { id: 'fig_c', title: 'Guard pipeline', desc: 'Exact source-verified guard execution order.' },
-  { id: 'fig_d', title: 'Sequence diagram', desc: 'End-to-end authorization sequence.' },
-  { id: 'fig_e', title: 'Policy semantics', desc: 'Deterministic policy evaluation and rule precedence.' },
-  { id: 'fig_f', title: 'State transitions', desc: 'Agent and intent state machine.' },
-  { id: 'fig_g', title: 'Cryptography & identity', desc: 'Ed25519 signing, verification, and trust.' },
-  { id: 'fig_h', title: 'Approval workflow', desc: 'Human-in-the-loop approval lifecycle.' },
-  { id: 'fig_i', title: 'Audit chain', desc: 'Hash-chained, tamper-evident audit log.' },
-  { id: 'fig_j', title: 'SDK integration', desc: 'SDK integration surfaces.' },
-  { id: 'fig_k', title: 'MCP architecture', desc: 'Model Context Protocol architecture.' },
-  { id: 'fig_l', title: 'Gateway deployment', desc: 'HTTP gateway deployment topology.' },
-  { id: 'fig_m', title: 'Deployment topologies', desc: 'Deployment topologies and reference architectures.' },
-  { id: 'fig_n', title: 'Security responsibility', desc: 'Security responsibility matrix.' },
+  { id: 'fig_a', file: 'fig_a_context_boundaries.png', title: 'Context & boundaries', desc: 'System context and trust boundaries.' },
+  { id: 'fig_b', file: 'fig_b_package_deps.png', title: 'Package dependencies', desc: 'Dependency surface across SDK, DB, MCP server, CLI.' },
+  { id: 'fig_c', file: 'fig_c_guard_pipeline.png', title: 'Guard pipeline', desc: 'Exact source-verified guard execution order.' },
+  { id: 'fig_d', file: 'fig_d_sequence_diagram.png', title: 'Sequence diagram', desc: 'End-to-end authorization sequence.' },
+  { id: 'fig_e', file: 'fig_e_policy_semantics.png', title: 'Policy semantics', desc: 'Deterministic policy evaluation and rule precedence.' },
+  { id: 'fig_f', file: 'fig_f_state_transitions.png', title: 'State transitions', desc: 'Agent and intent state machine.' },
+  { id: 'fig_g', file: 'fig_g_crypto_identity.png', title: 'Cryptography & identity', desc: 'Ed25519 signing, verification, and trust.' },
+  { id: 'fig_h', file: 'fig_h_approval_workflow.png', title: 'Approval workflow', desc: 'Human-in-the-loop approval lifecycle.' },
+  { id: 'fig_i', file: 'fig_i_audit_chain.png', title: 'Audit chain', desc: 'Hash-chained, tamper-evident audit log.' },
+  { id: 'fig_j', file: 'fig_j_sdk_integration.png', title: 'SDK integration', desc: 'SDK integration surfaces.' },
+  { id: 'fig_k', file: 'fig_k_mcp_architecture.png', title: 'MCP architecture', desc: 'Model Context Protocol architecture.' },
+  { id: 'fig_l', file: 'fig_l_gateway_deployment.png', title: 'Gateway deployment', desc: 'HTTP gateway deployment topology.' },
+  { id: 'fig_m', file: 'fig_m_deployment_topologies.png', title: 'Deployment topologies', desc: 'Deployment topologies and reference architectures.' },
+  { id: 'fig_n', file: 'fig_n_security_responsibility.png', title: 'Security responsibility', desc: 'Security responsibility matrix.' },
 ];
 
 const researchGraph = {
@@ -418,7 +418,7 @@ export default function ResearchPage() {
               {figures.map((f) => (
                 <figure key={f.id} className="rounded-lg border border-border p-3">
                   <img
-                    src={`/assets/research/figures/${f.id}.png`}
+                    src={`/assets/research/figures/${f.file}`}
                     alt={`${f.title} (${f.id})`}
                     className="w-full h-auto rounded-md border border-border bg-white"
                     loading="lazy"
