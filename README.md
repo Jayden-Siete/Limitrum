@@ -419,12 +419,29 @@ Report security issues through [SECURITY.md](SECURITY.md).
 
 Two distinct resources are archived on Zenodo. The software release is separate from the technical research report; do not attribute the software DOI to the report or vice versa.
 
-- **Research software** — *Limitrum: Policy Kernel for Autonomous AI Agents*, v0.1.5, MIT, 2026-12-21. DOI: [10.5281/zenodo.25489968](https://doi.org/10.5281/zenodo.25489968)
-- **Technical research report** — *Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents*, v2.0 (TR-LIMITRUM-2.0), CC BY 4.0, 2026-12-22. DOI: [10.5281/zenodo.25544034](https://doi.org/10.5281/zenodo.25544034) · Concept DOI: [10.5281/zenodo.25544033](https://doi.org/10.5281/zenodo.25544033)
+### Research Software
+
+**Limitrum: Policy Kernel for Autonomous AI Agents** — Archived version: v0.1.5 · License: MIT · DOI: [10.5281/zenodo.25489968](https://doi.org/10.5281/zenodo.25489968)
+
+### Technical Research Report
+
+**Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents** — Version 2.0 · Report ID: TR-LIMITRUM-2.0 · License: CC BY 4.0 · DOI: [10.5281/zenodo.25544034](https://doi.org/10.5281/zenodo.25544034)
+
+Concept DOI: [10.5281/zenodo.25544033](https://doi.org/10.5281/zenodo.25544033)
+
+Independent technical research report — Not peer-reviewed
 
 The report is an independent technical research report, **not formally peer-reviewed**. See the live [Research & Publications page](https://limitrum.com/research) for abstracts, bibliographic details, copyable APA/BibTeX citations, official architecture figures, licenses, and scientific/technical limits.
 
-Author: Jay Ess Agba (Sustainnov) · ORCID: [0009-0002-9232-8259](https://orcid.org/0009-0002-9232-8259).
+### Author & Research Profiles
+
+- **Jay Ess Agba** — Sustainnov
+- ORCID: [0009-0002-9232-8259](https://orcid.org/0009-0002-9232-8259)
+- Google Scholar: [Jay Ess Agba](https://scholar.google.com/citations?user=p3GOUIQAAAAJ)
+- Personal website: https://jayden-siete.github.io
+- Project website: https://limitrum.com
+
+![ORCID](https://img.shields.io/badge/ORCID-0009--0002--9232--8259-green)
 
 ## Citation
 

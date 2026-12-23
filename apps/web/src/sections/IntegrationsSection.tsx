@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { Bot, CheckCircle, Copy, Cpu, Github, Server, Shield, Terminal, Zap } from 'lucide-react';
 
 type Stack = {
@@ -208,13 +209,13 @@ limitrum policy sync`}</code></pre>
               <div className="font-display font-semibold">Runtime verification path</div>
               <p className="text-sm text-muted-foreground">Install the CLI, initialize a policy, and block unsafe actions before your tool code runs.</p>
             </div>
-            <a
-              href="#docs"
+            <Link
+              to="/#docs"
               className="inline-flex items-center gap-2 px-4 py-2 border border-border text-foreground text-sm font-semibold rounded-lg hover:bg-muted transition-all w-fit"
             >
               <Github className="w-4 h-4" />
               Integration docs
-            </a>
+            </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-border">
             {verdictRows.map((row) => (

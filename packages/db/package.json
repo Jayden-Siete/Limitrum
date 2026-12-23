@@ -4,6 +4,22 @@
   "private": false,
   "license": "MIT",
   "description": "Local SQLite/libSQL policy and audit store for Limitrum.",
+  "author": {
+    "name": "Jay Ess Agba",
+    "email": "jaybookingmanagement@gmail.com"
+  },
+  "keywords": [
+    "agentic-ai",
+    "autonomous-agents",
+    "runtime-governance",
+    "policy-engine",
+    "authorization",
+    "sqlite",
+    "libsql",
+    "audit",
+    "typescript",
+    "trustworthy-ai"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/Jayden-Siete/Limitrum.git",

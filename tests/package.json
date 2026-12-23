@@ -1,7 +1,8 @@
 {
-  "name": "@limitrum/tests",
+"name": "@limitrum/tests",
   "version": "0.1.1",
   "private": true,
+  "description": "Unit tests for the Limitrum SDK, database, and MCP gateway.",
   "type": "module",
   "scripts": {
     "test": "vitest run",

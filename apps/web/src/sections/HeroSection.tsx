@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { ArrowRight, Shield, Zap, Lock, Github } from 'lucide-react';
 
 const terminalLines = [
@@ -86,13 +87,13 @@ export default function HeroSection() {
             </p>
 
             <div className="flex flex-wrap gap-4 mb-12">
-              <a
-                href="#demo"
+              <Link
+                to="/#demo"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-foreground text-background font-semibold rounded-xl hover:opacity-90 transition-all duration-300 text-sm"
               >
                 Try the Sandbox
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </Link>
               <a
                 href="https://github.com/Jayden-Siete/Limitrum"
                 target="_blank"

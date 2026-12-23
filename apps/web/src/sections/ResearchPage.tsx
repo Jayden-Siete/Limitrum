@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { useHashScroll } from '../hooks/useHashScroll';
 import Navigation from './Navigation';
 import {
   Download,
@@ -52,6 +53,10 @@ export default function ResearchPage() {
       meta.remove();
     };
   }, []);
+
+  useHashScroll((id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -156,7 +161,7 @@ export default function ResearchPage() {
                 <h3 className="font-display text-xl font-semibold mb-2">Limitrum: Policy Kernel for Autonomous AI Agents</h3>
                 <p className="text-sm text-muted-foreground mb-4">Archived version v0.1.5 &middot; Published 2026-12-21 &middot; Resource type: Software</p>
                 <dl className="text-sm space-y-1.5 mb-4">
-                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">DOI</dt><dd className="font-mono text-right">{SOFTWARE_DOI}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">DOI</dt><dd className="font-mono text-right break-words">{SOFTWARE_DOI}</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-muted-foreground">License</dt><dd>MIT</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Author</dt><dd>Jay Ess Agba</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Affiliation</dt><dd>Sustainnov</dd></div>
@@ -185,8 +190,8 @@ export default function ResearchPage() {
                 </p>
                 <p className="text-sm text-muted-foreground mb-4">Version 2.0 &middot; Report ID TR-LIMITRUM-2.0 &middot; 23 pages &middot; Published 2026-12-22</p>
                 <dl className="text-sm space-y-1.5 mb-4">
-                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">DOI</dt><dd className="font-mono text-right">{REPORT_DOI}</dd></div>
-                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Concept DOI</dt><dd className="font-mono text-right">{REPORT_CONCEPT_DOI}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">DOI</dt><dd className="font-mono text-right break-words">{REPORT_DOI}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Concept DOI</dt><dd className="font-mono text-right break-words">{REPORT_CONCEPT_DOI}</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-muted-foreground">License</dt><dd>CC BY 4.0</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Author</dt><dd>Jay Ess Agba, Sustainnov</dd></div>
                 </dl>
@@ -250,7 +255,7 @@ export default function ResearchPage() {
                       {copied === c.key ? 'Copied' : 'Copy'}
                     </button>
                   </div>
-                  <pre className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap font-mono">{c.text}</pre>
+                  <pre className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap break-words font-mono">{c.text}</pre>
                 </div>
               ))}
             </div>

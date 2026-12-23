@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Github, Linkedin } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
@@ -24,12 +25,14 @@ export default function Footer() {
           {/* Brand */}
           <div className="md:col-span-1">
             <div className="flex items-center gap-3 mb-4">
-              <img
-                src={theme === 'dark' ? '/assets/logo-white.png' : '/assets/logo-dark.png'}
-                alt="Limitrum"
-                className="h-8 w-auto"
-              />
-              <span className="font-display font-semibold text-foreground text-lg">Limitrum</span>
+              <Link to="/" className="flex items-center gap-3">
+                <img
+                  src={theme === 'dark' ? '/assets/logo-white.png' : '/assets/logo-dark.png'}
+                  alt="Limitrum"
+                  className="h-8 w-auto"
+                />
+                <span className="font-display font-semibold text-foreground text-lg">Limitrum</span>
+              </Link>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               The policy kernel for autonomous AI agents. Enforcement-first runtime control.
@@ -41,22 +44,22 @@ export default function Footer() {
             <h4 className="font-display font-semibold text-foreground mb-4 text-sm uppercase tracking-wider">Product</h4>
             <ul className="space-y-2.5">
               <li>
-                <a href="#solution" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Solution</a>
+                <Link to="/#solution" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Solution</Link>
               </li>
               <li>
-                <a href="#guards" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Guards</a>
+                <Link to="/#guards" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Guards</Link>
               </li>
               <li>
-                <a href="#integrations" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Integrations</a>
+                <Link to="/#integrations" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Integrations</Link>
               </li>
               <li>
-                <a href="#docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Docs</a>
+                <Link to="/#docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Docs</Link>
               </li>
               <li>
-                <a href="#pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
+                <Link to="/#pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
               </li>
               <li>
-                <a href="#demo" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Sandbox</a>
+                <Link to="/#demo" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Sandbox</Link>
               </li>
             </ul>
           </div>
@@ -66,7 +69,7 @@ export default function Footer() {
             <h4 className="font-display font-semibold text-foreground mb-4 text-sm uppercase tracking-wider">Resources</h4>
             <ul className="space-y-2.5">
               <li>
-                <a href="#docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Documentation</a>
+                <Link to="/#docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Documentation</Link>
               </li>
               <li>
                 <a href="https://github.com/Jayden-Siete/Limitrum/blob/main/docs/GETTING_STARTED.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use in a real project</a>

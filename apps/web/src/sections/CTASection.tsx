@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router';
 import { ArrowRight, Github } from 'lucide-react';
 
 export default function CTASection() {
@@ -40,13 +41,13 @@ export default function CTASection() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="#demo"
+            <Link
+              to="/#demo"
               className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-foreground text-background font-semibold rounded-xl hover:opacity-90 transition-all text-lg"
             >
               Try the Sandbox
               <ArrowRight className="w-5 h-5" />
-            </a>
+            </Link>
             <a
               href="https://github.com/Jayden-Siete/Limitrum"
               target="_blank"

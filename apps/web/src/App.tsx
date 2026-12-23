@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Routes, Route } from 'react-router';
 import Lenis from 'lenis';
+import { useHashScroll } from './hooks/useHashScroll';
 import { ThemeProvider } from './hooks/useTheme';
 import ParticleBackground from './sections/ParticleBackground';
 import Navigation from './sections/Navigation';
@@ -17,11 +18,14 @@ import Footer from './sections/Footer';
 import ResearchPage from './sections/ResearchPage';
 
 function Landing() {
+  const lenisRef = useRef<Lenis | null>(null);
+
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     });
+    lenisRef.current = lenis;
 
     function raf(time: number) {
       lenis.raf(time);
@@ -29,8 +33,29 @@ function Landing() {
     }
     requestAnimationFrame(raf);
 
-    return () => lenis.destroy();
+    return () => {
+      lenis.destroy();
+      lenisRef.current = null;
+    };
   }, []);
+
+  useHashScroll((id) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+
+    const lenis = lenisRef.current;
+    if (lenis) {
+      try {
+        lenis.scrollTo(element, { offset: -96, duration: 1.2 });
+        return;
+      } catch {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+    }
+
+    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   return (
     <>

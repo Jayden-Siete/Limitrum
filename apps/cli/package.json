@@ -4,9 +4,23 @@
   "private": false,
   "license": "MIT",
   "description": "Command-line simulator and local policy tools for Limitrum.",
+  "author": {
+    "name": "Jay Ess Agba",
+    "email": "jaybookingmanagement@gmail.com"
+  },
+  "keywords": [
+    "agentic-ai",
+    "autonomous-agents",
+    "runtime-governance",
+    "policy-engine",
+    "authorization",
+    "cli",
+    "typescript",
+    "trustworthy-ai"
+  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Jayden-Siete/Limitrum.git",
+    "url": "https://github.com/Jayden-Siete/Limitrum.git",
     "directory": "apps/cli"
   },
   "homepage": "https://limitrum.com",

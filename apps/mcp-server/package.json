@@ -4,6 +4,21 @@
   "private": false,
   "license": "MIT",
   "description": "MCP server exposing Limitrum policy verification as an agent tool.",
+  "author": {
+    "name": "Jay Ess Agba",
+    "email": "jaybookingmanagement@gmail.com"
+  },
+  "keywords": [
+    "agentic-ai",
+    "autonomous-agents",
+    "runtime-governance",
+    "policy-engine",
+    "mcp",
+    "model-context-protocol",
+    "authorization",
+    "typescript",
+    "trustworthy-ai"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/Jayden-Siete/Limitrum.git",

@@ -1,23 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Sun, Moon, Menu, X, Github } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
 const navLinks = [
-  { label: 'Problem', href: '#problem' },
-  { label: 'Solution', href: '#solution' },
-  { label: 'Integrations', href: '#integrations' },
-  { label: 'Docs', href: '#docs' },
-  { label: 'Demo', href: '#demo' },
-  { label: 'Guards', href: '#guards' },
-  { label: 'Pricing', href: '#pricing' },
+  { label: 'Problem', href: '#problem', to: '/#problem' },
+  { label: 'Solution', href: '#solution', to: '/#solution' },
+  { label: 'Integrations', href: '#integrations', to: '/#integrations' },
+  { label: 'Docs', href: '#docs', to: '/#docs' },
+  { label: 'Demo', href: '#demo', to: '/#demo' },
+  { label: 'Guards', href: '#guards', to: '/#guards' },
+  { label: 'Pricing', href: '#pricing', to: '/#pricing' },
 ];
 
 export default function Navigation() {
   const navRef = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
   const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -32,6 +34,35 @@ export default function Navigation() {
     }
   }, []);
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (location.pathname !== '/') {
+      setActiveSection('research');
+      return;
+    }
+
+    const ids = navLinks.map((link) => link.href.slice(1));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActiveSection(visible.target.id);
+      },
+      { rootMargin: '-20% 0px -70% 0px', threshold: [0, 0.25, 0.5, 1] }
+    );
+
+    for (const id of ids) {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    }
+
+    return () => observer.disconnect();
+  }, [location.pathname]);
+
   return (
     <nav
       ref={navRef}
@@ -44,29 +75,40 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-20">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <a href="#" className="flex items-center gap-3">
+          <Link to="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-3">
             <img
               src={theme === 'dark' ? '/assets/logo-white.png' : '/assets/logo-dark.png'}
               alt="Limitrum"
               className="h-8 w-auto"
             />
             <span className="font-display font-semibold text-foreground text-lg">Limitrum</span>
-          </a>
+          </Link>
 
           {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-300"
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = location.pathname === '/' && activeSection === link.href.slice(1);
+              return (
+                <Link
+                  key={link.href}
+                  to={link.to}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`text-sm transition-colors duration-300 ${
+                    isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
             <Link
               to="/research"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-300"
+              aria-current={location.pathname === '/research' ? 'page' : undefined}
+              className={`text-sm transition-colors duration-300 ${
+                location.pathname === '/research'
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
             >
               Research
             </Link>
@@ -88,12 +130,12 @@ export default function Navigation() {
             </button>
 
             {/* CTA */}
-            <a
-              href="#demo"
+            <Link
+              to="/#demo"
               className="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background text-sm font-semibold rounded-lg hover:opacity-90 transition-all duration-300"
             >
               Try Sandbox
-            </a>
+            </Link>
             <a
               href="https://github.com/Jayden-Siete/Limitrum"
               target="_blank"
@@ -108,6 +150,8 @@ export default function Navigation() {
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
               className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"
+              aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -118,14 +162,14 @@ export default function Navigation() {
         {mobileOpen && (
           <div className="md:hidden py-4 border-t border-border/50">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.href}
-                href={link.href}
+                to={link.to}
                 onClick={() => setMobileOpen(false)}
                 className="block py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
             <Link
               to="/research"

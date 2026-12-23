@@ -8,6 +8,14 @@
     "type": "git",
     "url": "https://github.com/Jayden-Siete/Limitrum.git"
   },
+  "author": {
+    "name": "Jay Ess Agba",
+    "email": "jaybookingmanagement@gmail.com"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Jayden-Siete/Limitrum/issues"
+  },
   "keywords": [
     "agentic-ai",
     "autonomous-agents",
