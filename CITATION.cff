@@ -1,0 +1,60 @@
+{
+  "cff-version": "1.2.0",
+  "message": "This CITATION.cff is best-effort validated against the Citation File Format 1.2.0 schema.",
+  "title": "Limitrum: Policy Kernel for Autonomous AI Agents",
+  "abstract": "An open-source policy kernel for deterministic runtime governance of autonomous AI agents, including policy-as-code, execution budgets, signed agent identities, and tamper-evident audit records.",
+  "type": "software",
+  "license": "MIT",
+  "version": "0.1.5",
+  "doi": "10.5281/zenodo.25489968",
+  "url": "https://github.com/Jayden-Siete/Limitrum",
+  "identifiers": [
+    {
+      "type": "doi",
+      "value": "10.5281/zenodo.25489968"
+    }
+  ],
+  "authors": [
+    {
+      "family-names": "Agba",
+      "given-names": "Jay Ess",
+      "orcid": "https://orcid.org/0009-0002-9232-8259",
+      "affiliation": "Sustainnov"
+    }
+  ],
+  "repository-code": "https://github.com/Jayden-Siete/Limitrum",
+  "repository-license": "MIT",
+  "keywords": [
+    "agentic-ai",
+    "autonomous-agents",
+    "ai-safety",
+    "ai-security",
+    "runtime-governance",
+    "policy-engine",
+    "authorization",
+    "reference-monitor",
+    "typescript",
+    "model-context-protocol",
+    "trustworthy-ai"
+  ],
+  "related-items": [
+    {
+      "title": "Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents",
+      "type": "report",
+      "authors": [
+        {
+          "family-names": "Agba",
+          "given-names": "Jay Ess",
+          "orcid": "https://orcid.org/0009-0002-9232-8259",
+          "affiliation": "Sustainnov"
+        }
+      ],
+      "version": "2.0",
+      "doi": "10.5281/zenodo.25544034",
+      "url": "https://doi.org/10.5281/zenodo.25544034",
+      "license": "CC BY 4.0",
+      "note": "Independent technical research report (not formally peer-reviewed); report identifier TR-LIMITRUM-2.0."
+    }
+  ],
+  "notes": "The archived software version cited here is v0.1.5 (Zenodo DOI 10.5281/zenodo.25489968). Current development versions are published on npm under @limitrum/*."
+}

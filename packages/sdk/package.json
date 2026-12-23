@@ -10,6 +10,20 @@
     "directory": "packages/sdk"
   },
   "homepage": "https://limitrum.com",
+  "keywords": [
+    "agentic-ai",
+    "autonomous-agents",
+    "ai-safety",
+    "ai-security",
+    "runtime-governance",
+    "policy-engine",
+    "authorization",
+    "reference-monitor",
+    "typescript",
+    "model-context-protocol",
+    "trustworthy-ai",
+    "open-source"
+  ],
   "bugs": {
     "url": "https://github.com/Jayden-Siete/Limitrum/issues"
   },

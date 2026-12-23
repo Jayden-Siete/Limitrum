@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Routes, Route } from 'react-router';
 import Lenis from 'lenis';
 import { ThemeProvider } from './hooks/useTheme';
 import ParticleBackground from './sections/ParticleBackground';
@@ -13,8 +14,9 @@ import GuardsSection from './sections/GuardsSection';
 import PricingSection from './sections/PricingSection';
 import CTASection from './sections/CTASection';
 import Footer from './sections/Footer';
+import ResearchPage from './sections/ResearchPage';
 
-function AppContent() {
+function Landing() {
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.2,
@@ -31,7 +33,7 @@ function AppContent() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden relative">
+    <>
       <ParticleBackground />
       <Navigation />
       <main className="relative z-10">
@@ -46,14 +48,18 @@ function AppContent() {
         <CTASection />
       </main>
       <Footer />
-    </div>
+    </>
   );
 }
 
 function App() {
   return (
     <ThemeProvider>
-      <AppContent />
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/research" element={<ResearchPage />} />
+        <Route path="*" element={<Landing />} />
+      </Routes>
     </ThemeProvider>
   );
 }

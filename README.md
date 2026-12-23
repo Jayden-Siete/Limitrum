@@ -37,6 +37,13 @@
   <a href="SECURITY.md"><img alt="Security" src="https://img.shields.io/badge/security-responsible%20disclosure-6B8CAE"></a>
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6">
   <img alt="Status" src="https://img.shields.io/badge/status-alpha-orange">
+  <a href="https://doi.org/10.5281/zenodo.25544034"><img alt="Report DOI" src="https://img.shields.io/badge/report%20DOI-10.5281%2Fzenodo.25544034-6B8CAE"></a>
+</p>
+
+<p align="center">
+  <a href="https://limitrum.com/research">Research &amp; Publications</a>
+  &middot;
+  <a href="https://doi.org/10.5281/zenodo.25544034">Technical report v2.0 (CC BY 4.0)</a>
 </p>
 
 <p align="center">
@@ -408,11 +415,62 @@ Please do not open public issues for vulnerabilities.
 Report security issues through [SECURITY.md](SECURITY.md).
 
 
+## Research & Publications
+
+Two distinct resources are archived on Zenodo. The software release is separate from the technical research report; do not attribute the software DOI to the report or vice versa.
+
+- **Research software** — *Limitrum: Policy Kernel for Autonomous AI Agents*, v0.1.5, MIT, 2026-12-21. DOI: [10.5281/zenodo.25489968](https://doi.org/10.5281/zenodo.25489968)
+- **Technical research report** — *Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents*, v2.0 (TR-LIMITRUM-2.0), CC BY 4.0, 2026-12-22. DOI: [10.5281/zenodo.25544034](https://doi.org/10.5281/zenodo.25544034) · Concept DOI: [10.5281/zenodo.25544033](https://doi.org/10.5281/zenodo.25544033)
+
+The report is an independent technical research report, **not formally peer-reviewed**. See the live [Research & Publications page](https://limitrum.com/research) for abstracts, bibliographic details, copyable APA/BibTeX citations, official architecture figures, licenses, and scientific/technical limits.
+
+Author: Jay Ess Agba (Sustainnov) · ORCID: [0009-0002-9232-8259](https://orcid.org/0009-0002-9232-8259).
+
 ## Citation
 
-If you use Limitrum in your research, please cite:
+If you use Limitrum in your research, please cite the appropriate resource.
 
-Agba, J. E. (2026). *Limitrum: Policy Kernel for Autonomous AI Agents* (Version 0.1.5) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25489968
+### Research software (APA)
+
+Agba, J. E. (2026). *Limitrum: Policy kernel for autonomous AI agents* (Version 0.1.5) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25489968
+
+### Research software (BibTeX)
+
+```bibtex
+@software{agba2026limitrum_sw,
+  author = {Agba, Jay Ess},
+  title = {Limitrum: Policy Kernel for Autonomous AI Agents},
+  version = {0.1.5},
+  year = {2026},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25489968},
+  url = {https://doi.org/10.5281/zenodo.25489968},
+  license = {MIT}
+}
+```
+
+### Technical report (APA)
+
+Agba, J. E. (2026). *Limitrum: Architecture and implementation of a runtime governance kernel for autonomous AI agents* (Version 2.0) [Technical report]. Sustainnov. https://doi.org/10.5281/zenodo.25544034
+
+### Technical report (BibTeX)
+
+```bibtex
+@report{agba2026limitrum_tr,
+  author = {Agba, Jay Ess},
+  title = {Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents},
+  subtitle = {Formal Authorization Model, Exact Source-Verified Guard Pipeline, Integration Surfaces, Security Boundaries, and Open Research Perspectives},
+  institution = {Sustainnov},
+  type = {Technical Report},
+  series = {Sustainnov Technical Report Series},
+  number = {TR-LIMITRUM-2.0},
+  version = {2.0},
+  year = {2026},
+  doi = {10.5281/zenodo.25544034},
+  url = {https://doi.org/10.5281/zenodo.25544034},
+  license = {CC BY 4.0}
+}
+```
 
 **Author:** Jay Ess Agba  
 **Affiliation:** Sustainnov  

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { Sun, Moon, Menu, X, Github } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
@@ -63,6 +64,12 @@ export default function Navigation() {
                 {link.label}
               </a>
             ))}
+            <Link
+              to="/research"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-300"
+            >
+              Research
+            </Link>
           </div>
 
           {/* Right side */}
@@ -120,6 +127,13 @@ export default function Navigation() {
                 {link.label}
               </a>
             ))}
+            <Link
+              to="/research"
+              onClick={() => setMobileOpen(false)}
+              className="block py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Research
+            </Link>
             <a
               href="https://github.com/Jayden-Siete/Limitrum"
               target="_blank"
