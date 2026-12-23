@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useHashScroll } from '../hooks/useHashScroll';
 import { useSeo } from '../hooks/useSeo';
@@ -13,6 +13,8 @@ import {
   AlertTriangle,
   Check,
   Copy,
+  Expand,
+  X,
 } from 'lucide-react';
 
 const SOFTWARE_DOI = '10.5281/zenodo.25489968';
@@ -28,20 +30,20 @@ const REPORT_SIZE_BYTES = 1023050;
 const REPORT_PAGES = 23;
 
 const figures = [
-  { id: 'fig_a', file: 'fig_a_context_boundaries.png', title: 'Context & boundaries', desc: 'System context and trust boundaries.' },
-  { id: 'fig_b', file: 'fig_b_package_deps.png', title: 'Package dependencies', desc: 'Dependency surface across SDK, DB, MCP server, CLI.' },
-  { id: 'fig_c', file: 'fig_c_guard_pipeline.png', title: 'Guard pipeline', desc: 'Exact source-verified guard execution order.' },
-  { id: 'fig_d', file: 'fig_d_sequence_diagram.png', title: 'Sequence diagram', desc: 'End-to-end authorization sequence.' },
-  { id: 'fig_e', file: 'fig_e_policy_semantics.png', title: 'Policy semantics', desc: 'Deterministic policy evaluation and rule precedence.' },
-  { id: 'fig_f', file: 'fig_f_state_transitions.png', title: 'State transitions', desc: 'Agent and intent state machine.' },
-  { id: 'fig_g', file: 'fig_g_crypto_identity.png', title: 'Cryptography & identity', desc: 'Ed25519 signing, verification, and trust.' },
-  { id: 'fig_h', file: 'fig_h_approval_workflow.png', title: 'Approval workflow', desc: 'Human-in-the-loop approval lifecycle.' },
-  { id: 'fig_i', file: 'fig_i_audit_chain.png', title: 'Audit chain', desc: 'Hash-chained, tamper-evident audit log.' },
-  { id: 'fig_j', file: 'fig_j_sdk_integration.png', title: 'SDK integration', desc: 'SDK integration surfaces.' },
-  { id: 'fig_k', file: 'fig_k_mcp_architecture.png', title: 'MCP architecture', desc: 'Model Context Protocol architecture.' },
-  { id: 'fig_l', file: 'fig_l_gateway_deployment.png', title: 'Gateway deployment', desc: 'HTTP gateway deployment topology.' },
-  { id: 'fig_m', file: 'fig_m_deployment_topologies.png', title: 'Deployment topologies', desc: 'Deployment topologies and reference architectures.' },
-  { id: 'fig_n', file: 'fig_n_security_responsibility.png', title: 'Security responsibility', desc: 'Security responsibility matrix.' },
+  { id: 'fig_a', file: 'fig_a_context_boundaries.svg', title: 'System context and trust boundaries', desc: 'System context and trust boundaries for Limitrum. Untrusted reasoning and adversarial context inputs are separated from external side effects by the host governance boundary containing integration adapters, LimitrumGuard, and the persistent policy/audit stores.' },
+  { id: 'fig_b', file: 'fig_b_package_deps.svg', title: 'Package dependency graph', desc: 'Package dependency graph across the public Limitrum TypeScript snapshot. Surface packages (@limitrum/mcp-server, @limitrum/gateway) and host applications invoke @limitrum/sdk, which coordinates with @limitrum/db in local database mode.' },
+  { id: 'fig_c', file: 'fig_c_guard_pipeline.svg', title: 'Runtime authorization pipeline', desc: 'Exact runtime authorization pipeline inside verifyViaDb(). After input normalization, canonical hashing, policy loading, and UTC-day spend aggregation, Guards 0–11 run sequentially and short-circuit on the first blocking verdict.' },
+  { id: 'fig_d', file: 'fig_d_sequence_diagram.svg', title: 'Authorization sequence', desc: 'Ordered interception flow across agent, adapter, LimitrumGuard, SQLite/libSQL store, and target tool.' },
+  { id: 'fig_e', file: 'fig_e_policy_semantics.svg', title: 'Policy rule evaluation', desc: 'Policy rule evaluation semantics in policyRules.ts. Rules are sorted descending by priority and evaluated first-match; an allow or freshly approved rule clears Guard 1 only and still traverses Guards 2–11.' },
+  { id: 'fig_f', file: 'fig_f_state_transitions.svg', title: 'Stateful guard queries', desc: 'Stateful SQL window queries driving Guards 4, 6, and 7. Daily budget aggregation sums only allowed rows, whereas rate limiting and loop detection count all logged intents within their trailing windows.' },
+  { id: 'fig_g', file: 'fig_g_crypto_identity.svg', title: 'Ed25519 identity verification', desc: 'Ed25519 identity-proof verification pipeline implemented in identity.ts and enforced by Guard 0.' },
+  { id: 'fig_h', file: 'fig_h_approval_workflow.svg', title: 'Approval metadata check', desc: 'Metadata-carried approval check inside hasFreshApproval() (policyRules.ts).' },
+  { id: 'fig_i', file: 'fig_i_audit_chain.svg', title: 'Tamper-evident audit chain', desc: 'Per-agent SHA-256 tamper-evident audit hash-chain construction in writeLog() (LimitrumGuard.ts, lines 891–960).' },
+  { id: 'fig_j', file: 'fig_j_sdk_integration.svg', title: 'SDK and guardTool integration', desc: 'Dual-mode LimitrumGuard and guardTool() wrapper integration architecture.' },
+  { id: 'fig_k', file: 'fig_k_mcp_architecture.svg', title: 'MCP server architecture', desc: 'Model Context Protocol server architecture showing tool routing, environment-variable execution gates, and pre-execution LimitrumGuard checks.' },
+  { id: 'fig_l', file: 'fig_l_gateway_deployment.svg', title: 'HTTP gateway and authentication', desc: 'HTTP gateway route dispatch, API-key authentication gate, and fail-safe client error handling.' },
+  { id: 'fig_m', file: 'fig_m_deployment_topologies.svg', title: 'Reference deployment topologies', desc: 'Three reference deployment topologies supported by Limitrum’s dual-mode SDK and libSQL client configuration.' },
+  { id: 'fig_n', file: 'fig_n_security_responsibility.svg', title: 'Shared security responsibilities', desc: 'Qualitative shared security responsibility model. The four groups distinguish kernel controls from complementary host, identity administration, and infrastructure responsibilities.' },
 ];
 
 const researchGraph = {
@@ -141,6 +143,22 @@ export default function ResearchPage() {
 
   const [copied, setCopied] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const [activeFigure, setActiveFigure] = useState<(typeof figures)[number] | null>(null);
+  const closeFigureRef = useRef<HTMLButtonElement>(null);
+  const figureTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!activeFigure) {
+      figureTriggerRef.current?.focus();
+      return;
+    }
+    closeFigureRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActiveFigure(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [activeFigure]);
 
   async function copy(text: string, key: string) {
     try {
@@ -416,14 +434,27 @@ export default function ResearchPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {figures.map((f) => (
-                <figure key={f.id} className="rounded-lg border border-border p-3">
-                  <img
-                    src={`/assets/research/figures/${f.file}`}
-                    alt={`${f.title} (${f.id})`}
-                    className="w-full h-auto rounded-md border border-border bg-white"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                <figure key={f.id} className="rounded-lg border border-border p-3 flex flex-col">
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      figureTriggerRef.current = event.currentTarget;
+                      setActiveFigure(f);
+                    }}
+                    className="group relative block w-full overflow-hidden rounded-md border border-border bg-white text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={`View ${f.title} at full size`}
+                  >
+                    <img
+                      src={`/assets/research/figures/${f.file}`}
+                      alt=""
+                      className="aspect-[16/10] w-full object-contain p-2"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md border border-border bg-background/95 px-2 py-1 text-xs font-medium text-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                      <Expand className="h-3.5 w-3.5" /> View full size
+                    </span>
+                  </button>
                   <figcaption className="pt-3">
                     <div className="font-mono text-xs text-muted-foreground mb-1">{f.id}</div>
                     <div className="font-semibold text-sm mb-1">{f.title}</div>
@@ -479,6 +510,49 @@ export default function ResearchPage() {
           </div>
         </div>
       </main>
+      {activeFigure && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 md:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="research-figure-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setActiveFigure(null);
+          }}
+        >
+          <div className="max-h-[92vh] w-full max-w-6xl overflow-auto rounded-xl border border-border bg-card p-4 shadow-2xl md:p-6">
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div>
+                <p className="mb-1 font-mono text-xs text-muted-foreground">{activeFigure.id}</p>
+                <h2 id="research-figure-title" className="font-display text-lg font-semibold md:text-xl">{activeFigure.title}</h2>
+              </div>
+              <button
+                ref={closeFigureRef}
+                type="button"
+                onClick={() => setActiveFigure(null)}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Close figure"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <img
+              src={`/assets/research/figures/${activeFigure.file}`}
+              alt={`${activeFigure.title} (${activeFigure.id})`}
+              className="max-h-[70vh] w-full rounded-lg bg-white object-contain"
+            />
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{activeFigure.desc}</p>
+            <a
+              href={`https://doi.org/${REPORT_DOI}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 text-sm underline underline-offset-4"
+            >
+              Source: technical report v2.0 <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
