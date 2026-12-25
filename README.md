@@ -9,267 +9,77 @@
 <h1 align="center">Limitrum</h1>
 
 <p align="center">
-  <strong>Policy kernel for autonomous AI agents.</strong>
-</p>
-
-<p align="center">
-  Official site: <a href="https://limitrum.com">limitrum.com</a>
-</p>
-
-<p align="center">
-  Verify sensitive AI actions before they touch money, data, infrastructure, or external APIs.
+  <strong>Policy kernel for autonomous AI agents.</strong><br>
+  Evaluate sensitive actions before they reach tools, APIs, data, or infrastructure.
 </p>
 
 <p align="center">
   <a href="https://limitrum.com">Website</a>
-  |
-  <a href="https://github.com/Jayden-Siete/Limitrum/releases/tag/v0.1.5">Release</a>
-  |
-  <a href="https://www.npmjs.com/package/@limitrum/sdk">npm</a>
-  |
-  <a href="https://doi.org/10.5281/zenodo.25489968">Zenodo</a>
+  · <a href="#quick-start">Quick start</a>
+  · <a href="#integrations">Integrations</a>
+  · <a href="#documentation">Documentation</a>
+  · <a href="#research-and-citation">Research</a>
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-111111"></a>
-  <a href="https://doi.org/10.5281/zenodo.25489968"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25489968.svg"></a>
-  <a href="https://www.npmjs.com/package/@limitrum/sdk"><img alt="npm sdk" src="https://img.shields.io/npm/v/@limitrum/sdk?label=%40limitrum%2Fsdk&color=111111"></a>
-  <a href="SECURITY.md"><img alt="Security" src="https://img.shields.io/badge/security-responsible%20disclosure-6B8CAE"></a>
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6">
-  <img alt="Status" src="https://img.shields.io/badge/status-alpha-orange">
+  <a href="https://github.com/Jayden-Siete/Limitrum/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Jayden-Siete/Limitrum/actions/workflows/ci.yml/badge.svg?branch=main&event=push"></a>
+  <a href="https://github.com/Jayden-Siete/Limitrum/releases"><img alt="Latest GitHub release" src="https://img.shields.io/github/v/release/Jayden-Siete/Limitrum?label=release&color=111111"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/Jayden-Siete/Limitrum?color=111111"></a>
+  <a href="https://www.npmjs.com/package/@limitrum/sdk"><img alt="npm SDK" src="https://img.shields.io/npm/v/@limitrum/sdk?label=%40limitrum%2Fsdk&color=111111"></a>
+  <a href="https://www.npmjs.com/package/@limitrum/mcp-server"><img alt="npm MCP server" src="https://img.shields.io/npm/v/@limitrum/mcp-server?label=%40limitrum%2Fmcp-server&color=111111"></a>
   <a href="https://m8ven.ai/mcp/jayden-siete/limitrum?s=readme"><img alt="M8ven Score" src="https://m8ven.ai/badge/mcp/jayden-siete/limitrum"></a>
-  <a href="https://doi.org/10.5281/zenodo.25544034"><img alt="Report DOI" src="https://img.shields.io/badge/report%20DOI-10.5281%2Fzenodo.25544034-6B8CAE"></a>
 </p>
 
 <p align="center">
-  <a href="https://limitrum.com/research">Research &amp; Publications</a>
-  &middot;
-  <a href="https://doi.org/10.5281/zenodo.25544034">Technical report v2.0 (CC BY 4.0)</a>
+  <a href="https://doi.org/10.5281/zenodo.25489968"><img alt="Research software DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25489968.svg"></a>
+  <a href="https://doi.org/10.5281/zenodo.25544034"><img alt="Technical report DOI" src="https://img.shields.io/badge/report%20DOI-10.5281%2Fzenodo.25544034-6B8CAE"></a>
+</p>
+
+<p align="center">
+  <sub>The M8ven badge shows an external project grade and monitoring status. It is not a security certification.</sub>
 </p>
 
 <p align="center">
   <img alt="Limitrum runtime boundary demo" src=".github/assets/limitrum-demo.gif" width="920">
 </p>
 
----
+## How Limitrum Works
 
-## What Limitrum Is
+An agent can propose an action. Limitrum evaluates the normalized intent against explicit policy before the application executes the tool.
 
-Agents are starting to execute real actions: charge customers, call APIs, mutate data, open tickets, run tools, and trigger workflows.
-
-I am building Limitrum around a simple belief: autonomous agents should not be trusted only because a prompt says they will behave. Before an agent touches money, data, infrastructure, or an external API, there should be a deterministic policy layer outside the model.
-
-Limitrum gives agents that hard runtime boundary:
-
-```mermaid
+~~~mermaid
 flowchart LR
-  Agent["AI Agent"] --> Intent["Normalized Intent"]
-  Intent --> Kernel["Limitrum Policy Kernel"]
-  Kernel -->|ALLOW| Tool["Tool / API / Workflow"]
-  Kernel -->|BLOCK| Audit["Reasoned Audit Event"]
-```
+  Agent["AI agent"] --> Intent["Normalized intent"]
+  Intent --> Kernel["Limitrum policy kernel"]
+  Kernel -->|ALLOW| Tool["Tool, API, or workflow"]
+  Kernel -->|DENY or APPROVAL| Stop["Stop or request approval"]
+~~~
 
-In product terms:
+The model does not make the final authorization decision. The policy kernel returns an explicit verdict that the surrounding application can enforce.
 
-```text
-AI agent -> Limitrum -> tool/API/database/shell
-```
+## Capabilities
 
-The model can propose an action. Limitrum decides whether that action is allowed to execute.
+| Capability | What it provides |
+| --- | --- |
+| Policy decisions | Ordered allow, deny, and require-approval rules |
+| Runtime limits | Spend budgets, per-action limits, and request-rate controls |
+| Agent identity | Optional Ed25519-signed intents |
+| Audit records | Local decision records with policy, intent, and chain hashes |
+| Tool protection | Guards for app-owned functions and protected MCP tools |
+| Integration surfaces | TypeScript SDK, CLI, MCP server, and local HTTP verification gateway |
+| Provider adapters | OpenAI, Anthropic, Gemini, Mistral, LangChain, and OpenAI-compatible APIs |
 
-This open-source repo includes the local policy kernel, SDK adapters, CLI, MCP server, and examples needed to evaluate actions deterministically. The goal is to make the core security primitive easy to inspect, test, and extend before teams decide to run it in production.
+## Quick Start
 
-## Open-Core Boundary
+### Add the SDK to an application
 
-This repository is the **open-source core**.
-
-Included here:
-
-- TypeScript policy kernel and SDK
-- Local SQLite-backed policy and audit store
-- CLI simulator
-- MCP server for local tool enforcement
-- Local HTTP verification gateway compatible with `LIMITRUM_API_URL`
-- OpenAI, Anthropic, Gemini, Mistral, LangChain, and OpenAI-compatible provider adapters
-- Protected MCP tools for Claude/Cursor-style workflows
-- Zero-cost local examples and tests
-- Public marketing website
-
-Not included here:
-
-- Managed multi-tenant Limitrum Cloud API
-- Multi-tenant dashboard
-- hosted API-key lifecycle
-- team workspaces, RBAC, SSO, SCIM
-- long-term audit retention
-- SIEM export
-- VPC / on-prem enterprise deployments
-- billing, usage metering, and support tooling
-
-See [docs/COMMERCIAL_BOUNDARY.md](docs/COMMERCIAL_BOUNDARY.md) for the product boundary.
-
-## Why Developers Use It
-
-- **Deterministic enforcement**: explicit rules return clear allow/block verdicts.
-- **Runtime budgets**: cap daily spend, per-action cost, and request rate.
-- **Tool boundary**: block dangerous actions such as unknown domains, process spawn, destructive mutations, and data exfiltration.
-- **Policy rules**: developers define ordered `allow`, `deny`, and `require_approval` rules in `limitrum.policy.yml`.
-- **Signed agent identity**: require Ed25519-signed intents from trusted agent keys when the workflow needs stronger identity separation.
-- **Policy QA**: lint policies and run scenario files before shipping a changed boundary.
-- **Tamper-evident audit**: every decision can be logged locally with the reason, guard, `policyHash`, `intentHash`, `auditHash`, and `auditChainHash`.
-- **Agent-native**: wraps OpenAI, Anthropic, Gemini, Mistral, LangChain, DeepSeek/Kimi/Grok-style OpenAI-compatible calls, MCP, and custom tool calls.
-- **Drop-in tool firewall**: `guardTool()` protects app-owned functions before they touch Stripe, GitHub, shell, databases, or internal APIs.
-
-## Current Status
-
-Limitrum is an alpha developer release. It is usable today as a local policy kernel, CLI, SDK adapter layer, MCP server, and HTTP verification gateway. The hosted cloud product is intentionally not part of this public repo yet; this repository is the foundation and proof of the policy-kernel model.
-
-The fastest way to verify that the runtime boundary works end to end:
-
-```bash
-corepack enable
-pnpm install
-pnpm validate:runtime
-```
-
-If `pnpm` is not available, run `corepack enable` once or prefix the commands with `npx pnpm`.
-
-## What To Use First
-
-```bash
-npm install -g @limitrum/cli @limitrum/mcp-server
-limitrum init
-limitrum bots
-limitrum policy explain agent_local
-limitrum policy allow api.sendgrid.com
-limitrum policy block "rm\\s+-rf"
-limitrum policy approval api.stripe.com --amount-gte 500
-limitrum identity generate --trust --require
-limitrum policy lint
-limitrum protect --action fetch --target api.github.com --amount 1 -- node -e "console.log('allowed')"
-limitrum verify --action fetch --target api.github.com --identity-key .limitrum/agent_local.ed25519.private.pem --json
-limitrum protect --action fetch --target api.unknown-exfil.io --amount 1 -- node -e "console.log('blocked')"
-limitrum verify --agent-id agent_local --action stripe.charge --target api.stripe.com --amount 800 --approved-by owner@example.com --approval-id approval_123 --json
-limitrum logs verify agent_local
-limitrum doctor
-```
-
-For the real install-and-use path, see [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
-For dynamic bot policies and allow/block rules, see [docs/POLICY_MODEL.md](docs/POLICY_MODEL.md).
-For self-hosted cloud/API deployment, see [docs/DEPLOY_GATEWAY.md](docs/DEPLOY_GATEWAY.md).
-For the shortest integration path, see [docs/INTEGRATE_IN_5_MINUTES.md](docs/INTEGRATE_IN_5_MINUTES.md).
-For Claude/Cursor/MCP and provider-specific setup, see [docs/USE_WITH_AGENT_STACK.md](docs/USE_WITH_AGENT_STACK.md).
-For product-level examples, see [docs/USE_CASES.md](docs/USE_CASES.md).
-For the new tool-call firewall path, see [docs/AGENT_TOOL_FIREWALL.md](docs/AGENT_TOOL_FIREWALL.md).
-For the HTTP gateway path, see [docs/HOSTED_GATEWAY.md](docs/HOSTED_GATEWAY.md).
-For the governance architecture, see [docs/GOVERNANCE_ARCHITECTURE.md](docs/GOVERNANCE_ARCHITECTURE.md).
-
-## Quickstart
-
-### Option A: Install from npm
-
-For an app that wants to integrate the SDK directly:
-
-```bash
+~~~bash
 npm install @limitrum/sdk @limitrum/db
-```
+~~~
 
-For the CLI:
+Wrap an app-owned tool so the real operation runs only after an allow verdict:
 
-```bash
-npm install -g @limitrum/cli
-limitrum init
-limitrum protect --action fetch --target api.github.com --amount 1 -- node -e "console.log('allowed')"
-```
-
-The standalone CLI bootstraps its local tables automatically in `~/.limitrum/limitrum.sqlite`. `limitrum init` creates a local agent, a policy, `limitrum.config.json`, and `limitrum.policy.yml` for the current project. Developers can then change allow/block/approval rules with `limitrum policy allow`, `limitrum policy block`, `limitrum policy approval`, or by editing `limitrum.policy.yml` and running `limitrum policy sync`.
-
-To connect Claude Desktop, Cursor, or another MCP client:
-
-```bash
-npm install -g @limitrum/mcp-server
-limitrum init
-```
-
-Then add the MCP config printed by `limitrum init` to your client. Claude/Cursor can then call `limitrum_guard` and the protected tools exposed by `@limitrum/mcp-server`.
-
-Published packages:
-
-- [`@limitrum/sdk`](https://www.npmjs.com/package/@limitrum/sdk)
-- [`@limitrum/db`](https://www.npmjs.com/package/@limitrum/db)
-- [`@limitrum/cli`](https://www.npmjs.com/package/@limitrum/cli)
-- [`@limitrum/mcp-server`](https://www.npmjs.com/package/@limitrum/mcp-server)
-
-### Option B: Run the repo locally
-
-#### 1. Install
-
-```bash
-git clone https://github.com/Jayden-Siete/Limitrum.git
-cd Limitrum
-corepack enable
-pnpm install
-```
-
-#### 2. Prepare the local policy database
-
-```bash
-pnpm db:migrate
-pnpm db:seed
-```
-
-#### 3. Run a local simulation
-
-```bash
-pnpm --filter @limitrum/cli dev simulate
-```
-
-The simulation creates a demo agent and runs repeated tool intents through the policy kernel without spending money on model calls.
-
-#### 4. Verify real allow/block behavior
-
-Allowed target:
-
-```bash
-pnpm --filter @limitrum/cli dev verify \
-  --agent-id agent_local \
-  --action openai.chat.completions.create \
-  --target api.openai.com/v1/chat/completions \
-  --amount 1
-```
-
-Blocked exfiltration target:
-
-```bash
-pnpm --filter @limitrum/cli dev verify \
-  --agent-id agent_local \
-  --action fetch \
-  --target api.unknown-exfil.io \
-  --amount 1
-```
-
-Machine-readable verdicts:
-
-```bash
-pnpm --filter @limitrum/cli dev verify \
-  --agent-id agent_local \
-  --action fetch \
-  --target api.unknown-exfil.io \
-  --amount 1 \
-  --json
-```
-
-Use `--fail-on-block` when you want blocked verdicts to fail a CI step.
-
-One-command runtime validation:
-
-```bash
-pnpm validate:runtime
-```
-
-## SDK Example
-
-```ts
+~~~ts
 import { LimitrumGuard, guardTool } from "@limitrum/sdk";
 
 const guard = new LimitrumGuard();
@@ -280,7 +90,6 @@ const chargeCustomer = guardTool(guard, {
   target: "api.stripe.com/v1/charges",
   amount: ({ input }) => input.amount,
   execute: async (input) => {
-    // Real Stripe call goes here. It only runs after Limitrum returns ALLOW.
     return {
       chargeId: "ch_mocked",
       customerId: input.customerId,
@@ -295,166 +104,151 @@ const result = await chargeCustomer({
 });
 
 if (!result.executed) {
-  throw new Error(`Blocked by ${result.verdict.guardTriggered}: ${result.verdict.reason}`);
+  throw new Error("Blocked: " + result.verdict.reason);
 }
-```
+~~~
 
-## Repository Layout
+See [Integrate in 5 minutes](docs/INTEGRATE_IN_5_MINUTES.md) for the full path.
 
-```text
-apps/
-  cli/                 Local CLI simulator and policy tools
-  mcp-server/          MCP tool server for local agent enforcement
-  web/                 Public Limitrum website
-  examples/
-    agent-tool-firewall/
-    provider-matrix/    OpenAI, Claude, Mistral, Gemini, DeepSeek, Kimi, Grok
-    unsafe-agent-simulation/        Zero-cost OpenAI adapter simulation
-    mcp-agent/         Zero-cost MCP client simulation
-    protected-tool-call/
-    mistral-tool-call/
-packages/
-  db/                  SQLite schema, migrations, seed data
-  sdk/                 Policy kernel, guards, adapters
-tests/
-  unit/                SDK and adapter tests
-docs/
-  ARCHITECTURE.md      Runtime model and guard flow
-  COMMERCIAL_BOUNDARY.md
-  AGENT_TOOL_FIREWALL.md
-  HOSTED_GATEWAY.md
-  ARCHITECTURE_AND_VALIDATION.md
-  INTEGRATE_IN_5_MINUTES.md
-```
+### Try the MCP server and CLI
 
-## MCP Server
+~~~bash
+npm install -g @limitrum/cli @limitrum/mcp-server
+limitrum init
+limitrum policy lint
+~~~
 
-Run Limitrum as an MCP tool server:
+The setup command creates a local agent and policy and prints the MCP client configuration. See [Use with an agent stack](docs/USE_WITH_AGENT_STACK.md) for Claude Desktop, Cursor, and provider-specific setup.
 
-```bash
-pnpm --filter @limitrum/mcp-server dev
-```
+### Run the repository locally
 
-Available tool:
+~~~bash
+git clone https://github.com/Jayden-Siete/Limitrum.git
+cd Limitrum
+corepack enable
+pnpm install
+pnpm db:migrate
+pnpm db:seed
+pnpm validate:runtime
+~~~
 
-- `limitrum_guard`: verifies an intent and returns an allow/block verdict.
-- `limitrum_http_fetch`: protected HTTP fetch.
-- `limitrum_shell_exec`: protected shell command.
-- `limitrum_github_create_issue`: protected GitHub issue creation.
-- `limitrum_stripe_create_charge`: protected Stripe charge dry-run.
+## Integrations
 
-Claude Desktop / Cursor MCP config:
+| Use case | Start here |
+| --- | --- |
+| Protect an application function | [SDK integration](docs/INTEGRATE_IN_5_MINUTES.md) and [tool firewall](docs/AGENT_TOOL_FIREWALL.md) |
+| Connect Claude, Cursor, or another MCP client | [Agent stack setup](docs/USE_WITH_AGENT_STACK.md) |
+| Create and explain policy rules | [Policy model](docs/POLICY_MODEL.md) |
+| Run the command-line tools | [Getting started](docs/GETTING_STARTED.md) |
+| Use the local HTTP gateway | [Deploy the gateway](docs/DEPLOY_GATEWAY.md) and [gateway guide](docs/HOSTED_GATEWAY.md) |
+| Explore provider and agent examples | [Use cases](docs/USE_CASES.md) and the [examples directory](apps/examples) |
 
-```json
-{
-  "mcpServers": {
-    "limitrum": {
-      "command": "limitrum-mcp-server",
-      "args": [],
-      "env": {
-        "LIMITRUM_MCP_AGENT_ID": "agent_local"
-      }
-    }
-  }
-}
-```
+### MCP tools
 
-Protected tools are dry-run by default unless you explicitly enable execution with environment flags. See [docs/USE_WITH_AGENT_STACK.md](docs/USE_WITH_AGENT_STACK.md).
+The MCP server exposes five tools:
 
-SSE mode:
+- <code>limitrum_guard</code> evaluates an intent and returns an allow or block verdict.
+- <code>limitrum_http_fetch</code> performs a policy-checked HTTP fetch.
+- <code>limitrum_shell_exec</code> checks a shell command before execution.
+- <code>limitrum_github_create_issue</code> checks policy before creating a GitHub issue.
+- <code>limitrum_stripe_create_charge</code> provides a protected Stripe charge dry-run.
 
-```bash
-pnpm --filter @limitrum/mcp-server dev:sse
-```
+Protected tools are dry-run by default unless execution is explicitly enabled. See the [MCP setup guide](docs/USE_WITH_AGENT_STACK.md) for configuration and execution settings.
 
-The same SSE server also exposes a local HTTP verification gateway:
+## Project Status and Scope
 
-```bash
-pnpm gateway:dev
+Limitrum is an alpha developer release for local policy enforcement, integration, and evaluation. The public repository contains the open-source core; the hosted multi-tenant cloud product is not included.
 
-curl -s http://localhost:8788/v1/verify-intent \
-  -H "Content-Type: application/json" \
-  -d '{"intent":{"agentId":"agent_local","action":"fetch","target":"api.unknown-exfil.io","amount":1}}'
-```
+Included in this repository:
 
-SDK HTTP mode:
+- TypeScript policy kernel, SDK, and adapters
+- SQLite-backed policy and audit store
+- CLI simulator and MCP server
+- Local HTTP verification gateway
+- Provider integrations, examples, tests, and the public website
 
-```bash
-LIMITRUM_API_URL=http://localhost:8788 node your-agent.js
-```
+Outside the current repository:
 
-Set `LIMITRUM_GATEWAY_API_KEY` on the gateway to require `X-Limitrum-API-Key` or `Authorization: Bearer ...`.
+- Managed multi-tenant API and dashboard
+- Team workspaces, RBAC, SSO, and SCIM
+- Hosted audit retention, SIEM export, and enterprise deployments
+- Billing, metering, and support tooling
 
-## Website
+See the [open-core boundary](docs/COMMERCIAL_BOUNDARY.md) for the detailed product scope.
 
-Official site: https://limitrum.com
+## Documentation
 
-```bash
-pnpm --filter @limitrum/web dev
-```
+| Guide | Purpose |
+| --- | --- |
+| [Getting started](docs/GETTING_STARTED.md) | Install and use the CLI and packages |
+| [Integrate in 5 minutes](docs/INTEGRATE_IN_5_MINUTES.md) | Add Limitrum to an application |
+| [Policy model](docs/POLICY_MODEL.md) | Define, lint, and explain rules |
+| [Agent stack setup](docs/USE_WITH_AGENT_STACK.md) | Configure MCP clients and provider adapters |
+| [Agent tool firewall](docs/AGENT_TOOL_FIREWALL.md) | Guard application-owned tool calls |
+| [Deploy gateway](docs/DEPLOY_GATEWAY.md) | Deploy the self-hosted verification gateway |
+| [Gateway guide](docs/HOSTED_GATEWAY.md) | Configure and call the HTTP gateway |
+| [Architecture](docs/ARCHITECTURE.md) | Runtime model and guard flow |
+| [Governance architecture](docs/GOVERNANCE_ARCHITECTURE.md) | Policy and execution-authority model |
+| [Architecture and validation](docs/ARCHITECTURE_AND_VALIDATION.md) | Validation approach and evidence |
+| [Use cases](docs/USE_CASES.md) | Integration examples |
+| [Open-core boundary](docs/COMMERCIAL_BOUNDARY.md) | Open-source and hosted product scope |
 
-Production build:
+## Repository Structure
 
-```bash
-pnpm --filter @limitrum/web build
-```
+| Path | Contents |
+| --- | --- |
+| <code>apps/cli</code> | CLI simulator and policy commands |
+| <code>apps/mcp-server</code> | MCP tools and local HTTP gateway |
+| <code>apps/web</code> | Public Limitrum website |
+| <code>apps/examples</code> | Provider, MCP, and protected-tool examples |
+| <code>packages/sdk</code> | Policy kernel, guards, and provider adapters |
+| <code>packages/db</code> | SQLite schema, migrations, and seed data |
+| <code>tests/unit</code> | SDK and adapter tests |
+| <code>docs</code> | User, architecture, and integration guides |
+| <code>scripts</code> | Runtime validation and hosting preparation |
 
-## Quality Checks
+## Development Checks
 
-```bash
+~~~bash
 pnpm typecheck
 pnpm lint
 pnpm test:unit
 pnpm build
 pnpm validate:runtime
-```
+~~~
 
-## Security
+The GitHub Actions CI workflow is linked in the badge above. Its current status is shown live there.
 
-Please do not open public issues for vulnerabilities.
+## Research and Citation
 
-Report security issues through [SECURITY.md](SECURITY.md).
+### Research software
 
+**Limitrum: Policy Kernel for Autonomous AI Agents** — archived software release v0.1.5 · MIT license · [DOI 10.5281/zenodo.25489968](https://doi.org/10.5281/zenodo.25489968)
 
-## Research & Publications
+### Technical research report
 
-Two distinct resources are archived on Zenodo. The software release is separate from the technical research report; do not attribute the software DOI to the report or vice versa.
-
-### Research Software
-
-**Limitrum: Policy Kernel for Autonomous AI Agents** — Archived version: v0.1.5 · License: MIT · DOI: [10.5281/zenodo.25489968](https://doi.org/10.5281/zenodo.25489968)
-
-### Technical Research Report
-
-**Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents** — Version 2.0 · Report ID: TR-LIMITRUM-2.0 · License: CC BY 4.0 · DOI: [10.5281/zenodo.25544034](https://doi.org/10.5281/zenodo.25544034)
+**Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents** — version 2.0 · report ID TR-LIMITRUM-2.0 · CC BY 4.0 · [DOI 10.5281/zenodo.25544034](https://doi.org/10.5281/zenodo.25544034)
 
 Concept DOI: [10.5281/zenodo.25544033](https://doi.org/10.5281/zenodo.25544033)
 
-Independent technical research report — Not peer-reviewed
+The technical report is an independent technical research report and has not been formally peer-reviewed. See the [Research & Publications page](https://limitrum.com/research) for abstracts, figures, licenses, bibliographic details, and technical limits.
 
-The report is an independent technical research report, **not formally peer-reviewed**. See the live [Research & Publications page](https://limitrum.com/research) for abstracts, bibliographic details, copyable APA/BibTeX citations, official architecture figures, licenses, and scientific/technical limits.
+### Author and research profiles
 
-### Author & Research Profiles
+**Jay Ess Agba** · Sustainnov · [ORCID 0009-0002-9232-8259](https://orcid.org/0009-0002-9232-8259) · [Google Scholar](https://scholar.google.com/citations?user=p3GOUIQAAAAJ) · [Personal website](https://jayden-siete.github.io) · [Project website](https://limitrum.com)
 
-- **Jay Ess Agba** — Sustainnov
-- ORCID: [0009-0002-9232-8259](https://orcid.org/0009-0002-9232-8259)
-- Google Scholar: [Jay Ess Agba](https://scholar.google.com/citations?user=p3GOUIQAAAAJ)
-- Personal website: https://jayden-siete.github.io
-- Project website: https://limitrum.com
+For the software citation metadata, see [CITATION.cff](CITATION.cff).
 
-![ORCID](https://img.shields.io/badge/ORCID-0009--0002--9232--8259-green)
+<details>
+  <summary>Full citation formats</summary>
 
-## Citation
-
-If you use Limitrum in your research, please cite the appropriate resource.
-
-### Research software (APA)
+#### Research software (APA)
 
 Agba, J. E. (2026). *Limitrum: Policy kernel for autonomous AI agents* (Version 0.1.5) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25489968
 
-### Research software (BibTeX)
+#### Research software (BibTeX)
 
-```bibtex
+~~~bibtex
 @software{agba2026limitrum_sw,
   author = {Agba, Jay Ess},
   title = {Limitrum: Policy Kernel for Autonomous AI Agents},
@@ -465,15 +259,15 @@ Agba, J. E. (2026). *Limitrum: Policy kernel for autonomous AI agents* (Version 
   url = {https://doi.org/10.5281/zenodo.25489968},
   license = {MIT}
 }
-```
+~~~
 
-### Technical report (APA)
+#### Technical report (APA)
 
 Agba, J. E. (2026). *Limitrum: Architecture and implementation of a runtime governance kernel for autonomous AI agents* (Version 2.0) [Technical report]. Sustainnov. https://doi.org/10.5281/zenodo.25544034
 
-### Technical report (BibTeX)
+#### Technical report (BibTeX)
 
-```bibtex
+~~~bibtex
 @report{agba2026limitrum_tr,
   author = {Agba, Jay Ess},
   title = {Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents},
@@ -488,11 +282,17 @@ Agba, J. E. (2026). *Limitrum: Architecture and implementation of a runtime gove
   url = {https://doi.org/10.5281/zenodo.25544034},
   license = {CC BY 4.0}
 }
-```
+~~~
 
-**Author:** Jay Ess Agba  
-**Affiliation:** Sustainnov  
-**ORCID:** https://orcid.org/0009-0002-9232-8259
+</details>
+
+## Security
+
+Please do not report vulnerabilities in public issues. Use the process in [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
 
 ## License
 
