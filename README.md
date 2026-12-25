@@ -37,6 +37,7 @@
   <a href="SECURITY.md"><img alt="Security" src="https://img.shields.io/badge/security-responsible%20disclosure-6B8CAE"></a>
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6">
   <img alt="Status" src="https://img.shields.io/badge/status-alpha-orange">
+  <a href="https://m8ven.ai/mcp/jayden-siete/limitrum?s=readme"><img alt="M8ven Score" src="https://m8ven.ai/badge/mcp/jayden-siete/limitrum"></a>
   <a href="https://doi.org/10.5281/zenodo.25544034"><img alt="Report DOI" src="https://img.shields.io/badge/report%20DOI-10.5281%2Fzenodo.25544034-6B8CAE"></a>
 </p>
 
