@@ -1,13 +1,18 @@
+import type { Tenant } from "./tenants.js";
+import { catalogScanner } from "./governance.js";
+import { checkMicrosoftCatalog } from "@limitrum/sdk";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { limitrumGuardTool, runLimitrumGuardTool } from "./tools/limitrumGuardTool.js";
 import { isProtectedTool, protectedToolDefinitions, runProtectedTool } from "./tools/protectedTools.js";
 
-export function createLimitrumMcpServer() {
+export function createLimitrumMcpServer(tenant?: Tenant) {
+  const catalog = [limitrumGuardTool, ...protectedToolDefinitions];
+  if (catalogScanner) checkMicrosoftCatalog(catalog, catalogScanner);
   const server = new Server(
     {
       name: "limitrum-mcp-server",
-      version: "0.1.3",
+      version: "0.2.0-rc.1",
     },
     {
       capabilities: {
@@ -17,7 +22,7 @@ export function createLimitrumMcpServer() {
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: [limitrumGuardTool, ...protectedToolDefinitions],
+    tools: catalog,
   }));
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
@@ -31,14 +36,14 @@ export function createLimitrumMcpServer() {
     try {
       const result =
         request.params.name === limitrumGuardTool.name
-          ? await runLimitrumGuardTool(request.params.arguments)
-          : await runProtectedTool(request.params.name, request.params.arguments);
+          ? await runLimitrumGuardTool(request.params.arguments, tenant?.guard)
+          : await runProtectedTool(request.params.name, request.params.arguments, tenant);
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
         structuredContent: result,
       };
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Unknown limitrum_guard failure";
+    } catch {
+      const message = "Limitrum could not verify or complete this tool request.";
       return {
         content: [{ type: "text", text: message }],
         isError: true,

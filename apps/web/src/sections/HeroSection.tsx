@@ -83,7 +83,7 @@ export default function HeroSection() {
             </h1>
 
             <p className="body-lg text-muted-foreground mb-8">
-              Every action checked. Every decision logged. Every risk controlled. Limitrum sits between agent intent and real-world execution.
+              Check tool calls against budgets, domains and approval rules before your agent acts. Inspect each decision in the audit log.
             </p>
 
             <div className="flex flex-wrap gap-4 mb-12">

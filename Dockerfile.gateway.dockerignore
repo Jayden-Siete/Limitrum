@@ -1,0 +1,16 @@
+**
+!package.json
+!pnpm-workspace.yaml
+!pnpm-lock.yaml
+!tsconfig.base.json
+!packages/db/package.json
+!packages/db/tsconfig.json
+!packages/db/src/**/*.ts
+!packages/sdk/package.json
+!packages/sdk/tsconfig.json
+!packages/sdk/src/**/*.ts
+!apps/mcp-server/package.json
+!apps/mcp-server/tsconfig.json
+!apps/mcp-server/src/**/*.ts
+!apps/mcp-server/bundle-governance.mjs
+!apps/mcp-server/THIRD-PARTY-NOTICES.txt

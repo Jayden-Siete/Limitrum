@@ -6,15 +6,15 @@ Thanks for helping improve Limitrum, the policy kernel for autonomous AI agents.
 
 Prerequisites:
 
-- Node.js >= 20
-- pnpm >= 10
+- Node.js 20.19+, 22.12+ or 24
+- pnpm 10.23.0
 
 ```bash
 git clone https://github.com/Jayden-Siete/Limitrum.git
 cd Limitrum
-pnpm install
-pnpm db:migrate
-pnpm db:seed
+pnpm install --frozen-lockfile
+pnpm validate:runtime
+pnpm validate:microsoft
 pnpm build
 ```
 

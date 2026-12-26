@@ -126,11 +126,37 @@ The setup command creates a local agent and policy and prints the MCP client con
 git clone https://github.com/Jayden-Siete/Limitrum.git
 cd Limitrum
 corepack enable
-pnpm install
+pnpm install --frozen-lockfile
 pnpm db:migrate
 pnpm db:seed
 pnpm validate:runtime
 ~~~
+
+## Try the current checkout
+
+This source candidate is intended for evaluation. Read the [replica and TLS runbook](docs/RELEASE_OPERATIONS.md) and [security evidence and open controls](docs/ASSURANCE.md) before staging a service.
+
+[Guide en français pour tester Limitrum](docs/ESSAI_LIMITRUM_FR.md)
+
+Use Node 20.19+ on the 20.x line, 22.12+ on the 22.x line, or Node 24, and pnpm 10.23.0. Run these from a clone with no provider keys.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm validate:runtime
+pnpm validate:microsoft
+pnpm validate:tenants
+pnpm validate:distributed
+pnpm demo:agent offline 2
+pnpm --filter @limitrum/web dev
+```
+
+Open [the policy lab](http://localhost:3000/#demo) to edit charges and export decisions. The validation commands use disposable local databases. Microsoft validation exercises real AgentMesh checks with synthetic proposals. See the [integration and reproducibility guide](docs/GOVERNANCE_RELEASE.md) for the model dispatcher, gateway configuration, security changes and evidence limits. These additions apply to this checkout. Published packages and archived reports have separate versions.
+
+### Try real inference
+
+Run `pnpm model:install` once and `pnpm validate:local` to send two live Qwen3 proposals through an authenticated two-tenant gateway on your machine. The first produces a $2 quote. The second exceeds the $50 daily cap. No card is charged. The optional model and native runtime download separately from npm.
+
+For Gemini or another model, run `pnpm providers` to check configuration without making requests. See [model connections and tenant isolation](docs/MODELS_AND_TENANTS.md) for the Gemini secret, supported API formats, test matrix and deployment limits. The source checkout includes a self-hosted gateway with separate SQLite stores. A managed service requires separate operations and infrastructure.
 
 ## Integrations
 
@@ -149,7 +175,7 @@ The MCP server exposes five tools:
 
 - <code>limitrum_guard</code> evaluates an intent and returns an allow or block verdict.
 - <code>limitrum_http_fetch</code> performs a policy-checked HTTP fetch.
-- <code>limitrum_shell_exec</code> checks a shell command before execution.
+- <code>limitrum_shell_exec</code> previews a shell command without executing it.
 - <code>limitrum_github_create_issue</code> checks policy before creating a GitHub issue.
 - <code>limitrum_stripe_create_charge</code> provides a protected Stripe charge dry-run.
 

@@ -1,6 +1,6 @@
 {
   "name": "@limitrum/db",
-  "version": "0.1.6",
+  "version": "0.2.0-rc.1",
   "private": false,
   "license": "MIT",
   "description": "Local SQLite/libSQL policy and audit store for Limitrum.",
@@ -55,12 +55,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@libsql/client": "latest",
-    "drizzle-orm": "latest"
+    "@libsql/client": "0.17.3",
+    "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
-    "@types/node": "latest",
-    "tsx": "latest",
-    "typescript": "latest"
+    "@types/node": "25.9.1",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3"
   }
 }

@@ -5,11 +5,14 @@ import { agents, intentLogs, policies } from "@limitrum/db";
 import { z } from "zod";
 import { sha256Json, stableJson } from "./auditHash.js";
 import { verifyLimitrumIntentSignature, type LimitrumIdentityProof } from "./identity.js";
-import { evaluatePolicyRules, parsePolicyRules } from "./policyRules.js";
+import { evaluatePolicyRules } from "./policyRules.js";
 
 // -----------------------------------------------------------------------------
 // Input / Output types
 // -----------------------------------------------------------------------------
+
+type PolicyStore = Pick<typeof db, "select" | "insert">;
+const queues = new WeakMap<PolicyStore, Map<string, Promise<void>>>();
 
 const verifyIntentInputSchema = z.object({
   agentId: z.string().min(1),
@@ -69,46 +72,34 @@ function normalizeTargetHost(target: string): string {
   }
 }
 
-function parseAllowlist(raw: string): string[] {
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((entry): entry is string => typeof entry === "string")
-      .map((entry) => entry.toLowerCase());
-  } catch {
-    return [];
-  }
-}
+const stringList = z.array(z.string().trim().min(1));
+const pattern = z.string().min(1).refine(value => {
+  try { new RegExp(value, "i"); return true; } catch { return false; }
+});
+const rulesSchema = z.array(z.object({
+  name: z.string().trim().min(1),
+  effect: z.enum(["allow", "deny", "require_approval"]),
+  description: z.string().optional(),
+  priority: z.number().finite().optional(),
+  match: z.object({
+    agentIds: stringList, principalIds: stringList, capabilities: stringList,
+    actions: stringList, domains: stringList, targets: stringList, toolNames: stringList,
+    actionPattern: pattern, targetPattern: pattern, metadataPattern: pattern,
+    amountGt: z.number().nonnegative(), amountGte: z.number().nonnegative(),
+  }).partial().strict(),
+}));
 
-function parseBlockedPatterns(raw: string): RegExp[] {
+function readPolicy(raw: typeof policies.$inferSelect) {
   try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((p): p is string => typeof p === "string")
-      .map((p) => {
-        try {
-          return new RegExp(p, "i");
-        } catch {
-          return null;
-        }
-      })
-      .filter((r): r is RegExp => r !== null);
+    const rules = rulesSchema.parse(JSON.parse(raw.policyRules));
+    return {
+      rules: rules.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0)),
+      domains: stringList.parse(JSON.parse(raw.allowedEndpoints)).map(d => d.toLowerCase()),
+      patterns: z.array(pattern).parse(JSON.parse(raw.blockedPatterns)).map(p => new RegExp(p, "i")),
+      trusted: stringList.parse(JSON.parse(raw.trustedIdentityFingerprints)),
+    };
   } catch {
-    return [];
-  }
-}
-
-function parseStringList(raw: string | null | undefined): string[] {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed)
-      ? parsed.filter((entry): entry is string => typeof entry === "string")
-      : [];
-  } catch {
-    return [];
+    return null;
   }
 }
 
@@ -224,6 +215,8 @@ const PROMPT_INJECTION_PATTERNS = [
 // -----------------------------------------------------------------------------
 
 export type LimitrumGuardOptions = {
+  /** Explicit local store, isolated from environment API settings. */
+  database?: PolicyStore;
   /**
    * Base URL of the Limitrum Policy Kernel API.
    * When set, the guard operates in HTTP client mode - no local DB required.
@@ -245,9 +238,12 @@ export class LimitrumGuard {
   private readonly apiKey: string | undefined;
   /** True when operating in HTTP client mode (no local DB) */
   private readonly httpMode: boolean;
+  private readonly database: PolicyStore;
 
   constructor(options: LimitrumGuardOptions = {}) {
-    const envApiUrl = process.env.LIMITRUM_API_URL;
+    if (options.database && options.baseUrl) throw new Error("Choose one verification backend");
+    this.database = options.database ?? db;
+    const envApiUrl = options.database ? undefined : process.env.LIMITRUM_API_URL;
     const envApiKey = process.env.LIMITRUM_API_KEY;
 
     this.apiKey = options.apiKey ?? envApiKey;
@@ -279,7 +275,22 @@ export class LimitrumGuard {
       return this.verifyViaHttp(input, startedAt);
     }
 
-    return this.verifyViaDb(input, startedAt);
+    // Serialize the read / decide / log sequence per agent within this process.
+    const snapshot = structuredClone(input);
+    let pending = queues.get(this.database);
+    if (!pending) {
+      pending = new Map();
+      queues.set(this.database, pending);
+    }
+    const previous = pending.get(snapshot.agentId) ?? Promise.resolve();
+    const result = previous.then(() => this.verifyViaDb(snapshot, startedAt));
+    const done = result.then(() => {}, () => {});
+    pending.set(snapshot.agentId, done);
+    try {
+      return await result;
+    } finally {
+      if (pending.get(snapshot.agentId) === done) pending.delete(snapshot.agentId);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -303,6 +314,8 @@ export class LimitrumGuard {
       response = await fetch(url, {
         method: "POST",
         headers,
+        redirect: "error",
+        signal: AbortSignal.timeout(10_000),
         body: JSON.stringify({ intent: input }),
       });
     } catch (err) {
@@ -332,7 +345,8 @@ export class LimitrumGuard {
       };
     }
 
-    const data = (await response.json()) as {
+    const data = await response.json().catch(() => null) as {
+      allowed?: boolean;
       decision: "allowed" | "blocked";
       reason: string;
       guardTriggered?: string;
@@ -345,6 +359,11 @@ export class LimitrumGuard {
       remainingBudget?: number;
     };
 
+    if (!data || !["allowed", "blocked"].includes(data.decision) || typeof data.reason !== "string" ||
+        (data.allowed !== undefined && data.allowed !== (data.decision === "allowed"))) {
+      return { allowed: false, decision: "blocked", guardTriggered: "api-error",
+        reason: "Invalid gateway verdict.", cumulativeSpent: 0, remainingBudget: 0 };
+    }
     return {
       allowed: data.decision === "allowed",
       decision: data.decision,
@@ -371,7 +390,7 @@ export class LimitrumGuard {
   ): Promise<VerifyIntentResult> {
     const intent = verifyIntentInputSchema.parse(rawInput);
     const now = Date.now();
-    const amount = intent.amount ?? intent.estimatedCostUsd ?? 0;
+    const amount = Math.max(intent.amount ?? 0, intent.estimatedCostUsd ?? 0);
     const metadata = {
       ...(intent.metadata ?? {}),
       ...(intent.principalId ? { principalId: intent.principalId } : {}),
@@ -382,7 +401,9 @@ export class LimitrumGuard {
     const intentHash = sha256Json(intentForHash);
 
     // -- 1. Load policy ------------------------------------------------------
-    const policy = await db
+    const agent = await this.database.select({ status: agents.status }).from(agents)
+      .where(eq(agents.id, intent.agentId)).limit(1).then(rows => rows[0]);
+    const policy = await this.database
       .select()
       .from(policies)
       .where(eq(policies.agentId, intent.agentId))
@@ -391,13 +412,7 @@ export class LimitrumGuard {
 
     if (!policy) {
       const reason = `No policy found for agent '${intent.agentId}'.`;
-      const agentExists = await db
-        .select({ id: agents.id })
-        .from(agents)
-        .where(eq(agents.id, intent.agentId))
-        .limit(1)
-        .then((rows) => rows.length > 0);
-      if (agentExists) {
+      if (agent) {
         await this.writeLog({
           agentId: intent.agentId,
           policyId: null,
@@ -427,7 +442,7 @@ export class LimitrumGuard {
 
     // -- 2. Compute cumulative spend for today -------------------------------
     const startOfUtcDay = getStartOfUtcDayTimestampMs(now);
-    const aggregate = await db
+    const aggregate = await this.database
       .select({
         total: sql<number>`coalesce(sum(${intentLogs.amount}), 0)`,
       })
@@ -468,12 +483,11 @@ export class LimitrumGuard {
 
     // -- 3. Run all guards in order ------------------------------------------
     const targetHost = normalizeTargetHost(intent.target);
-    const allowedEndpoints = parseAllowlist(policy.allowedEndpoints);
-    const blockedPatterns = parseBlockedPatterns(policy.blockedPatterns);
-    const policyRules = parsePolicyRules("policyRules" in policy ? policy.policyRules : "[]");
-    const trustedIdentityFingerprints = parseStringList(
-      "trustedIdentityFingerprints" in policy ? String(policy.trustedIdentityFingerprints) : "[]",
-    );
+    const parsed = readPolicy(policy);
+    const allowedEndpoints = parsed?.domains ?? [];
+    const blockedPatterns = parsed?.patterns ?? [];
+    const policyRules = parsed?.rules ?? [];
+    const trustedIdentityFingerprints = parsed?.trusted ?? [];
     const metaStr = metadataToString(metadata);
     const ruleVerdict = evaluatePolicyRules({
       rules: policyRules,
@@ -487,6 +501,12 @@ export class LimitrumGuard {
     });
 
     const guards: Array<() => Promise<GuardResult> | GuardResult> = [
+      () => agent?.status === "active" ? { blocked: false } : {
+        blocked: true, reason: "Agent is not active.", guardTriggered: "inactive-agent",
+      },
+      () => parsed ? { blocked: false } : {
+        blocked: true, reason: "Invalid policy configuration.", guardTriggered: "invalid-policy",
+      },
       // Guard 0: Signed agent identity when required by policy
       () =>
         this.checkSignedIdentity(
@@ -627,6 +647,9 @@ export class LimitrumGuard {
       };
     }
 
+    if (required && trustedFingerprints.length === 0) {
+      return { blocked: true, reason: "No trusted identity configured.", guardTriggered: "identity-verification" };
+    }
     const result = verifyLimitrumIntentSignature(intent, proof, { trustedFingerprints });
     if (!result.valid) {
       return {
@@ -696,7 +719,7 @@ export class LimitrumGuard {
     if (maxRatePerMinute <= 0) return { blocked: false };
 
     const oneMinuteAgo = now - 60_000;
-    const recentCount = await db
+    const recentCount = await this.database
       .select({ count: sql<number>`count(*)` })
       .from(intentLogs)
       .where(
@@ -730,7 +753,7 @@ export class LimitrumGuard {
     if (!enabled) return { blocked: false };
 
     const windowStart = now - windowSec * 1000;
-    const identicalCount = await db
+    const identicalCount = await this.database
       .select({ count: sql<number>`count(*)` })
       .from(intentLogs)
       .where(
@@ -827,10 +850,8 @@ export class LimitrumGuard {
     }
     // If no allowlist is configured but dataExfil is enabled, block all external HTTP targets
     const isExternal =
-      !targetHost.startsWith("local.") &&
-      !targetHost.startsWith("localhost") &&
-      !targetHost.startsWith("127.") &&
-      !targetHost.startsWith("::1");
+      !["localhost", "[::1]", "local.safe-shell", "local.syscall", "local.fs", "local.process"].includes(targetHost) &&
+      !/^127(\.\d{1,3}){3}$/.test(targetHost);
 
     if (isExternal) {
       return {
@@ -903,18 +924,14 @@ export class LimitrumGuard {
     intentHash: string;
     createdAt: number;
   }): Promise<{ eventHash: string; chainHash: string; previousEventHash: string | null }> {
-    let previousEventHash: string | null = null;
-    try {
-      previousEventHash = await db
-        .select({ eventHash: intentLogs.eventHash })
-        .from(intentLogs)
-        .where(eq(intentLogs.agentId, entry.agentId))
-        .orderBy(desc(intentLogs.createdAt), desc(intentLogs.id))
-        .limit(1)
-        .then((rows) => rows[0]?.eventHash ?? null);
-    } catch {
-      previousEventHash = null;
-    }
+    const previousEventHash = await this.database
+      .select({ eventHash: intentLogs.eventHash })
+      .from(intentLogs)
+      .where(eq(intentLogs.agentId, entry.agentId))
+      // SQLite insertion order also disambiguates events in the same millisecond.
+      .orderBy(desc(sql`rowid`))
+      .limit(1)
+      .then((rows) => rows[0]?.eventHash ?? null);
 
     const eventHash = sha256Json({
       agentId: entry.agentId,
@@ -937,7 +954,7 @@ export class LimitrumGuard {
       agentId: entry.agentId,
     });
 
-    await db.insert(intentLogs).values({
+    await this.database.insert(intentLogs).values({
       id: randomUUID(),
       agentId: entry.agentId,
       policyId: entry.policyId,

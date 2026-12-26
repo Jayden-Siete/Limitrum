@@ -19,7 +19,7 @@ jobs:
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 10
+          version: 10.23.0
 
       - uses: actions/setup-node@v4
         with:
@@ -31,6 +31,18 @@ jobs:
 
       - name: Build all packages
         run: pnpm build
+
+      - name: Verify published version and run release checks
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          pnpm audit
+          pnpm typecheck
+          pnpm test:unit
+          pnpm validate:runtime
+          pnpm validate:microsoft
+          pnpm validate:tenants
+          pnpm validate:distributed
+          pnpm validate:packages
 
       - name: Extract version from tag
         id: version

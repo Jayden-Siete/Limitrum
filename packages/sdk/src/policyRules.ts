@@ -66,9 +66,10 @@ function hasFreshApproval(metadata: Record<string, unknown> | undefined) {
   if (typeof approval.approvedBy !== "string" || approval.approvedBy.trim() === "") return false;
   if (typeof approval.approvalId !== "string" || approval.approvalId.trim() === "") return false;
 
-  if (typeof approval.expiresAt === "string") {
+  if (approval.expiresAt !== undefined) {
+    if (typeof approval.expiresAt !== "string") return false;
     const expiresAt = Date.parse(approval.expiresAt);
-    if (Number.isFinite(expiresAt) && expiresAt < Date.now()) return false;
+    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) return false;
   }
 
   return true;

@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { runSseTransport } from "./transports/sse.js";
 import { runStdioTransport } from "./transports/stdio.js";
 
@@ -7,10 +8,11 @@ async function main() {
 
   if (mode === "sse") {
     await runSseTransport(port);
-    console.log(`Limitrum MCP server running on http://localhost:${port} (SSE mode)`);
+    console.log(`Limitrum MCP server running on http://${process.env.LIMITRUM_GATEWAY_HOST ?? "127.0.0.1"}:${port} (SSE mode)`);
     return;
   }
 
+  if (process.env.LIMITRUM_TENANTS_FILE !== undefined) throw Error("Tenant mode requires SSE transport");
   await runStdioTransport();
   console.error("Limitrum MCP server connected via stdio.");
 }
