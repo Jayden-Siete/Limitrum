@@ -1,6 +1,6 @@
 {
   "name": "@limitrum/sdk",
-  "version": "0.1.7",
+  "version": "0.2.0-rc.1",
   "private": false,
   "license": "MIT",
   "description": "Policy kernel SDK for verifying autonomous AI agent actions before execution.",
@@ -78,6 +78,11 @@
       "import": "./dist/adapters/gemini.js",
       "default": "./dist/adapters/gemini.js"
     },
+    "./providers": {
+      "types": "./dist/providers.d.ts",
+      "import": "./dist/providers.js",
+      "default": "./dist/providers.js"
+    },
     "./guard-tool": {
       "types": "./dist/guardTool.d.ts",
       "import": "./dist/guardTool.js",
@@ -91,13 +96,13 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@limitrum/db": "workspace:^0.1.6",
-    "drizzle-orm": "latest",
-    "zod": "latest"
+    "@limitrum/db": "workspace:0.2.0-rc.1",
+    "drizzle-orm": "0.45.4",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "latest",
-    "tsx": "latest",
-    "typescript": "latest"
+    "@types/node": "25.9.1",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3"
   }
 }

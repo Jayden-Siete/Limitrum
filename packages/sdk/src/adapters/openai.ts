@@ -97,7 +97,7 @@ export function withLimitrum<TClient extends OpenAIChatLike>(
 
   openaiClient.chat.completions.create = async (params: unknown) => {
     const firstResponse = await originalCreate(params);
-    const toolCalls = firstResponse.choices?.[0]?.message?.tool_calls ?? [];
+    const toolCalls = firstResponse.choices?.flatMap(choice => choice.message?.tool_calls ?? []) ?? [];
     if (toolCalls.length === 0) {
       return firstResponse;
     }
@@ -129,10 +129,14 @@ export function withLimitrum<TClient extends OpenAIChatLike>(
         const paramsObj = (params ?? {}) as { messages?: unknown };
         const previousMessages = Array.isArray(paramsObj.messages) ? (paramsObj.messages as ChatMessage[]) : [];
 
-        return originalCreate({
+        const retry = await originalCreate({
           ...(paramsObj as Record<string, unknown>),
           messages: [...previousMessages, injectedSystemMessage],
         });
+        if (retry.choices?.some(choice => choice.message?.tool_calls?.length)) {
+          return { choices: [{ message: { content: "Limitrum blocked tool execution." } }] };
+        }
+        return retry;
       }
     }
 

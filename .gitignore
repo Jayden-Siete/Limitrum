@@ -38,6 +38,8 @@ id_ed25519.pub
 
 # Databases and local state
 *.sqlite
+*.sqlite-*
+tenants.json
 *.sqlite3
 *.db
 *.db-journal

@@ -1,6 +1,4 @@
-import { LimitrumGuard } from "@limitrum/sdk";
-
-const guard = new LimitrumGuard();
+import { serverGuard } from "../governance.js";
 
 type LimitrumGuardToolInput = {
   agentId: string;
@@ -32,17 +30,26 @@ export const limitrumGuardTool = {
   },
 };
 
-export async function runLimitrumGuardTool(rawArgs: unknown) {
+export async function runLimitrumGuardTool(rawArgs: unknown, guard = serverGuard) {
   const args = (rawArgs ?? {}) as Partial<LimitrumGuardToolInput>;
+  if (typeof args.agentId !== "string" || typeof args.action !== "string" || typeof args.target !== "string" ||
+      (args.amount !== undefined && typeof args.amount !== "number") ||
+      (args.estimatedCostUsd !== undefined && typeof args.estimatedCostUsd !== "number") ||
+      (args.metadata !== undefined && (!args.metadata || typeof args.metadata !== "object" || Array.isArray(args.metadata)))) {
+    throw new Error("Invalid MCP intent.");
+  }
   const input: LimitrumGuardToolInput = {
-    agentId: String(args.agentId ?? ""),
-    action: String(args.action ?? ""),
-    target: String(args.target ?? ""),
-    amount: typeof args.amount === "number" ? args.amount : undefined,
-    estimatedCostUsd: typeof args.estimatedCostUsd === "number" ? args.estimatedCostUsd : undefined,
-    metadata: args.metadata && typeof args.metadata === "object" ? args.metadata : undefined,
+    agentId: args.agentId,
+    action: args.action,
+    target: args.target,
+    amount: args.amount,
+    estimatedCostUsd: args.estimatedCostUsd,
+    metadata: args.metadata,
   };
 
+  if (input.metadata && ("approval" in input.metadata || "limitrumApproval" in input.metadata)) {
+    throw new Error("MCP cannot supply approval records.");
+  }
   const verdict = await guard.verify(input);
   return {
     tool: "limitrum_guard",

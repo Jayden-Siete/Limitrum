@@ -145,7 +145,7 @@ The server exposes:
 
 - `limitrum_guard`: verifies an intent and returns an allow/block verdict
 - `limitrum_http_fetch`: protected HTTP fetch
-- `limitrum_shell_exec`: protected shell command
+- `limitrum_shell_exec`: shell policy preview only
 - `limitrum_github_create_issue`: protected GitHub issue creation
 - `limitrum_stripe_create_charge`: protected Stripe charge dry-run
 

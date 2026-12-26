@@ -1,5 +1,7 @@
 # @limitrum/sdk
 
+See [model connections and tenant isolation](../../docs/MODELS_AND_TENANTS.md) for the source checkout’s optional HTTP model connectors, per-tenant databases, setup commands and tests.
+
 TypeScript policy kernel SDK for verifying autonomous AI agent actions before execution.
 
 ```bash
@@ -48,3 +50,9 @@ Adapters extract risky targets from tool arguments such as `target`, `url`, `end
 This package is part of the Limitrum alpha developer release. I am keeping the core policy-kernel SDK open so developers can inspect how verdicts are produced before trusting it in agent workflows.
 
 See the main repository README and `docs/USE_WITH_AGENT_STACK.md` for setup, CLI usage, MCP usage, provider-specific examples, and the open-core boundary.
+
+## Model dispatcher and Microsoft Agent Governance
+
+Use `createModelDispatcher(guard, agentId, tools)` with `defineModelTool({ name, parse, target, amount, execute })` to accept one completed model proposal per call. Derive target and amount in application code. Unknown tools, parser errors and malformed arguments reject the promise. A denied verdict returns `executed: false`.
+
+To compose with Microsoft's preview SDK, supply an application-owned AgentMesh client to `withMicrosoftGovernance(guard, { agentId, client, contextDetector, minTrust })`. The host installs `@microsoft/agent-governance-sdk@5.0.0` separately. The examples and integration guide in the source repository describe supported call shapes and trust boundaries.

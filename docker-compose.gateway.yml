@@ -5,11 +5,12 @@ services:
       dockerfile: Dockerfile.gateway
     environment:
       MCP_TRANSPORT: sse
+      LIMITRUM_GATEWAY_HOST: "0.0.0.0"
       PORT: "8788"
       LIMITRUM_DB_PATH: /data/limitrum.sqlite
-      LIMITRUM_GATEWAY_API_KEY: ${LIMITRUM_GATEWAY_API_KEY:-}
+      LIMITRUM_GATEWAY_API_KEY: ${LIMITRUM_GATEWAY_API_KEY:?Set LIMITRUM_GATEWAY_API_KEY}
     ports:
-      - "8788:8788"
+      - "127.0.0.1:8788:8788"
     volumes:
       - limitrum-data:/data
     restart: unless-stopped

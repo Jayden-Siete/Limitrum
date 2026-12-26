@@ -33,12 +33,29 @@ const stacks: Stack[] = [
     label: 'tool_calls',
     description: 'Wrap OpenAI-style tool calls before your app executes the function.',
     command: 'npm install @limitrum/sdk @limitrum/db @limitrum/cli\nnpx limitrum init',
-    code: `import { LimitrumGuard, withLimitrumOpenAICompatible } from "@limitrum/sdk";
+    code: `import { LimitrumGuard, withLimitrum } from "@limitrum/sdk";
 
 const guard = new LimitrumGuard();
-const protectedOpenAI = withLimitrumOpenAICompatible(openai, guard, {
+const protectedOpenAI = withLimitrum(openai, guard, {
   agentId: "agent_local"
 });`,
+  },
+  {
+    name: 'Microsoft',
+    label: 'AgentMesh · preview',
+    description: 'Try two policy checks on one proposal with the Microsoft SDK and the current Limitrum checkout. No Azure account required.',
+    command: 'pnpm install --frozen-lockfile\npnpm validate:microsoft',
+    code: `import { AgentMeshClient } from "@microsoft/agent-governance-sdk";
+import { LimitrumGuard, withMicrosoftGovernance } from "@limitrum/sdk";
+
+const agentId = "agent_local";
+const client = AgentMeshClient.create(agentId, {
+  capabilities: ["tool:quote"],
+  policyRules: [{ action: "tool:quote", effect: "allow" }]
+});
+const guard = withMicrosoftGovernance(
+  new LimitrumGuard(), { agentId, client }
+);`,
   },
   {
     name: 'Gemini',
@@ -81,7 +98,7 @@ export default function IntegrationsSection() {
   const stack = stacks[active];
 
   const providerLabels = useMemo(
-    () => ['Claude', 'Cursor', 'OpenAI', 'Gemini', 'Mistral', 'DeepSeek', 'Kimi', 'Grok', 'LangChain'],
+    () => ['Microsoft AgentMesh', 'Claude', 'Cursor', 'OpenAI', 'Gemini', 'Mistral', 'DeepSeek', 'Kimi', 'Grok', 'LangChain'],
     [],
   );
 
@@ -153,7 +170,7 @@ limitrum policy sync`}</code></pre>
           </div>
 
           <div className="rounded-xl border border-border bg-card shadow-2xl overflow-hidden">
-            <div className="grid grid-cols-2 md:grid-cols-4 border-b border-border">
+            <div className="grid grid-cols-2 md:grid-cols-5 border-b border-border">
               {stacks.map((item, index) => (
                 <button
                   key={item.name}

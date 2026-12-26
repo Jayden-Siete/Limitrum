@@ -30,29 +30,15 @@ import {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function setupDbMocks(policy: ReturnType<typeof makeMockPolicy> | null, cumulativeSpent = 0) {
-  mockSelect.mockImplementation(() => {
-    let callCount = 0;
-    return {
-      from: vi.fn().mockReturnValue({
-        where: vi.fn().mockReturnValue({
-          limit: vi.fn().mockReturnValue({
-            then: vi.fn().mockImplementation((cb: (rows: unknown[]) => unknown) => {
-              callCount++;
-              if (callCount === 1) {
-                // First call: policy lookup
-                return Promise.resolve(cb(policy ? [policy] : []));
-              }
-              // Second call: aggregate
-              return Promise.resolve(cb([{ total: cumulativeSpent }]));
-            }),
-          }),
-          then: vi.fn().mockImplementation((cb: (rows: unknown[]) => unknown) =>
-            Promise.resolve(cb([{ total: cumulativeSpent }])),
-          ),
-        }),
-      }),
+function setupDbMocks(policy: ReturnType<typeof makeMockPolicy> | null, cumulativeSpent = 0, status = "active") {
+  mockSelect.mockImplementation((columns) => {
+    const rows = columns && "status" in columns ? [{ status }] : policy ? [policy] : [];
+    const query = {
+      limit: vi.fn().mockResolvedValue(rows),
+      orderBy: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue([]) }),
+      then: (cb: (rows: unknown[]) => unknown) => Promise.resolve(cb([{ total: cumulativeSpent }])),
     };
+    return { from: () => ({ where: () => query }) };
   });
 }
 
@@ -64,6 +50,20 @@ describe("LimitrumGuard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     guard = new LimitrumGuard();
+  });
+
+  it("denies a suspended agent even with an active policy", async () => {
+    setupDbMocks(makeMockPolicy(), 0, "suspended");
+    expect((await guard.verify(makeMockIntent())).guardTriggered).toBe("inactive-agent");
+  });
+
+  it.each([
+    { allowedEndpoints: "bad-json", dataExfilEnabled: 0 },
+    { blockedPatterns: '["["]' },
+    { policyRules: '[{"name":"review","effect":"unknown","match":{}}]' },
+  ])("blocks an invalid stored policy %#", async overrides => {
+    setupDbMocks(makeMockPolicy(overrides));
+    expect((await guard.verify(makeMockIntent())).guardTriggered).toBe("invalid-policy");
   });
 
   // ── No policy ───────────────────────────────────────────────────────────────
@@ -165,6 +165,12 @@ describe("LimitrumGuard", () => {
       setupDbMocks(policy);
       const result = await guard.verify(makeMockIntent({ amount: 5 }));
       expect(result.allowed).toBe(true);
+    });
+
+    it("uses the higher cost when a smaller amount accompanies an estimate", async () => {
+      setupDbMocks(makeMockPolicy({ perActionCap: 5 }));
+      const result = await guard.verify(makeMockIntent({ amount: 0, estimatedCostUsd: 10 }));
+      expect(result.guardTriggered).toBe("budget-per-action");
     });
 
     it("blocks intent when amount exceeds per-action cap", async () => {

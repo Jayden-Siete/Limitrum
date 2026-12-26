@@ -1,6 +1,6 @@
 {
   "name": "limitrum",
-  "version": "0.1.8",
+  "version": "0.2.0-rc.1",
   "private": true,
   "description": "Limitrum: a policy kernel for deterministic runtime governance of autonomous AI agents (policy-as-code, execution budgets, signed identities, tamper-evident audit).",
   "homepage": "https://limitrum.com",
@@ -45,13 +45,26 @@
     "validate:runtime": "node scripts/validate-runtime-boundary.mjs",
     "example:agent-firewall": "pnpm --filter @limitrum/example-agent-tool-firewall dev",
     "gateway:dev": "pnpm --filter @limitrum/mcp-server dev:sse",
-    "hosting:prepare": "node scripts/prepare-hosting.mjs",
+    "hosting:prepare": "pnpm --filter @limitrum/web build && pnpm --filter @limitrum/web export:lab && node scripts/prepare-hosting.mjs",
     "ci": "pnpm db:migrate && pnpm db:seed && pnpm --filter @limitrum/db build && pnpm --filter @limitrum/sdk build && pnpm typecheck && pnpm test:unit && pnpm build && pnpm validate:runtime",
-    "format": "turbo run format"
+    "format": "turbo run format",
+    "tenants:init": "pnpm --filter @limitrum/db build && node scripts/tenant-init.mjs",
+    "validate:local": "pnpm --filter @limitrum/mcp-server... build && node scripts/agent-demo.mjs qwen 2 gateway && node scripts/agent-demo.mjs qwen 60 gateway",
+    "validate:gemini": "pnpm --filter @limitrum/mcp-server... build && node scripts/agent-demo.mjs gemini 2 gateway",
+    "validate:packages": "bash scripts/validate-packages.sh",
+    "validate:distributed": "pnpm --filter @limitrum/mcp-server... build && node scripts/validate-distributed.mjs",
+    "validate:tenants": "pnpm --filter @limitrum/mcp-server... build && node scripts/validate-tenants.mjs",
+    "gemini:models": "node scripts/providers.mjs gemini-models",
+    "providers": "node scripts/providers.mjs",
+    "model:install": "node scripts/local-inference.mjs install",
+    "demo:agent": "node scripts/agent-demo.mjs",
+    "validate:microsoft": "pnpm --filter @limitrum/mcp-server... build && node scripts/validate-microsoft.mjs"
   },
   "devDependencies": {
-    "turbo": "latest",
-    "typescript": "latest"
+    "turbo": "2.9.14",
+    "typescript": "6.0.3",
+    "@microsoft/agent-governance-sdk": "5.0.0",
+    "better-sqlite3": "12.6.2"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -61,7 +74,14 @@
       "unrs-resolver"
     ],
     "overrides": {
-      "drizzle-orm": "0.45.1"
+      "drizzle-orm": "0.45.4",
+      "vite": "7.3.8",
+      "cross-spawn@7": "7.1.2",
+      "proxy-addr@2": "2.0.8",
+      "hono@4": "4.13.28",
+      "@hono/node-server@1": "2.1.6",
+      "minimatch@10": "11.0.27",
+      "js-yaml@5.2.1": "5.6.1"
     }
   }
 }

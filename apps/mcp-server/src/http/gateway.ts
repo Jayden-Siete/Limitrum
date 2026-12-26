@@ -1,4 +1,5 @@
-import { LimitrumGuard, type VerifyIntentInput } from "@limitrum/sdk";
+import { serverGuard } from "../governance.js";
+import type { LimitrumGuard, VerifyIntentInput } from "@limitrum/sdk";
 
 type HeaderMap = Record<string, string | undefined>;
 
@@ -53,13 +54,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function getBearerToken(authorization: string | undefined): string | undefined {
   if (!authorization) return undefined;
-  const [scheme, token] = authorization.split(/\s+/, 2);
+  const [scheme, token, extra] = authorization.split(/\s+/);
+  if (extra !== undefined) return undefined;
   if (scheme?.toLowerCase() !== "bearer" || !token) return undefined;
   return token;
 }
 
-function isAuthorized(headers: Record<string, string>, expectedApiKey: string | undefined) {
+export function isAuthorized(headers: HeaderMap, expectedApiKey = process.env.LIMITRUM_GATEWAY_API_KEY) {
   if (!expectedApiKey) return true;
+  if (headers["x-limitrum-api-key"] !== undefined && headers.authorization !== undefined) return false;
   const headerKey = headers["x-limitrum-api-key"];
   const bearerKey = getBearerToken(headers.authorization);
   return headerKey === expectedApiKey || bearerKey === expectedApiKey;
@@ -73,7 +76,7 @@ function getOpenApiDocument(serviceName: string, version: string) {
       version,
       description: "Hosted policy verification API for AI agent tool calls.",
     },
-    servers: [{ url: "https://limitrum.com" }],
+    servers: [{ url: "/" }],
     paths: {
       "/health": {
         get: {
@@ -143,7 +146,7 @@ export async function handleGatewayRequest(
 ): Promise<GatewayResponse | null> {
   const method = request.method.toUpperCase();
   const serviceName = options.serviceName ?? "limitrum-gateway";
-  const version = options.version ?? "0.1.2";
+  const version = options.version ?? "0.2.0-rc.1";
 
   if (method === "GET" && request.pathname === "/") {
     return json(200, {
@@ -210,7 +213,13 @@ export async function handleGatewayRequest(
     });
   }
 
-  const guard = options.guard ?? new LimitrumGuard();
+  if (isRecord(intent.metadata) && ("approval" in intent.metadata || "limitrumApproval" in intent.metadata)) {
+    return json(400, { error: "untrusted_approval" });
+  }
+  if (typeof intent.agentId !== "string" || typeof intent.action !== "string" || typeof intent.target !== "string") {
+    return json(400, { error: "invalid_intent" });
+  }
+  const guard = options.guard ?? serverGuard;
 
   try {
     const verdict = await guard.verify(intent as VerifyIntentInput);
@@ -219,8 +228,8 @@ export async function handleGatewayRequest(
       enforcedBy: "limitrum-policy-kernel",
       timestamp: new Date().toISOString(),
     });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Invalid policy verification request.";
+  } catch {
+    const message = "Unable to verify intent.";
     return json(400, {
       error: "verification_failed",
       message,

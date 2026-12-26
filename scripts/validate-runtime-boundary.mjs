@@ -1,5 +1,20 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { once } from "node:events";
+
+// Isolate validation from any existing development or hosted database.
+const dir = mkdtempSync(join(tmpdir(), "limitrum-check-"));
+process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
+process.env.DATABASE_URL = join(dir, "check.sqlite");
+delete process.env.DATABASE_AUTH_TOKEN;
+delete process.env.LIMITRUM_API_URL;
+delete process.env.LIMITRUM_TENANTS_FILE;
+delete process.env.LIMITRUM_MICROSOFT_ACTIONS;
+delete process.env.LIMITRUM_GATEWAY_API_KEY;
+delete process.env.LIMITRUM_GATEWAY_HOST;
 const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 
 function run(args, options = {}) {
@@ -28,61 +43,15 @@ function extractJson(output) {
   return JSON.parse(output.slice(start, end + 1));
 }
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function stopProcess(child) {
-  if (!child.pid) return;
-  if (process.platform === "win32") {
-    spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], {
-      stdio: "ignore",
-    });
-    return;
-  }
-  child.kill("SIGTERM");
-}
-
-async function waitForGateway(baseUrl, child) {
-  for (let i = 0; i < 40; i += 1) {
-    if (child.exitCode !== null) {
-      throw new Error("Gateway process exited before becoming healthy.");
-    }
-    try {
-      const response = await fetch(`${baseUrl}/health`);
-      if (response.ok) return;
-    } catch {
-      // Keep polling until the dev server has finished booting.
-    }
-    await sleep(500);
-  }
-  throw new Error("Gateway did not become healthy in time.");
-}
-
 async function runGatewaySmoke() {
-  const port = "8791";
-  const baseUrl = `http://localhost:${port}`;
-  const child = spawn(pnpm, ["--filter", "@limitrum/mcp-server", "dev:sse"], {
-    cwd: process.cwd(),
-    shell: process.platform === "win32",
-    env: {
-      ...process.env,
-      PORT: port,
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-
-  let output = "";
-  child.stdout?.on("data", (chunk) => {
-    output += chunk.toString();
-  });
-  child.stderr?.on("data", (chunk) => {
-    output += chunk.toString();
-  });
-
+  run(["--filter", "@limitrum/mcp-server", "build"]);
+  const { runSseTransport } = await import("../apps/mcp-server/dist/transports/sse.js");
+  const server = await runSseTransport(0);
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
   try {
-    await waitForGateway(baseUrl, child);
-
+    const health = await fetch(`${baseUrl}/health`);
+    if (!health.ok) throw new Error("Gateway is unhealthy");
+    await health.json();
     const allowed = await fetch(`${baseUrl}/v1/verify-intent`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -118,11 +87,11 @@ async function runGatewaySmoke() {
         `Expected HTTP gateway domain-allowlist block, got ${blocked.decision}/${blocked.guardTriggered}: ${blocked.reason}`,
       );
     }
-  } catch (error) {
-    if (output) process.stderr.write(output);
-    throw error;
   } finally {
-    stopProcess(child);
+    const closed = once(server, "close");
+    server.close();
+    server.closeAllConnections();
+    await closed;
   }
 }
 
@@ -139,7 +108,7 @@ console.log("3/10 verifying allowed intent");
 const allowed = run([
   "--filter",
   "@limitrum/cli",
-  "dev",
+  "exec", "tsx", "src/index.ts",
   "verify",
   "--agent-id",
   "agent_local",
@@ -161,7 +130,7 @@ const blocked = run(
   [
     "--filter",
     "@limitrum/cli",
-    "dev",
+    "exec", "tsx", "src/index.ts",
     "verify",
     "--agent-id",
     "agent_local",
@@ -183,20 +152,20 @@ if (blockedVerdict.decision !== "blocked" || blockedVerdict.guardTriggered !== "
 }
 
 console.log("5/10 running zero-cost agent examples");
-run(["--filter", "@limitrum/example-unsafe-agent-simulation", "dev"]);
-run(["--filter", "@limitrum/example-mcp-agent", "dev"]);
+run(["--filter", "@limitrum/example-unsafe-agent-simulation", "exec", "tsx", "src/index.ts"]);
+run(["--filter", "@limitrum/example-mcp-agent", "exec", "tsx", "src/index.ts"]);
 
 console.log("6/10 running protected tool-call example");
-run(["example:protected-tool"]);
+run(["--filter", "@limitrum/example-protected-tool-call", "exec", "tsx", "src/index.ts"]);
 
 console.log("7/10 running Mistral tool-call example");
-run(["example:mistral-tool"]);
+run(["--filter", "@limitrum/example-mistral-tool-call", "exec", "tsx", "src/index.ts"]);
 
 console.log("8/10 running agent tool firewall example");
-run(["example:agent-firewall"]);
+run(["--filter", "@limitrum/example-agent-tool-firewall", "exec", "tsx", "src/index.ts"]);
 
 console.log("9/10 running provider matrix example");
-run(["example:provider-matrix"]);
+run(["--filter", "@limitrum/example-provider-matrix", "exec", "tsx", "src/index.ts"]);
 
 console.log("10/10 running HTTP gateway verification");
 await runGatewaySmoke();

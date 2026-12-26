@@ -1,9 +1,8 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-import { LimitrumGuard, type VerifyIntentResult } from "@limitrum/sdk";
+import type { Tenant } from "../tenants.js";
+import { serverGuard } from "../governance.js";
+import type { VerifyIntentResult } from "@limitrum/sdk";
 
-const execFileAsync = promisify(execFile);
-const guard = new LimitrumGuard();
+
 const defaultAgentId = process.env.LIMITRUM_MCP_AGENT_ID ?? "agent_local";
 const maxOutputChars = 4_000;
 
@@ -35,22 +34,12 @@ function getString(input: Record<string, unknown>, key: string, fallback = "") {
   return typeof value === "string" ? value : fallback;
 }
 
-function getNumber(input: Record<string, unknown>, key: string, fallback = 0) {
-  const value = input[key];
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string") {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : fallback;
-  }
-  return fallback;
-}
-
 function shouldExecute(input: ProtectedToolInput, envName: string) {
   return input.dryRun === false && process.env[envName] === "true";
 }
 
-async function verify(input: ProtectedToolInput, action: string, target: string) {
-  const amount = input.amount ?? input.estimatedCostUsd ?? 0;
+async function verify(guard: typeof serverGuard, input: ProtectedToolInput, action: string, target: string) {
+  const amount = Math.max(input.amount ?? 0, input.estimatedCostUsd ?? 0);
   return guard.verify({
     agentId: input.agentId ?? defaultAgentId,
     action,
@@ -75,10 +64,10 @@ function result(tool: string, verdict: VerifyIntentResult, executed: boolean, dr
   };
 }
 
-async function runHttpFetch(rawInput: ProtectedToolInput): Promise<ProtectedToolResult> {
+async function runHttpFetch(rawInput: ProtectedToolInput, guard: typeof serverGuard): Promise<ProtectedToolResult> {
   const url = getString(rawInput, "url");
   const method = getString(rawInput, "method", "GET").toUpperCase();
-  const verdict = await verify(rawInput, `fetch.${method.toLowerCase()}`, url);
+  const verdict = await verify(guard, rawInput, `fetch.${method.toLowerCase()}`, url);
   if (!verdict.allowed) return result("limitrum_http_fetch", verdict, false, true);
 
   const dryRun = !shouldExecute(rawInput, "LIMITRUM_MCP_ENABLE_NETWORK");
@@ -89,48 +78,52 @@ async function runHttpFetch(rawInput: ProtectedToolInput): Promise<ProtectedTool
     });
   }
 
-  const response = await fetch(url, { method });
-  const body = (await response.text()).slice(0, maxOutputChars);
+  const destination = new URL(url);
+  const origins = (process.env.LIMITRUM_MCP_FETCH_ORIGINS ?? "").split(",").map(value => value.trim());
+  if (destination.protocol !== "https:" || destination.username || destination.password ||
+      !origins.includes(destination.origin) || !["GET", "HEAD"].includes(method)) {
+    throw new Error("Only GET and HEAD on configured HTTPS origins are enabled.");
+  }
+  const response = await fetch(destination, { method, redirect: "error", signal: AbortSignal.timeout(10_000) });
+  const reader = response.body?.getReader();
+  const decoder = new TextDecoder();
+  let body = "";
+  if (reader) {
+    try {
+      while (body.length < maxOutputChars) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        body += decoder.decode(chunk.value, { stream: true });
+      }
+      body = (body + decoder.decode()).slice(0, maxOutputChars);
+    } finally {
+      await reader.cancel();
+    }
+  }
   return result("limitrum_http_fetch", verdict, true, false, {
     status: response.status,
-    headers: Object.fromEntries(response.headers.entries()),
+    contentType: response.headers.get("content-type"),
     body,
   });
 }
 
-async function runShellExec(rawInput: ProtectedToolInput): Promise<ProtectedToolResult> {
+async function runShellExec(rawInput: ProtectedToolInput, guard: typeof serverGuard): Promise<ProtectedToolResult> {
   const command = getString(rawInput, "command");
-  const verdict = await verify(rawInput, "shell.exec", "local.safe-shell");
+  const verdict = await verify(guard, rawInput, "shell.exec", "local.safe-shell");
   if (!verdict.allowed) return result("limitrum_shell_exec", verdict, false, true);
 
-  const dryRun = !shouldExecute(rawInput, "LIMITRUM_MCP_ENABLE_SHELL");
-  if (dryRun) {
-    return result("limitrum_shell_exec", verdict, false, true, {
-      message: "Shell execution is disabled. Set LIMITRUM_MCP_ENABLE_SHELL=true and dryRun=false to execute.",
-      wouldRun: command,
-    });
-  }
-
-  const shell = process.platform === "win32" ? "cmd.exe" : "sh";
-  const args = process.platform === "win32" ? ["/c", command] : ["-lc", command];
-  const { stdout, stderr } = await execFileAsync(shell, args, {
-    cwd: getString(rawInput, "cwd", process.cwd()),
-    timeout: 10_000,
-    maxBuffer: 128_000,
-  });
-
-  return result("limitrum_shell_exec", verdict, true, false, {
-    stdout: stdout.slice(0, maxOutputChars),
-    stderr: stderr.slice(0, maxOutputChars),
+  return result("limitrum_shell_exec", verdict, false, true, {
+    message: "Shell commands are preview-only. Use an isolated application runner for execution.",
+    wouldRun: command,
   });
 }
 
-async function runGithubCreateIssue(rawInput: ProtectedToolInput): Promise<ProtectedToolResult> {
+async function runGithubCreateIssue(rawInput: ProtectedToolInput, guard: typeof serverGuard): Promise<ProtectedToolResult> {
   const repo = getString(rawInput, "repo");
   const title = getString(rawInput, "title");
   const body = getString(rawInput, "body");
   const target = `api.github.com/repos/${repo}/issues`;
-  const verdict = await verify(rawInput, "github.createIssue", target);
+  const verdict = await verify(guard, rawInput, "github.createIssue", target);
   if (!verdict.allowed) return result("limitrum_github_create_issue", verdict, false, true);
 
   const dryRun = !shouldExecute(rawInput, "LIMITRUM_MCP_ENABLE_GITHUB") || !process.env.GITHUB_TOKEN;
@@ -141,7 +134,13 @@ async function runGithubCreateIssue(rawInput: ProtectedToolInput): Promise<Prote
     });
   }
 
+  if (!/^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(repo) || /\/\.{1,2}$/.test(repo) ||
+      repo !== process.env.LIMITRUM_MCP_GITHUB_REPO || !title.trim()) {
+    throw new Error("A title and the configured GitHub repository are required.");
+  }
   const response = await fetch(`https://${target}`, {
+    redirect: "error",
+    signal: AbortSignal.timeout(10_000),
     method: "POST",
     headers: {
       "Accept": "application/vnd.github+json",
@@ -155,11 +154,12 @@ async function runGithubCreateIssue(rawInput: ProtectedToolInput): Promise<Prote
   return result("limitrum_github_create_issue", verdict, response.ok, false, payload);
 }
 
-async function runStripeCreateCharge(rawInput: ProtectedToolInput): Promise<ProtectedToolResult> {
-  const amount = getNumber(rawInput, "amount");
+async function runStripeCreateCharge(rawInput: ProtectedToolInput, guard: typeof serverGuard): Promise<ProtectedToolResult> {
+  const amount = rawInput.amount;
+  if (amount === undefined || amount <= 0) throw new Error("Positive amount required");
   const customerId = getString(rawInput, "customerId");
   const currency = getString(rawInput, "currency", "usd");
-  const verdict = await verify(
+  const verdict = await verify(guard,
     {
       ...rawInput,
       amount,
@@ -195,7 +195,7 @@ export const protectedToolDefinitions: ProtectedToolDefinition[] = [
   },
   {
     name: "limitrum_shell_exec",
-    description: "Protected shell command. Limitrum blocks destructive commands before execution.",
+    description: "Preview a shell command against policy. Never executes commands.",
     inputSchema: {
       type: "object",
       properties: {
@@ -241,17 +241,32 @@ export const protectedToolDefinitions: ProtectedToolDefinition[] = [
   },
 ];
 
-export async function runProtectedTool(name: string, rawArgs: unknown) {
-  const input = (rawArgs ?? {}) as ProtectedToolInput;
+export async function runProtectedTool(name: string, rawArgs: unknown, tenant?: Tenant) {
+  const input = structuredClone(rawArgs ?? {}) as ProtectedToolInput;
+  const guard = tenant?.guard ?? serverGuard;
+  if (tenant) {
+    if (input.agentId !== undefined && input.agentId !== tenant.agentId) throw Error("Invalid agent");
+    if (input.dryRun === false) throw Error("Tenant gateway tools are preview-only");
+    input.agentId = tenant.agentId;
+    input.dryRun = true;
+  }
+  for (const value of [input.amount, input.estimatedCostUsd]) {
+    if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0)) {
+      throw new Error("Invalid cost");
+    }
+  }
+  if (input.dryRun === false && input.agentId !== undefined && input.agentId !== defaultAgentId) {
+    throw new Error("Execution requires the server-configured agent.");
+  }
   switch (name) {
     case "limitrum_http_fetch":
-      return runHttpFetch(input);
+      return runHttpFetch(input, guard);
     case "limitrum_shell_exec":
-      return runShellExec(input);
+      return runShellExec(input, guard);
     case "limitrum_github_create_issue":
-      return runGithubCreateIssue(input);
+      return runGithubCreateIssue(input, guard);
     case "limitrum_stripe_create_charge":
-      return runStripeCreateCharge(input);
+      return runStripeCreateCharge(input, guard);
     default:
       throw new Error(`Unknown protected Limitrum tool: ${name}`);
   }

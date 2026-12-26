@@ -90,14 +90,14 @@ export function guardTool<TInput, TOutput>(
       amount,
       estimatedCostUsd,
       metadata: {
+        ...(metadata ?? {}),
         integration: "guard-tool",
         toolName: options.toolName,
         input,
-        ...(metadata ?? {}),
       },
     });
 
-    if (!verdict.allowed) {
+    if (verdict.allowed !== true || verdict.decision !== "allowed") {
       if (options.onBlock === "throw") {
         throw new LimitrumToolBlockedError(verdict);
       }

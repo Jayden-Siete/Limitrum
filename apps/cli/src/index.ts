@@ -132,7 +132,7 @@ type PolicyConfig = {
 program
   .name("limitrum")
   .description("Limitrum CLI — deterministic safety for autonomous agents")
-  .version("0.1.8");
+  .version("0.2.0-rc.1");
 
 program.hook("preAction", async () => {
   await bootstrapSchema();
@@ -1660,7 +1660,7 @@ logsCmd
       .select()
       .from(intentLogs)
       .where(conditions.length > 0 ? and(...conditions) : undefined)
-      .orderBy(desc(intentLogs.createdAt), desc(intentLogs.id))
+      .orderBy(desc(sql`rowid`))
       .limit(limit);
 
     if (rows.length === 0) {
@@ -1698,7 +1698,7 @@ logsCmd
       .select()
       .from(intentLogs)
       .where(conditions.length > 0 ? and(...conditions) : undefined)
-      .orderBy(desc(intentLogs.createdAt), desc(intentLogs.id))
+      .orderBy(desc(sql`rowid`))
       .limit(limit);
 
     let ok = 0;

@@ -63,6 +63,10 @@ function getGeminiFunctionCalls(response: GeminiResponseLike): GeminiFunctionCal
   return [...directCalls, ...partCalls].filter((call) => typeof call.name === "string");
 }
 
+function textOnlyRetry(response: GeminiResponseLike): GeminiResponseLike {
+  return getGeminiFunctionCalls(response).length ? { functionCalls: [], candidates: [] } : response;
+}
+
 function extractAmount(args: Record<string, unknown>) {
   const amount = args.amount ?? args.cost ?? args.estimatedCostUsd;
   if (typeof amount === "number" && Number.isFinite(amount)) return amount;
@@ -114,7 +118,7 @@ export function withLimitrumGemini<TClient extends GeminiClientLike>(
       const firstResponse = await originalGenerateContent(params);
       const notice = await getBlockedNotice(firstResponse, limitrumGuard, options.agentId, defaultTarget);
       if (!notice) return firstResponse;
-      return originalGenerateContent(addGeminiPolicyNotice(params, notice));
+      return textOnlyRetry(await originalGenerateContent(addGeminiPolicyNotice(params, notice)));
     };
     return geminiClient;
   }
@@ -124,7 +128,7 @@ export function withLimitrumGemini<TClient extends GeminiClientLike>(
     const firstResponse = await originalGenerateContent(params);
     const notice = await getBlockedNotice(firstResponse, limitrumGuard, options.agentId, defaultTarget);
     if (!notice) return firstResponse;
-    return originalGenerateContent(addGeminiPolicyNotice(params, notice));
+    return textOnlyRetry(await originalGenerateContent(addGeminiPolicyNotice(params, notice)));
   };
 
   return geminiClient;

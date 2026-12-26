@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const destination = path.join(root, "apps", "web", "out", "index.html");
 
-await access(destination);
+for (const file of [destination, "research/index.html", "limitrum-lab.html"]) {
+  await access(path.resolve(path.dirname(destination), file));
+}
 
 console.log("Firebase Hosting root is ready:", path.relative(root, destination));
