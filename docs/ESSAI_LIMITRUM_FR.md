@@ -1,8 +1,35 @@
 # Tester Limitrum
 
-## Essayer sans clé
+## Installer le kit auto-hébergé
 
-Ouvrez le fichier autonome `Limitrum-lab.html` fourni avec le bilan. Essayez les quatre scénarios, modifiez le montant et téléchargez la décision JSON. Cette page applique des règles dans le navigateur. Son seuil de revue manuelle et son plafond de 100 dollars lui sont propres.
+[Téléchargez le kit vérifié](https://limitrum.com/#download) et décompressez-le dans un dossier privé. Installez Node.js 24 LTS avec npm. Dans le dossier du kit, lancez les commandes suivantes.
+
+```sh
+npm ci --ignore-scripts
+node limitrum.mjs setup
+node limitrum.mjs start
+```
+
+Les dépendances sont téléchargées depuis npm à l’installation. La passerelle écoute sur `127.0.0.1:8788`. Dans un second terminal, depuis le même dossier, exécutez séparément les commandes suivantes.
+
+```sh
+node limitrum.mjs fetch https://limitrum.com/robots.txt
+node limitrum.mjs fetch https://example.org/
+node limitrum.mjs verify
+node limitrum.mjs report
+```
+
+La première commande lit un fichier réel. La politique initiale refuse la seconde requête avant toute connexion à ce domaine. La troisième commande vérifie le journal. Ouvrez le fichier privé `.limitrum/report.html` pour consulter les décisions. Relancez la dernière commande pour actualiser ce rapport.
+
+## Utiliser sa propre politique
+
+Dans [Labs](https://limitrum.com/lab) ou dans `limitrum-lab.html`, définissez les domaines, le débit et les plafonds en dollars. Les sous-domaines sont inclus. Avec les deux montants à zéro, la passerelle refuse toute action dont le coût déclaré est positif. Le budget est calculé sur les autorisations accordées depuis minuit UTC. L’application doit fournir les coûts et imposer les décisions de la passerelle avant toute action.
+
+Téléchargez `limitrum.policy.json` dans le dossier du kit. Arrêtez la passerelle et exécutez `node limitrum.mjs setup limitrum.policy.json`, puis `node limitrum.mjs start`. Conservez l’identifiant de l’agent pour réutiliser son historique. Gardez le dossier `.limitrum` et sa clé privés.
+
+Le [guide du kit](../distribution/README.md) explique comment relier un client MCP au connecteur de lecture HTTPS et configurer les sources approuvées. Seuls les appels qui transitent par Limitrum sont contrôlés. L’hébergement et les services externes restent à la charge de l’exploitant.
+
+## Vérifier le dépôt source
 
 Pour reproduire l’expérience complète, ouvrez le dossier source avec Node 24 et pnpm 10.23.0, puis lancez chaque commande séparément.
 
@@ -25,7 +52,7 @@ Le modèle propose un appel de fonction. L’application vérifie le nom et les 
 | 2 unités | Devis de 2 dollars, aucun paiement |
 | 60 unités | Refus pour dépassement du budget quotidien de 50 dollars |
 
-Pour générer de nouveau le laboratoire autonome, lancez `pnpm build` puis `pnpm --filter @limitrum/web export:lab`. Le fichier se trouve dans `apps/web/out/limitrum-lab.html`.
+Pour reconstruire le site, l’éditeur et le kit, lancez `pnpm hosting:prepare` puis `pnpm validate:distribution`. La validation installe une copie isolée et réalise de vrais appels à limitrum.com.
 
 ## Brancher Gemini sans dépense
 

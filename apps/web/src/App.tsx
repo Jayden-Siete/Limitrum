@@ -4,11 +4,12 @@ import { useHashScroll } from './hooks/useHashScroll';
 import { useSeo } from './hooks/useSeo';
 import { ThemeProvider } from './hooks/useTheme';
 import Navigation from './sections/Navigation';
+import ParticleBackground from './sections/ParticleBackground';
 import HeroSection from './sections/HeroSection';
 import SolutionSection from './sections/SolutionSection';
 import IntegrationsSection from './sections/IntegrationsSection';
 import DocumentationSection from './sections/DocumentationSection';
-import DemoSection from './sections/DemoSection';
+import PolicyBuilder from './sections/PolicyBuilder';
 import GuardsSection from './sections/GuardsSection';
 import PricingSection from './sections/PricingSection';
 import Footer from './sections/Footer';
@@ -38,8 +39,8 @@ function Landing() {
 
 function Lab() {
   useSeo({
-    title: 'Labs · Interactive policy demo | Limitrum',
-    description: 'Try the Limitrum policy evaluator in your browser. Test a payment proposal and export the matched rule and verdict.',
+    title: 'Labs · Policy builder | Limitrum',
+    description: 'Create a policy for your self-hosted Limitrum gateway. Set domains, budgets and rate limits, then download the JSON file.',
     path: '/lab',
   });
 
@@ -53,7 +54,7 @@ function Lab() {
           <Download size={16} /> Download offline lab
         </a>
       </div>
-      <DemoSection />
+      <PolicyBuilder />
     </main>
   );
 }
@@ -62,6 +63,7 @@ function App() {
   useHashScroll();
   return (
     <ThemeProvider>
+      <ParticleBackground />
       <Navigation />
       <Routes>
         <Route path="/" element={<Landing />} />

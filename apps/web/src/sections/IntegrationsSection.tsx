@@ -9,20 +9,21 @@ type Stack = {
   code: string;
 };
 
+const start = `# In the extracted kit
+npm ci --ignore-scripts
+node limitrum.mjs setup
+node limitrum.mjs start`;
 const stacks: Stack[] = [
   {
     name: 'Claude / Cursor',
     label: 'MCP',
-    description: 'Connect Limitrum as an MCP server and expose protected tools directly inside agent clients.',
-    command: 'npm install -g @limitrum/cli @limitrum/mcp-server\nlimitrum init\nlimitrum policy allow api.github.com\nlimitrum doctor\nlimitrum-mcp-server',
+    description: 'Run setup first. Add this server to your MCP client with the absolute path to the extracted kit. The read_source tool can fetch only entries from your sources.json that pass the gateway policy.',
+    command: start,
     code: `{
   "mcpServers": {
     "limitrum": {
-      "command": "limitrum-mcp-server",
-      "args": [],
-      "env": {
-        "LIMITRUM_MCP_AGENT_ID": "agent_local"
-      }
+      "command": "node",
+      "args": ["/path/to/limitrum.mjs", "mcp"]
     }
   }
 }`,
@@ -30,56 +31,76 @@ const stacks: Stack[] = [
   {
     name: 'OpenAI',
     label: 'tool_calls',
-    description: 'Wrap OpenAI-style tool calls before your app executes the function.',
-    command: 'npm install @limitrum/sdk @limitrum/db @limitrum/cli\nnpx limitrum init',
-    code: `import { LimitrumGuard, withLimitrum } from "@limitrum/sdk";
+    description: 'Use the supplied tool definition with your existing Chat Completions client. Dispatch each completed call in the trusted host application.',
+    command: start,
+    code: `import { tool, dispatch } from "./tools.mjs";
 
-const guard = new LimitrumGuard();
-const protectedOpenAI = withLimitrum(openai, guard, {
-  agentId: "agent_local"
-});`,
+const tools = [{ type: "function", function: {
+  name: tool.name, description: tool.description,
+  parameters: tool.inputSchema
+} }];
+
+async function runCalls(message) {
+  const results = [];
+  for (const call of message.tool_calls ?? []) {
+    results.push(await dispatch(call));
+  }
+  return results;
+}`,
+  },
+  {
+    name: 'Gemini',
+    label: 'functionCalls',
+    description: 'Pass the function declarations to your Gemini client. The connector resolves each source and checks its cost and destination before fetching data.',
+    command: start,
+    code: `import { tool, dispatch } from "./tools.mjs";
+
+const tools = [{ functionDeclarations: [{
+  name: tool.name, description: tool.description,
+  parametersJsonSchema: tool.inputSchema
+}] }];
+
+async function runCalls(response) {
+  for (const call of response.functionCalls ?? []) {
+    console.log(await dispatch(call));
+  }
+}`,
+  },
+  {
+    name: 'Anthropic',
+    label: 'tool_use',
+    description: 'Register the tool on your Messages request. Pass complete tool_use blocks to the connector and return the results to your client.',
+    command: start,
+    code: `import { tool, dispatch } from "./tools.mjs";
+
+const tools = [{
+  name: tool.name, description: tool.description,
+  input_schema: tool.inputSchema
+}];
+
+async function runCalls(message) {
+  for (const block of message.content) {
+    if (block.type === "tool_use") {
+      console.log(await dispatch(block));
+    }
+  }
+}`,
   },
   {
     name: 'Microsoft',
     label: 'AgentMesh',
-    description: 'In the release candidate checkout, run the Microsoft AgentMesh preview checks locally before the Limitrum policy checks.',
+    description: 'In the source checkout, validate the optional AgentMesh preview integration. The shared SDK can run Microsoft checks before the Limitrum policy checks.',
     command: 'pnpm install --frozen-lockfile\npnpm validate:microsoft',
     code: `import { AgentMeshClient } from "@microsoft/agent-governance-sdk";
-import { LimitrumGuard, withMicrosoftGovernance } from "@limitrum/sdk";
+import { withMicrosoftGovernance } from "@limitrum/sdk";
 
-const agentId = "agent_local";
-const client = AgentMeshClient.create(agentId, {
-  capabilities: ["tool:quote"],
-  policyRules: [{ action: "tool:quote", effect: "allow" }]
-});
-const guard = withMicrosoftGovernance(
-  new LimitrumGuard(), { agentId, client }
-);`,
-  },
-  {
-    name: 'Gemini',
-    label: 'functionCall',
-    description: 'Normalize Gemini function calls into Limitrum intents before execution.',
-    command: 'npm install @limitrum/sdk @limitrum/db @limitrum/cli\nnpx limitrum init',
-    code: `import { LimitrumGuard, withLimitrumGemini } from "@limitrum/sdk";
-
-const guard = new LimitrumGuard();
-const protectedGemini = withLimitrumGemini(gemini, guard, {
-  agentId: "agent_local"
-});`,
-  },
-  {
-    name: 'Compatible APIs',
-    label: 'DeepSeek · Kimi · Grok',
-    description: 'Use one adapter for OpenAI-compatible providers and custom gateways.',
-    command: 'npm install @limitrum/sdk @limitrum/db @limitrum/cli\nnpx limitrum init',
-    code: `import { LimitrumGuard, withLimitrumOpenAICompatible } from "@limitrum/sdk";
-
-const guard = new LimitrumGuard();
-const protectedModel = withLimitrumOpenAICompatible(client, guard, {
-  agentId: "agent_local",
-  provider: "deepseek"
-});`,
+function addGovernance(guard, agentId) {
+  const client = AgentMeshClient.create(agentId, {
+    capabilities: ["tool:read_source"],
+    policyRules: [{ action: "tool:read_source", effect: "allow" }]
+  });
+  return withMicrosoftGovernance(guard, { agentId, client });
+}`,
   },
 ];
 
@@ -93,7 +114,7 @@ export default function IntegrationsSection() {
         <div className="section-intro">
           <p className="eyebrow">Integrations</p>
           <h2 className="heading-lg">Connect your agent stack</h2>
-          <p className="body-lg text-muted-foreground">Choose an adapter to see how your application can check a tool call before the handler runs.</p>
+          <p className="body-lg text-muted-foreground">Use the kit with MCP or a model client you already run. The OpenAI format also works with compatible providers. Provider fees depend on your account.</p>
         </div>
         <div className="mx-auto max-w-5xl rounded-xl border bg-card overflow-hidden">
           <div className="grid grid-cols-2 lg:grid-cols-5 border-b" role="group" aria-label="Integration examples">

@@ -10,9 +10,9 @@ const result = await build({
     load: id => id === entry ? `
       import { createElement } from 'react';
       import { createRoot } from 'react-dom/client';
-      import Demo from './sections/DemoSection.tsx';
+      import Builder from './sections/PolicyBuilder.tsx';
       import './index.css';
-      createRoot(document.querySelector('main')).render(createElement(Demo));
+      createRoot(document.querySelector('main')).render(createElement(Builder));
     ` : null,
   }],
   build: {
@@ -31,8 +31,8 @@ const html = `<!doctype html>
 <style>${css.replace(/@font-face\s*\{[^}]+\}/g, '')}
 header{padding:24px 6%;border-bottom:1px solid #28303e;font-size:20px;font-weight:bold}
 header span{float:right;color:#9fbad1;font-size:14px;font-weight:400}
-#demo{padding:3rem 5%}</style>
+main{max-width:1060px;margin:auto;padding:3rem 5%}</style>
 <header><a href="https://limitrum.com/">Limitrum</a> <span>Offline edition</span></header>
-<main></main><script>${js.replaceAll('</script', '<\\/script')}</script></html>`;
+<main></main><script id="report" type="application/json"></script><script>${js.replaceAll('</script', '<\\/script')}</script></html>`;
 await mkdir('out', { recursive: true });
 await writeFile('out/limitrum-lab.html', html);

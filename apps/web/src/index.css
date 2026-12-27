@@ -144,6 +144,7 @@
   * {
     @apply border-border;
   }
+  #root { isolation: isolate; }
   html {
     scroll-padding-top: 5rem;
   }
@@ -193,6 +194,7 @@
   .btn {
     @apply inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-lg font-semibold text-sm transition-colors;
   }
+  .field { @apply block w-full rounded-lg border bg-background px-3 py-2.5 font-mono text-base font-normal text-foreground sm:text-sm; }
   .btn-primary { @apply bg-foreground text-background hover:bg-limitrum-steel; }
   .hero {
     padding-block: clamp(3.25rem, 8vw, 8rem);
@@ -202,20 +204,6 @@
     background: linear-gradient(145deg, #17283e, #0b1424 70%);
     border: 1px solid #344960;
     box-shadow: 0 24px 52px -24px rgb(9 27 51 / 45%);
-  }
-  .trace {
-    @apply flex-1 relative bg-slate-600;
-    height: 1px;
-  }
-  .trace::after {
-    content: '';
-    position: absolute;
-    width: 5px;
-    height: 5px;
-    top: -2px;
-    border-radius: 50%;
-    background: #99dcff;
-    left: 100%;
   }
   .research dd { @apply min-w-0 text-right; }
   .research article dl > div { @apply flex-wrap gap-y-1; }
@@ -230,17 +218,6 @@
 html:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .trace::after { animation: travel .75s ease-out both; }
-  .trace:nth-of-type(2)::after { animation-delay: .7s; }
-  .verdict-in { animation: verdict .3s ease-out; }
-  @keyframes travel {
-    from { left: 0; opacity: 0; }
-    35% { opacity: 1; }
-    to { left: 100%; }
-  }
-  @keyframes verdict {
-    from { opacity: .75; transform: translateY(4px); }
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; }

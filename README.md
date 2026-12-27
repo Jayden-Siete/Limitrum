@@ -71,6 +71,12 @@ The model does not make the final authorization decision. The policy kernel retu
 
 ## Quick Start
 
+### Self-hosted kit
+
+[Download the kit](https://limitrum.com/#download) and extract it into a private folder. Use Node.js 24 LTS. Run `npm ci --ignore-scripts`, then `node limitrum.mjs setup` and `node limitrum.mjs start`. The kit uses the four local release packages and a locked dependency tree. It contains a local HTTP gateway, an MCP connector for approved sources and an offline policy editor.
+
+See the [operator guide](distribution/README.md) for policy updates, real HTTPS calls, model integration and audit reports. Use `pnpm hosting:prepare` to rebuild the web distribution from this branch.
+
 ### Add the SDK to an application
 
 ~~~bash
@@ -150,7 +156,7 @@ pnpm demo:agent offline 2
 pnpm --filter @limitrum/web dev
 ```
 
-Open [the policy lab](http://localhost:3000/#demo) to edit charges and export decisions. The validation commands use disposable local databases. Microsoft validation exercises real AgentMesh checks with synthetic proposals. See the [integration and reproducibility guide](docs/GOVERNANCE_RELEASE.md) for the model dispatcher, gateway configuration, security changes and evidence limits. These additions apply to this checkout. Published packages and archived reports have separate versions.
+Open [Labs](https://limitrum.com/lab) to create a policy for the self-hosted gateway. The validation commands use disposable local databases. Microsoft validation exercises real AgentMesh checks with synthetic proposals. See the [integration and reproducibility guide](docs/GOVERNANCE_RELEASE.md) for the model dispatcher, gateway configuration, security changes and evidence limits. These additions apply to this checkout. Published packages and archived reports have separate versions.
 
 ### Try real inference
 

@@ -49,6 +49,15 @@
             "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
           }
         ]
+      },
+      {
+        "source": "/downloads/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
       }
     ]
   }

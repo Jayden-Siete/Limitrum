@@ -4,9 +4,9 @@ import {
 } from 'lucide-react';
 
 const guards = [
-  { name: 'Budget Caps', desc: 'Enforce daily and per-action spending limits on LLM usage and third-party services.', icon: DollarSign },
-  { name: 'Domain Allowlists', desc: 'Block API calls to untrusted domains. Only pre-approved endpoints can receive requests.', icon: Globe },
-  { name: 'Rate Limits', desc: 'Prevent abuse by throttling the number of actions an agent can take per minute or hour.', icon: Gauge },
+  { name: 'Budget Caps', desc: 'Limit the cost your application declares per call and per UTC day.', icon: DollarSign },
+  { name: 'Domain Allowlists', desc: 'Block API calls to untrusted domains. Allowed domains include their subdomains.', icon: Globe },
+  { name: 'Rate Limits', desc: 'Prevent abuse by throttling the number of actions an agent can take per minute.', icon: Gauge },
   { name: 'Loop Detection', desc: 'Block repeated calls when they reach the configured loop threshold.', icon: RefreshCw },
   { name: 'Syscall Protection', desc: 'Check proposed actions for shell commands and process launches.', icon: Shield },
   { name: 'Destructive Actions', desc: 'Flag actions and targets that match destructive operation patterns.', icon: Trash2 },

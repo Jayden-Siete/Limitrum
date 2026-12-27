@@ -19,7 +19,7 @@ The validators use temporary local databases and ignore the application's remote
 
 For a standalone copy run `pnpm --filter @limitrum/web export:lab` and open `apps/web/out/limitrum-lab.html`. This file needs no server. Run the export after the standard site build, which clears the output folder.
 
-At [the web lab](http://localhost:3000/#demo), choose presets or type values. This distinct browser policy applies a $100 cap, requires review from $50 through $100 at api.stripe.com, accepts lower amounts there, and denies other hosts. Its JSON export contains the inputs, ordered rules and match. It runs the SDK's pure rule evaluator only. It does not check a persistent budget, call AgentMesh, contact a payment service or produce a signed audit record.
+Use [Labs](https://limitrum.com/lab) to configure and export a policy for the [self-hosted kit](../distribution/README.md). The online and offline editors generate the same JSON. The local gateway checks actual requests and stores decisions in SQLite. The operator supplies the destination and declared cost. Run `node limitrum.mjs report` to inspect the local history.
 
 ## Connect a model
 

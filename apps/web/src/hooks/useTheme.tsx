@@ -13,8 +13,9 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('limitrum-theme') as Theme;
-      if (stored) return stored;
+      let stored;
+      try { stored = localStorage.getItem('limitrum-theme'); } catch { /* Storage is optional. */ }
+      if (stored === "light" || stored === "dark") return stored;
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
     return 'light';
@@ -27,7 +28,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } else {
       root.classList.remove('dark');
     }
-    localStorage.setItem('limitrum-theme', theme);
+    try { localStorage.setItem('limitrum-theme', theme); } catch { /* Session only. */ }
   }, [theme]);
 
   const toggleTheme = () => setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));

@@ -1,3 +1,4 @@
+import { sales } from '../lib/contact';
 import { Github, Linkedin } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
@@ -88,6 +89,7 @@ export default function Footer() {
           {/* Social */}
           <div>
             <h4 className="font-display font-semibold text-foreground mb-4 text-sm uppercase tracking-wider">Connect</h4>
+            <a className="mb-4 block text-sm text-muted-foreground hover:underline" href={`mailto:${sales}`}>{sales}</a>
             <div className="flex gap-3">
               <a href="https://github.com/Jayden-Siete/Limitrum" target="_blank" rel="noopener noreferrer" aria-label="Limitrum on GitHub" className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-limitrum-steel/10 transition-all">
                 <Github className="w-4 h-4" />
@@ -107,8 +109,8 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} Jay Ess Agba / Sustainnov. Software MIT · Report CC BY 4.0.
           </p>
           <div className="flex gap-6">
-            <a href="mailto:contact@limitrum.com?subject=Limitrum%20Privacy" className="text-xs text-muted-foreground hover:text-foreground transition-colors">Privacy</a>
-            <a href="mailto:contact@limitrum.com?subject=Limitrum%20Terms" className="text-xs text-muted-foreground hover:text-foreground transition-colors">Terms</a>
+            <a href={`mailto:${sales}?subject=Limitrum%20Privacy`} className="text-xs text-muted-foreground hover:text-foreground transition-colors">Privacy</a>
+            <a href={`mailto:${sales}?subject=Limitrum%20Terms`} className="text-xs text-muted-foreground hover:text-foreground transition-colors">Terms</a>
           </div>
         </div>
       </div>

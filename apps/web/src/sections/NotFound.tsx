@@ -12,7 +12,7 @@ export default function NotFound() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen text-foreground">
       <main className="relative z-10 pt-4">
         <section className="section-padding">
           <div className="max-w-3xl mx-auto text-center">

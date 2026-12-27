@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Send, Search, CheckCircle, ClipboardList, Play } from 'lucide-react';
 
 const steps = [
-  { title: 'Propose', icon: Send, desc: 'The agent proposes a tool call. Your application validates its arguments and supplies the trusted identity, destination and cost.', example: 'billing-agent → stripe.createCharge' },
-  { title: 'Verify', icon: Search, desc: 'Limitrum loads the active policy, checks the proposed destination and applies the configured rules and spending limits.', example: 'api.stripe.com · $24 of $100 allowed per action' },
-  { title: 'Decide', icon: CheckCircle, desc: 'The kernel returns a verdict and a reason. A missing approval blocks execution until a reviewer authorizes a new request.', example: 'Allowed · below the $50 review threshold' },
-  { title: 'Record', icon: ClipboardList, desc: 'The local runtime records the decision with hashes of the intent, policy and previous audit entry. You can verify the chain later.', example: 'limitrum logs verify billing-agent' },
-  { title: 'Execute', icon: Play, desc: 'Your application calls the registered handler only after an allowed verdict. A refusal or error keeps the handler from running.', example: 'if (verdict.allowed) await execute()' },
+  { title: 'Propose', icon: Send, desc: 'The model selects a source by name. The connector looks up its URL and cost in a file you control.', example: 'read_source → robots' },
+  { title: 'Verify', icon: Search, desc: 'Limitrum loads the active policy, checks the proposed destination and applies the configured rules and spending limits.', example: 'https://limitrum.com/robots.txt' },
+  { title: 'Decide', icon: CheckCircle, desc: 'The gateway checks the agent’s budget, rate and domain list. A refusal or an unavailable gateway stops the call.', example: 'node limitrum.mjs report' },
+  { title: 'Record', icon: ClipboardList, desc: 'The local runtime records the decision with hashes of the intent, policy and previous audit entry. You can verify the chain later.', example: 'node limitrum.mjs verify' },
+  { title: 'Execute', icon: Play, desc: 'Once allowed, the connector makes an HTTPS GET without following redirects. Try it with the default policy in the self-hosted kit.', example: 'node limitrum.mjs fetch https://limitrum.com/robots.txt' },
 ];
 
 export default function SolutionSection() {
@@ -18,7 +18,7 @@ export default function SolutionSection() {
         <div id="problem" className="section-intro">
           <p className="eyebrow">How it works</p>
           <h2 className="heading-lg">From proposal to execution</h2>
-          <p className="body-lg text-muted-foreground">A model can propose a payment. Your application decides whether to send it. Follow a $24 charge through the runtime.</p>
+          <p className="body-lg text-muted-foreground">Follow a request for a public file through the connector included in the kit.</p>
         </div>
         <div className="mx-auto max-w-4xl">
           <div className="grid grid-cols-5" role="group" aria-label="Runtime steps">

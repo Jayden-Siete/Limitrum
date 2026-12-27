@@ -207,7 +207,7 @@ export default function ResearchPage() {
 }`;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen text-foreground">
       <main className="research relative z-10">
         <header className="border-b border-border/50 bg-gradient-to-b from-muted/40 to-background">
           <div className="shell max-w-5xl py-10 md:py-14">
