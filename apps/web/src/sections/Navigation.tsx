@@ -8,7 +8,6 @@ const navLinks = [
   { label: 'Solution', href: '#solution', to: '/#solution' },
   { label: 'Integrations', href: '#integrations', to: '/#integrations' },
   { label: 'Docs', href: '#docs', to: '/#docs' },
-  { label: 'Demo', href: '#demo', to: '/#demo' },
   { label: 'Guards', href: '#guards', to: '/#guards' },
   { label: 'Pricing', href: '#pricing', to: '/#pricing' },
 ];
@@ -101,6 +100,9 @@ export default function Navigation() {
                 </Link>
               );
             })}
+            <a href="/lab" className="text-sm text-muted-foreground transition-colors duration-300 hover:text-foreground">
+              Labs
+            </a>
             <Link
               to="/research"
               aria-current={location.pathname === '/research' ? 'page' : undefined}
@@ -171,6 +173,9 @@ export default function Navigation() {
                 {link.label}
               </Link>
             ))}
+            <a href="/lab" className="block py-2 text-sm text-muted-foreground hover:text-foreground">
+              Labs
+            </a>
             <Link
               to="/research"
               onClick={() => setMobileOpen(false)}
