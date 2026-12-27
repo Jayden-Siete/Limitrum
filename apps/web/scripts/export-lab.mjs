@@ -31,8 +31,8 @@ const html = `<!doctype html>
 <style>${css.replace(/@font-face\s*\{[^}]+\}/g, '')}
 header{padding:24px 6%;border-bottom:1px solid #28303e;font-size:20px;font-weight:bold}
 header span{float:right;color:#9fbad1;font-size:14px;font-weight:400}
-#demo{padding-top:3rem;padding-bottom:3rem}</style>
-<header>Limitrum <span>Offline edition</span></header>
+#demo{padding:3rem 5%}</style>
+<header><a href="https://limitrum.com/">Limitrum</a> <span>Offline edition</span></header>
 <main></main><script>${js.replaceAll('</script', '<\\/script')}</script></html>`;
 await mkdir('out', { recursive: true });
 await writeFile('out/limitrum-lab.html', html);

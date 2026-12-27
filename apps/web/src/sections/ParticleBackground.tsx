@@ -7,7 +7,7 @@ export default function ParticleBackground() {
   const mouseRef = useRef({ x: 0, y: 0 });
   const particlesRef = useRef<Array<{
     x: number; y: number; vx: number; vy: number;
-    radius: number; alpha: number; speed: number;
+    radius: number; alpha: number;
   }>>([]);
 
   useEffect(() => {
@@ -16,15 +16,18 @@ export default function ParticleBackground() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let animId: number;
+    let visible = false;
     const isDark = theme === 'dark';
-    const baseColor = isDark ? '107, 140, 174' : '107, 140, 174';
-    const maxAlpha = isDark ? 0.4 : 0.15;
+    const baseColor = '107, 140, 174';
+    const maxAlpha = isDark ? 0.5 : 0.3;
 
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
       initParticles();
+      refresh();
     };
 
     const initParticles = () => {
@@ -38,7 +41,6 @@ export default function ParticleBackground() {
           vy: (Math.random() - 0.5) * 0.3,
           radius: Math.random() * 2 + 1,
           alpha: Math.random() * maxAlpha,
-          speed: Math.random() * 0.5 + 0.2,
         });
       }
     };
@@ -99,19 +101,34 @@ export default function ParticleBackground() {
         }
       }
 
-      animId = requestAnimationFrame(animate);
+      if (visible && !motion.matches) animId = requestAnimationFrame(animate);
     };
 
+    function refresh() {
+      cancelAnimationFrame(animId);
+      animate();
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      refresh();
+    });
+    observer.observe(canvas);
+    motion.addEventListener('change', refresh);
+
     const onMouseMove = (e: MouseEvent) => {
-      mouseRef.current = { x: e.clientX, y: e.clientY };
+      if (!visible || motion.matches) return;
+      const rect = canvas.getBoundingClientRect();
+      mouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     };
 
     window.addEventListener('resize', resize);
     window.addEventListener('mousemove', onMouseMove);
     resize();
-    animate();
 
     return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', refresh);
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', onMouseMove);
       cancelAnimationFrame(animId);
@@ -121,7 +138,7 @@ export default function ParticleBackground() {
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 w-full h-full pointer-events-none z-0"
+      aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none -z-10"
       style={{ opacity: 0.8 }}
     />
   );

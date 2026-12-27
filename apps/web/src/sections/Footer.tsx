@@ -1,4 +1,3 @@
-import { Link } from 'react-router';
 import { Github, Linkedin } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
@@ -20,22 +19,22 @@ export default function Footer() {
 
   return (
     <footer className="relative border-t border-border">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-10">
+      <div className="shell py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
           {/* Brand */}
           <div className="md:col-span-1">
             <div className="flex items-center gap-3 mb-4">
-              <Link to="/" className="flex items-center gap-3">
+              <a href="/" className="flex items-center gap-3">
                 <img
                   src={theme === 'dark' ? '/assets/logo-white.png' : '/assets/logo-dark.png'}
-                  alt="Limitrum"
+                  alt=""
                   className="h-8 w-auto"
                 />
                 <span className="font-display font-semibold text-foreground text-lg">Limitrum</span>
-              </Link>
+              </a>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              The policy kernel for autonomous AI agents. Enforcement-first runtime control.
+              An open-source policy kernel for AI agents, built by Sustainnov.
             </p>
           </div>
 
@@ -44,22 +43,22 @@ export default function Footer() {
             <h4 className="font-display font-semibold text-foreground mb-4 text-sm uppercase tracking-wider">Product</h4>
             <ul className="space-y-2.5">
               <li>
-                <Link to="/#solution" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Solution</Link>
+                <a href="/#solution" className="text-sm text-muted-foreground hover:text-foreground transition-colors">How it works</a>
               </li>
               <li>
-                <Link to="/#guards" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Guards</Link>
+                <a href="/#guards" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Guards</a>
               </li>
               <li>
-                <Link to="/#integrations" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Integrations</Link>
+                <a href="/#integrations" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Integrations</a>
               </li>
               <li>
-                <Link to="/#docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Docs</Link>
+                <a href="/#docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Docs</a>
               </li>
               <li>
-                <Link to="/#pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
+                <a href="/#pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
               </li>
               <li>
-                <Link to="/#demo" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Sandbox</Link>
+                <a href="/lab" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Labs</a>
               </li>
             </ul>
           </div>
@@ -69,19 +68,19 @@ export default function Footer() {
             <h4 className="font-display font-semibold text-foreground mb-4 text-sm uppercase tracking-wider">Resources</h4>
             <ul className="space-y-2.5">
               <li>
-                <Link to="/#docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Documentation</Link>
+                <a href="/research" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Research</a>
               </li>
               <li>
-                <a href="https://github.com/Jayden-Siete/Limitrum/blob/main/docs/GETTING_STARTED.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use in a real project</a>
+                <a href="https://github.com/Jayden-Siete/Limitrum/blob/release/limitrum-0.2.0-rc.1/docs/GETTING_STARTED.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use in a real project</a>
               </li>
               <li>
-                <a href="https://github.com/Jayden-Siete/Limitrum/tree/main/packages/sdk" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">API Reference</a>
+                <a href="https://github.com/Jayden-Siete/Limitrum/tree/release/limitrum-0.2.0-rc.1/packages/sdk" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">API Reference</a>
               </li>
               <li>
                 <a href="https://github.com/Jayden-Siete/Limitrum" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">GitHub</a>
               </li>
               <li>
-                <a href="https://github.com/Jayden-Siete/Limitrum/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Security</a>
+                <a href="https://github.com/Jayden-Siete/Limitrum/blob/release/limitrum-0.2.0-rc.1/SECURITY.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Security</a>
               </li>
             </ul>
           </div>
@@ -104,12 +103,12 @@ export default function Footer() {
         </div>
 
         <div className="pt-8 border-t border-border/50 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-muted-foreground/60">
-            &copy; {new Date().getFullYear()} Jay Ess Agba / Sustainnov. Software MIT; report CC BY 4.0.
+          <p className="text-xs text-muted-foreground">
+            &copy; {new Date().getFullYear()} Jay Ess Agba / Sustainnov. Software MIT · Report CC BY 4.0.
           </p>
           <div className="flex gap-6">
-            <a href="mailto:contact@limitrum.com?subject=Limitrum%20Privacy" className="text-xs text-muted-foreground/60 hover:text-foreground transition-colors">Privacy</a>
-            <a href="mailto:contact@limitrum.com?subject=Limitrum%20Terms" className="text-xs text-muted-foreground/60 hover:text-foreground transition-colors">Terms</a>
+            <a href="mailto:contact@limitrum.com?subject=Limitrum%20Privacy" className="text-xs text-muted-foreground hover:text-foreground transition-colors">Privacy</a>
+            <a href="mailto:contact@limitrum.com?subject=Limitrum%20Terms" className="text-xs text-muted-foreground hover:text-foreground transition-colors">Terms</a>
           </div>
         </div>
       </div>

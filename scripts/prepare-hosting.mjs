@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const destination = path.join(root, "apps", "web", "out", "index.html");
 
-for (const file of [destination, "research/index.html", "limitrum-lab.html"]) {
+for (const file of [destination, "research/index.html", "lab.html", "limitrum-lab.html"]) {
   await access(path.resolve(path.dirname(destination), file));
 }
 

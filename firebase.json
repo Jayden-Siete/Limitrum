@@ -17,7 +17,7 @@
     "rewrites": [
       {
         "source": "/lab",
-        "destination": "/limitrum-lab.html"
+        "destination": "/lab.html"
       },
       {
         "source": "/research",

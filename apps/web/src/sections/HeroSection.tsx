@@ -1,187 +1,62 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, Shield, Zap, Lock, Github } from 'lucide-react';
-
-const terminalLines = [
-  { text: '$ npm install -g @limitrum/cli', type: 'cmd', delay: 0 },
-  { text: '', type: 'empty', delay: 0.5 },
-  { text: 'added local policy kernel', type: 'success', delay: 0.8 },
-  { text: '', type: 'empty', delay: 1.0 },
-  { text: '$ limitrum init', type: 'cmd', delay: 1.2 },
-  { text: 'created limitrum.config.json', type: 'success', delay: 1.5 },
-  { text: 'created limitrum.policy.yml', type: 'success', delay: 1.7 },
-  { text: '', type: 'empty', delay: 1.9 },
-  { text: '$ limitrum policy allow api.stripe.com', type: 'cmd', delay: 2.1 },
-  { text: '$ limitrum policy approval api.stripe.com --amount-gte 500', type: 'cmd', delay: 2.5 },
-  { text: '$ limitrum policy explain agent_local', type: 'cmd', delay: 2.9 },
-  { text: '', type: 'empty', delay: 3.3 },
-  { text: '$ limitrum protect --action stripe.charge --target api.stripe.com --amount 25', type: 'cmd', delay: 3.6 },
-  { text: '', type: 'empty', delay: 4.0 },
-  { text: '✓ budget check   $25 / $50.00', type: 'check', delay: 4.3 },
-  { text: '✓ domain check   api.stripe.com -> allowed', type: 'check', delay: 4.6 },
-  { text: '✓ rate limit     1 req / 60s', type: 'check', delay: 4.9 },
-  { text: '✓ syscall guard  no process spawn', type: 'check', delay: 5.2 },
-  { text: 'audit chain     policyHash + intentHash + auditChainHash', type: 'check', delay: 5.5 },
-  { text: '', type: 'empty', delay: 5.8 },
-  { text: '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', type: 'sep', delay: 6.0 },
-  { text: 'EXAMPLE VERDICT: ALLOWED', type: 'allowed', delay: 6.2 },
-  { text: 'guardTriggered: none', type: 'result', delay: 6.5 },
-  { text: '', type: 'empty', delay: 6.8 },
-  { text: '$ _', type: 'prompt', delay: 7.0 },
-];
-
-function getLineStyle(type: string) {
-  switch (type) {
-    case 'cmd': return 'text-foreground font-semibold';
-    case 'success': return 'text-green-500';
-    case 'code': return 'text-muted-foreground pl-4';
-    case 'check': return 'text-limitrum-steel-light pl-2';
-    case 'sep': return 'text-border';
-    case 'allowed': return 'text-green-400 font-bold';
-    case 'result': return 'text-muted-foreground pl-2 text-xs';
-    case 'prompt': return 'text-foreground';
-    default: return 'text-muted-foreground';
-  }
-}
+import { ArrowRight, Bot, CheckCircle2, Github, ShieldCheck, ShieldAlert, ShieldQuestion, Terminal } from 'lucide-react';
+import { evaluateProposal, samples } from '../lib/policyDemo';
+import ParticleBackground from './ParticleBackground';
 
 export default function HeroSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [visibleLines, setVisibleLines] = useState<number>(-1);
-  const [cursorBlink, setCursorBlink] = useState(true);
-
-  useEffect(() => {
-    const timeouts: ReturnType<typeof setTimeout>[] = [];
-    terminalLines.forEach((line, i) => {
-      const t = setTimeout(() => {
-        setVisibleLines(i);
-        if (i === terminalLines.length - 1) {
-          setCursorBlink(true);
-        }
-      }, line.delay * 1000);
-      timeouts.push(t);
-    });
-    return () => timeouts.forEach(clearTimeout);
-  }, []);
+  const [sample, setSample] = useState(samples[0]);
+  const { label, match } = evaluateProposal(sample.target, sample.amount);
+  const review = match?.rule.effect === 'require_approval';
+  const Verdict = review ? ShieldQuestion : match?.blocked ? ShieldAlert : CheckCircle2;
+  const color = review ? 'text-amber-300' : match?.blocked ? 'text-rose-300' : 'text-emerald-300';
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative min-h-screen flex items-center pt-20 overflow-hidden"
-    >
-      <div className="relative z-10 w-full section-padding">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          {/* Left: Text */}
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-limitrum-steel/10 border border-limitrum-steel/20 text-limitrum-steel text-xs font-medium mb-6">
-              <Zap className="w-3 h-3" />
-              Enforcement-first Runtime Control
-            </div>
-
-            <h1 className="heading-xl mb-6">
-              The Policy Kernel for{' '}
-              <span className="text-gradient">Autonomous AI Agents</span>
-            </h1>
-
-            <p className="body-lg text-muted-foreground mb-8">
-              Check tool calls against budgets, domains and approval rules before your agent acts. Inspect each decision in the audit log.
-            </p>
-
-            <div className="flex flex-wrap gap-4 mb-12">
-              <Link
-                to="/#demo"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-foreground text-background font-semibold rounded-xl hover:opacity-90 transition-all duration-300 text-sm"
-              >
-                Try the Sandbox
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <a
-                href="https://github.com/Jayden-Siete/Limitrum"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 border border-border text-foreground font-medium rounded-xl hover:bg-muted transition-all duration-300 text-sm"
-              >
-                <Github className="w-4 h-4" />
-                GitHub
-              </a>
-            </div>
-
-            {/* Stats */}
-            <div className="flex gap-8">
-              <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-limitrum-steel" />
-                <div>
-                  <div className="text-lg font-display font-bold">9</div>
-                  <div className="text-xs text-muted-foreground">Policy Guards</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Zap className="w-5 h-5 text-limitrum-steel" />
-                <div>
-                  <div className="text-lg font-display font-bold">Local</div>
-                  <div className="text-xs text-muted-foreground">SDK + CLI</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Lock className="w-5 h-5 text-limitrum-steel" />
-                <div>
-                  <div className="text-lg font-display font-bold">100%</div>
-                  <div className="text-xs text-muted-foreground">Deterministic</div>
-                </div>
-              </div>
-            </div>
+    <section className="hero relative isolate overflow-hidden border-b">
+      <ParticleBackground />
+      <div className="shell grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+        <div className="mx-auto max-w-xl text-center lg:text-left">
+          <p className="eyebrow mb-5">Open source · v0.2.0-rc.1</p>
+          <h1 className="heading-xl">The policy kernel for <span className="text-gradient">AI agents</span></h1>
+          <p className="body-lg mt-6 text-muted-foreground">
+            Check tool calls against budgets, allowed domains and approval rules before your agent acts. Trace each decision in the audit log.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
+            <Link className="btn btn-primary" to="/lab">Try Labs <ArrowRight size={17} /></Link>
+            <a className="btn border bg-background hover:bg-muted" href="https://github.com/Jayden-Siete/Limitrum/tree/release/limitrum-0.2.0-rc.1">
+              <Github size={17} /> GitHub
+            </a>
           </div>
+        </div>
 
-          {/* Right: Floating windows like Cursor */}
-          <div className="relative h-[520px] hidden lg:block">
-            {/* Main terminal window */}
-            <div className="absolute top-0 left-0 w-[480px] bg-card rounded-xl border border-border shadow-2xl overflow-hidden z-20">
-              <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
-                <div className="w-3 h-3 rounded-full bg-red-500/80" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                <div className="w-3 h-3 rounded-full bg-green-500/80" />
-                <span className="ml-3 text-xs text-muted-foreground font-mono">limitrum-cli</span>
-              </div>
-              <div className="p-4 font-mono text-xs min-h-[280px] leading-relaxed">
-                {terminalLines.map((line, i) => (
-                  <div
-                    key={i}
-                    className={`${getLineStyle(line.type)} transition-opacity duration-200`}
-                    style={{ opacity: i <= visibleLines ? 1 : 0 }}
-                  >
-                    {line.text}
-                  </div>
-                ))}
-                <div className="flex items-center mt-1" style={{ opacity: visibleLines >= terminalLines.length - 1 ? 1 : 0 }}>
-                  <span className="text-foreground mr-2">$</span>
-                  <span className={`w-2 h-4 bg-limitrum-steel ${cursorBlink ? 'animate-terminal-blink' : ''}`} />
-                </div>
+        <div className="console mx-auto w-full max-w-xl overflow-hidden rounded-2xl text-slate-100">
+          <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-4 font-mono text-[11px] sm:text-xs text-slate-300">
+            <span className="flex items-center gap-2"><Terminal size={17} /> Policy preview</span>
+            <span>Simulation</span>
+          </div>
+          <div className="p-5 sm:p-7">
+            <div key={sample.label} className="flex items-center justify-between gap-3" aria-hidden="true">
+              <Bot /><span className="trace" /><ShieldCheck className="text-sky-300" />
+              <span className="trace" /><Verdict className={color} />
+            </div>
+            <div className="my-6 space-y-2 text-xs sm:text-sm font-mono">
+              <p className="text-slate-400">billing-agent</p>
+              <p>stripe.createCharge(<span className="text-sky-200">${sample.amount}</span>)</p>
+              <p className="text-slate-300">→ {sample.target}</p>
+            </div>
+            <div className="border-t border-white/10 pt-5" aria-live="polite" aria-atomic="true">
+              <div key={sample.label} className="verdict-in">
+                <strong className={`flex items-center gap-2 text-xl ${color}`}><Verdict size={20} />{label}</strong>
+                <p className="mt-1 min-h-10 text-sm leading-5 text-slate-300">{match?.reason}</p>
               </div>
             </div>
-
-            {/* Small IDE window - floating behind */}
-            <div className="absolute top-32 right-0 w-[340px] bg-card rounded-xl border border-border shadow-xl overflow-hidden z-10 animate-float">
-              <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
-                <div className="w-2 h-2 rounded-full bg-red-500/60" />
-                <div className="w-2 h-2 rounded-full bg-yellow-500/60" />
-                <div className="w-2 h-2 rounded-full bg-green-500/60" />
-                <span className="ml-2 text-[10px] text-muted-foreground font-mono">sdk.ts</span>
-              </div>
-              <div className="p-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
-                <div><span className="text-limitrum-steel-light">import</span> {'{'} LimitrumGuard {'}'} <span className="text-limitrum-steel-light">from</span> <span className="text-green-400">&quot;@limitrum/sdk&quot;</span></div>
-                <div className="mt-1"><span className="text-limitrum-steel-light">const</span> guard = <span className="text-limitrum-steel-light">new</span> <span className="text-foreground">LimitrumGuard</span>()</div>
-                <div className="mt-2"><span className="text-limitrum-steel-light">const</span> verdict = <span className="text-limitrum-steel-light">await</span> guard.<span className="text-foreground">verify</span>({'{'}</div>
-                <div className="pl-3 text-green-400">agentId: &quot;billing-agent&quot;</div>
-                <div className="pl-3 text-green-400">action: &quot;stripe.createCharge&quot;</div>
-                <div className="pl-3 text-green-400">estimatedCostUsd: <span className="text-limitrum-accent">50</span></div>
-                <div>{'}'})</div>
-                <div className="mt-1"><span className="text-limitrum-steel-light">if</span> (!verdict.allowed) <span className="text-limitrum-steel-light">throw new</span> <span className="text-foreground">Error</span>(...)</div>
-              </div>
-            </div>
-
-            {/* Status badge */}
-            <div className="absolute bottom-8 left-4 flex items-center gap-2 px-3 py-2 rounded-lg bg-card border border-border z-30">
-              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-              <span className="text-xs text-muted-foreground font-mono">policy pipeline: 9 guards</span>
+            <div className="mt-4 flex gap-2" role="group" aria-label="Try a charge amount">
+              {samples.slice(0, 3).map(item => (
+                <button type="button" key={item.amount} aria-pressed={item === sample} onClick={() => setSample(item)}
+                  className="flex-1 rounded-lg border border-white/20 py-2.5 text-sm font-medium hover:bg-white/10 aria-pressed:bg-slate-100 aria-pressed:text-slate-950">
+                  ${item.amount}
+                </button>
+              ))}
             </div>
           </div>
         </div>

@@ -13,7 +13,7 @@ module.exports = {
         limitrum: {
           navy: '#0B1426',
           pearl: '#F5F3EE',
-          steel: '#6B8CAE',
+          steel: 'var(--limitrum-steel)',
           'steel-light': '#A8B8D0',
           'steel-dark': '#4A6B8A',
           accent: '#E8A87C',

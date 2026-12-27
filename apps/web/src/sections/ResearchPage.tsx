@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
-import { useHashScroll } from '../hooks/useHashScroll';
 import { useSeo } from '../hooks/useSeo';
-import Navigation from './Navigation';
 import {
   Download,
   ExternalLink,
@@ -86,7 +83,7 @@ const researchGraph = {
       license: 'https://opensource.org/licenses/MIT',
       url: 'https://limitrum.com/',
       downloadUrl: 'https://www.npmjs.com/package/@limitrum/sdk',
-      softwareVersion: '0.1.7',
+      softwareVersion: '0.2.0-rc.1',
       description:
         'Policy kernel for verifying autonomous AI agent actions before execution.',
       sameAs: [
@@ -140,10 +137,6 @@ export default function ResearchPage() {
     modifiedTime: '2026-12-22T00:00:00Z',
   });
 
-  useHashScroll((id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
   const [copied, setCopied] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [activeFigure, setActiveFigure] = useState<(typeof figures)[number] | null>(null);
@@ -155,12 +148,17 @@ export default function ResearchPage() {
       figureTriggerRef.current?.focus();
       return;
     }
+    const dialog = closeFigureRef.current?.closest('dialog');
+    dialog?.showModal();
     closeFigureRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setActiveFigure(null);
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      dialog?.close();
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [activeFigure]);
 
   async function copy(text: string, key: string) {
@@ -210,14 +208,13 @@ export default function ResearchPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Navigation />
-      <main className="relative z-10 pt-24">
+      <main className="research relative z-10">
         <header className="border-b border-border/50 bg-gradient-to-b from-muted/40 to-background">
-          <div className="max-w-5xl mx-auto px-6 md:px-12 lg:px-20 py-16">
+          <div className="shell max-w-5xl py-10 md:py-14">
             <div className="flex items-center gap-2 mb-6">
-              <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                &larr; Back to site
-              </Link>
+              <a href="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                &larr; Back to home
+              </a>
             </div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border text-xs text-muted-foreground mb-6">
               <Scale className="w-3.5 h-3.5" /> Independent technical research report &mdash; not formally peer-reviewed
@@ -226,10 +223,9 @@ export default function ResearchPage() {
               Research &amp; Publications
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl">
-              Limitrum is an open-source policy kernel for deterministic runtime governance of autonomous AI
-              agents. This page presents the archived software release and the accompanying technical research
-              report that documents its authorization model, guard pipeline, integration surfaces, and security
-              boundaries.
+              Explore the archived software, the technical report and its architecture figures. The report
+              describes the original evaluation. For the 0.2.0 release candidate, see the{' '}
+              <a className="underline underline-offset-4" href={`${GITHUB}/blob/release/limitrum-0.2.0-rc.1/docs/GOVERNANCE_RELEASE.md`}>updated validation guide</a>.
             </p>
             <div className="flex flex-wrap gap-3 mt-8">
               <a
@@ -252,7 +248,7 @@ export default function ResearchPage() {
           </div>
         </header>
 
-        <div className="max-w-5xl mx-auto px-6 md:px-12 lg:px-20 py-16 space-y-20">
+        <div className="shell max-w-5xl py-10 md:py-14 space-y-12">
           {/* Publications */}
           <section id="publications">
             <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight mb-2">Publications</h2>
@@ -314,7 +310,7 @@ export default function ResearchPage() {
           </section>
 
           {/* Author */}
-          <section id="author" className="border-t border-border/50 pt-16">
+          <section id="author" className="border-t border-border/50 pt-10">
             <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight mb-6">Author &amp; affiliation</h2>
             <div className="flex flex-col md:flex-row md:items-center gap-6">
               <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center text-2xl font-display font-semibold">JA</div>
@@ -343,7 +339,7 @@ export default function ResearchPage() {
           </section>
 
           {/* Citations */}
-          <section id="citations" className="border-t border-border/50 pt-16">
+          <section id="citations" className="border-t border-border/50 pt-10">
             <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight mb-2">How to cite</h2>
             <p className="text-muted-foreground mb-8">APA and BibTeX references for each publication.</p>
 
@@ -355,7 +351,7 @@ export default function ResearchPage() {
                 { key: 'tr-bib', label: 'Report — BibTeX', text: bibtexReport },
               ].map((c) => (
                 <div key={c.key} className="rounded-xl border border-border p-5">
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex flex-wrap gap-3 items-center justify-between mb-3">
                     <span className="inline-flex items-center gap-2 text-sm font-semibold">
                       <Quote className="w-4 h-4 text-muted-foreground" /> {c.label}
                     </span>
@@ -384,7 +380,7 @@ export default function ResearchPage() {
           </section>
 
           {/* Figures */}
-          <section id="figures" className="border-t border-border/50 pt-16">
+          <section id="figures" className="border-t border-border/50 pt-10">
             <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight mb-2">Official architecture figures</h2>
             <p className="text-muted-foreground mb-6">
               Extracted from the technical report (v2.0). The full report, including all figures, is available via
@@ -395,7 +391,7 @@ export default function ResearchPage() {
               <iframe
                 title="Limitrum technical report v2.0 (PDF)"
                 src="/assets/research/report.pdf"
-                className="w-full h-[640px] bg-muted/30"
+                className="hidden md:block w-full h-[min(72vh,640px)] bg-muted/30"
                 loading="lazy"
               />
               <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-border bg-card">
@@ -424,7 +420,7 @@ export default function ResearchPage() {
                   </button>
                   <div className="mt-1 break-all font-mono text-[11px] text-muted-foreground">{REPORT_SHA256}</div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <a href="/assets/research/report.pdf" download className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm bg-foreground text-background rounded-lg hover:opacity-90 transition-all">
                     <Download className="w-3.5 h-3.5" /> Download PDF
                   </a>
@@ -469,7 +465,7 @@ export default function ResearchPage() {
           </section>
 
           {/* Status, licenses, limits */}
-          <section id="status" className="border-t border-border/50 pt-16">
+          <section id="status" className="border-t border-border/50 pt-10">
             <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight mb-6">Status, licenses &amp; limits</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="rounded-xl border border-border p-5">
@@ -484,11 +480,11 @@ export default function ResearchPage() {
                 <h3 className="font-semibold mb-3 inline-flex items-center gap-2"><Scale className="w-4 h-4" /> Licenses</h3>
                 <ul className="text-sm text-muted-foreground space-y-1.5">
                   <li>Software: MIT (see <a className="text-foreground underline" href={`${GITHUB}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">LICENSE</a>)</li>
-                  <li>Report: CC BY 4.0 (attribution permitted)</li>
+                  <li>Report: CC BY 4.0 (attribution required)</li>
                 </ul>
               </div>
               <div className="rounded-xl border border-border p-5 md:col-span-2">
-                <h3 className="font-semibold mb-3">Scientific &amp; technical limits</h3>
+                <h3 className="font-semibold mb-3">Limits of the archived study</h3>
                 <ul className="text-sm text-muted-foreground space-y-1.5 list-disc pl-5">
                   <li>Local, offline evaluation only; no live financial transactions or production deployments were performed.</li>
                   <li>Benchmarks run against a pinned local build with SQLite; latency includes SQLite I/O.</li>
@@ -500,23 +496,11 @@ export default function ResearchPage() {
             </div>
           </section>
 
-          <div className="border-t border-border/50 pt-10 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} Jay Ess Agba / Sustainnov. Software MIT; report CC BY 4.0.
-            </p>
-            <div className="flex gap-4">
-              <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Home</Link>
-              <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                <Github className="w-3.5 h-3.5" /> GitHub
-              </a>
-            </div>
-          </div>
         </div>
       </main>
       {activeFigure && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 md:p-8"
-          role="dialog"
+        <dialog
+          className="w-full max-w-6xl bg-transparent text-foreground backdrop:bg-black/80"
           aria-modal="true"
           aria-labelledby="research-figure-title"
           onClick={(event) => {
@@ -544,6 +528,9 @@ export default function ResearchPage() {
               alt={`${activeFigure.title} (${activeFigure.id})`}
               className="max-h-[70vh] w-full rounded-lg bg-white object-contain"
             />
+            <a className="inline-flex mt-3 text-sm underline underline-offset-4" href={`/assets/research/figures/${activeFigure.file}`} target="_blank" rel="noopener noreferrer">
+              Open full resolution
+            </a>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{activeFigure.desc}</p>
             <a
               href={`https://doi.org/${REPORT_DOI}`}
@@ -554,7 +541,7 @@ export default function ResearchPage() {
               Source: technical report v2.0 <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );
