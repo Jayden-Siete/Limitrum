@@ -54,16 +54,6 @@ function extractTarget(input: unknown, fallbackTarget: string) {
   return fallbackTarget;
 }
 
-function getExecutor<TInput, TOutput>(tool: ToolLike<TInput, TOutput>) {
-  if (typeof tool.invoke === "function") {
-    return { kind: "invoke" as const, fn: tool.invoke.bind(tool) };
-  }
-  if (typeof tool.call === "function") {
-    return { kind: "call" as const, fn: tool.call.bind(tool) };
-  }
-  throw new Error(`Tool '${tool.name}' must expose invoke() or call().`);
-}
-
 /**
  * Wrap a single LangChain tool with Limitrum policy enforcement.
  */
@@ -72,10 +62,10 @@ export function withLimitrumTool<TInput = unknown, TOutput = unknown>(
   guard: GuardLike,
   options: WithLimitrumToolOptions,
 ): ToolLike<TInput, TOutput | string> {
-  const { kind, fn } = getExecutor(tool);
+  if (!tool.invoke && !tool.call) throw new Error("Tool requires invoke or call");
   const target = options.target ?? "langchain/tool-execution";
 
-  const wrappedExecutor = async (input: TInput) => {
+  const wrap = (fn: (input: TInput) => Promise<TOutput>) => async (input: TInput) => {
     const amount = extractAmount(input);
     const toolTarget = extractTarget(input, target);
     const verdict = await guard.verify({
@@ -95,19 +85,13 @@ export function withLimitrumTool<TInput = unknown, TOutput = unknown>(
       return `Limitrum Policy Enforcement: Action blocked because ${verdict.reason}`;
     }
 
-    return fn(input);
+    return fn.call(tool, input);
   };
-
-  if (kind === "invoke") {
-    return {
-      ...tool,
-      invoke: wrappedExecutor,
-    };
-  }
 
   return {
     ...tool,
-    call: wrappedExecutor,
+    ...(tool.invoke && { invoke: wrap(tool.invoke) }),
+    ...(tool.call && { call: wrap(tool.call) }),
   };
 }
 

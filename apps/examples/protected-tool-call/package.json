@@ -14,8 +14,8 @@
     "@limitrum/sdk": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "latest",
-    "tsx": "latest",
-    "typescript": "latest"
+    "@types/node": "25.9.1",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3"
   }
 }

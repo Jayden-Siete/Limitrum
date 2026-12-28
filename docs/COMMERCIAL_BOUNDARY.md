@@ -1,50 +1,16 @@
-# Commercial Boundary
+# Limitrum distribution and services
 
-Limitrum uses an open-core model.
+Limitrum is available as an MIT-licensed self-hosted kit. The kit includes the SDK, CLI, private HTTP gateway, MCP connector, SQLite store and local reporting. Labs prepares policies for that installation. Users provide their own infrastructure and any external model accounts.
 
-The public repository is designed to be useful, inspectable, and trustworthy for developers building autonomous agents locally. It does not include the hosted commercial control plane.
+| Offer | Price | Scope |
+| --- | --- | --- |
+| Self-hosted | Free | Use the kit under the MIT license |
+| Policy review | USD 49 once | Review one policy and provide written recommendations |
+| Guided installation | USD 249 once | Assist one installation and verify its first calls |
+| Enterprise | On request | Agree scope, environments, deliverables and support in the quote |
 
-## Open Source Core
+Sustainnov handles requests at support@sustainnov.net and confirms the scope, taxes where applicable, billing details and terms in the quote. The site prepares an email draft and offers a text file for manual sending. The customer sends the request through their email client. A draft does not create an order. Avoid including credentials, journal exports or customer records in the initial request.
 
-The MIT-licensed core includes:
+The self-hosted kit protects actions that the operator routes through it. The operator controls system access, trusted costs and allowed destinations. The documented multi-tenant gateway can separate local tenant stores. A managed public control plane, organization accounts and provider billing are outside the approved self-hosted offering.
 
-- TypeScript SDK
-- local policy kernel
-- local SQLite policy and audit store
-- CLI simulator
-- MCP server
-- local HTTP verification gateway
-- OpenAI, Anthropic, and LangChain adapters
-- local examples and unit tests
-
-This is enough to:
-
-- wrap sensitive tool calls
-- verify an intent before execution
-- block high-risk actions
-- log local audit decisions
-- test policy behavior without model spend
-
-## Commercial / Hosted Product
-
-The hosted product is not part of this repository.
-
-Commercial capabilities include:
-
-- managed multi-tenant Limitrum Cloud API
-- production dashboard
-- organization and team workspaces
-- hosted API-key lifecycle
-- RBAC, SSO, SCIM
-- long-term audit retention
-- SIEM export
-- usage metering and billing
-- policy approval workflows
-- VPC or on-prem deployment
-- security review and support packages
-
-## Rule Of Thumb
-
-If it helps a developer understand, inspect, test, or self-host the policy kernel locally, it belongs in the open-source core.
-
-If it runs the hosted business, manages customer accounts, stores production audit trails, controls billing, or provides enterprise operations, it belongs outside the public repo.
+See [the operator guide](../distribution/README.md) for storage and retention, and [the assurance record](ASSURANCE.md) for the scope of available security evidence.

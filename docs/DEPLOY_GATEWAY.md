@@ -1,5 +1,7 @@
 # Deploy The Limitrum Gateway
 
+See [model connections and tenant isolation](MODELS_AND_TENANTS.md) for the source checkout’s optional HTTP model connectors, per-tenant databases, setup commands and tests.
+
 The gateway is the cloud/runtime entry point for applications that cannot run the SDK in-process.
 
 It exposes:
@@ -43,21 +45,19 @@ curl -s http://localhost:8788/v1/verify-intent \
 
 ## Docker
 
-```bash
-docker compose -f docker-compose.gateway.yml up --build
-```
-
-Set an API key:
+The compose file builds the gateway from this checkout, binds the published port to loopback and requires a nonempty `LIMITRUM_GATEWAY_API_KEY`. Supply it from your secret store. With a new local volume, initialize a **demo only** policy once before testing.
 
 ```bash
-LIMITRUM_GATEWAY_API_KEY=change-me docker compose -f docker-compose.gateway.yml up --build
+docker compose -f docker-compose.gateway.yml build
+docker compose -f docker-compose.gateway.yml run --rm limitrum-gateway node packages/db/dist/seed.js
+docker compose -f docker-compose.gateway.yml up
 ```
 
-The default Docker image stores SQLite data in `/data/limitrum.sqlite`.
+The gateway initializes the schema in `/data/limitrum.sqlite` at startup. An empty policy store rejects actions. Seeding resets demo policies, so keep it away from live data. The image runs as the node user and uses libSQL. See [the integration guide](GOVERNANCE_RELEASE.md) for action restrictions.
 
 ## Cloud Deploy
 
-Any platform that can run a Node container can host the gateway:
+For the multi-tenant profile use [the persistent-storage deployment guide](RELEASE_OPERATIONS.md). The following container platforms are potential options for the single-gateway profile with durable storage configured separately. A serverless filesystem is ephemeral.
 
 - Fly.io
 - Render
@@ -72,6 +72,7 @@ Required environment variables:
 ```bash
 MCP_TRANSPORT=sse
 PORT=8788
+LIMITRUM_GATEWAY_HOST=0.0.0.0
 LIMITRUM_GATEWAY_API_KEY=your-secret-key
 LIMITRUM_DB_PATH=/data/limitrum.sqlite
 ```

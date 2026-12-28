@@ -1,5 +1,7 @@
 # Architecture And Validation
 
+For the current checkout see the [governance integration, architecture delta and measured validation results](GOVERNANCE_RELEASE.md).
+
 Limitrum is a policy kernel for autonomous AI agents.
 
 Before an agent executes a sensitive tool call, your app sends an intent to Limitrum. Limitrum checks policy, returns a deterministic verdict, and records the decision locally.

@@ -49,6 +49,11 @@ async function main() {
   console.log("MCP tool result:");
   console.log(JSON.stringify(result, null, 2));
   await client.close();
+  const verdict = result.structuredContent;
+  if (result.isError || !verdict || typeof verdict !== "object" ||
+      !("decision" in verdict) || verdict.decision !== "blocked") {
+    throw new Error("Expected MCP to block the over-budget proposal");
+  }
 }
 
 main().catch((error) => {

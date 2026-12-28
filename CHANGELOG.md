@@ -6,7 +6,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-No unreleased changes yet.
+## [0.2.0] — prepared for validation
+
+- Ships an installable self-hosted kit with the SDK, CLI, authenticated HTTP gateway, MCP connector, offline Labs and executable SDK example.
+- Labs imports and exports policy JSON, applies budget templates and opens decision snapshots produced by the actual gateway. Policy data and decision files stay on the device.
+- The operator can back up SQLite and policy settings, validate backup checksums, and restore to a new workspace with a new gateway key. Existing candidate workspaces can be migrated without overwriting their state.
+- Retains the established Git history, MIT licensing, Microsoft attribution and published scientific archive. This source version does not establish availability on a registry or public host.
+
+### Release candidate foundations
+
+### Added
+
+- Release candidate 0.2.0-rc.1 with shared request windows, a two-replica HTTPS staging stack, failover checks, npm consumer tests and a CycloneDX inventory.
+- [Operations](docs/RELEASE_OPERATIONS.md) and [independent assessment scope](docs/ASSURANCE.md).
+
+- Optional Qwen3 CPU inference, a Gemini catalog command and 25 HTTP profiles for single-tool proposals with dedicated credentials.
+- Authenticated HTTP and MCP tenant routing with separate SQLite files, transaction-scoped budget decisions, audit ordering, session ownership and per-tenant quotas.
+- [Live model and isolation validation](docs/MODELS_AND_TENANTS.md), including CI checks for two local tenants.
+
+- Application-owned tool dispatcher for six proposal formats, Microsoft AgentMesh integration, authenticated gateway checks and a local quote demo.
+- Interactive rule evaluation with a downloadable verdict and standalone offline lab.
+- [Reproduction protocol and security boundaries](docs/GOVERNANCE_RELEASE.md).
+
+### Security and compatibility
+
+- Bundled the Microsoft preview implementation with its MIT notice and a direct dependency on patched js-yaml 5.6.1 so npm consumers do not inherit its 5.2.1 pin.
+
+- Updated locked dependencies and added an advisory check to CI. Node 20 users should use 20.19 or later. pnpm remains pinned at 10.23.0.
+- The gateway listens on loopback by default. A key covers HTTP verification and both MCP channels. Remote approvals are rejected.
+- Shell execution is now preview-only. Live HTTP and GitHub operations require explicit targets. Inactive agents, invalid stored rules and missing mandatory identity proofs fail closed.
+- The runtime validator isolates its database and closes its own HTTP listener. The Docker image builds from the checkout.
 
 ## [0.1.4] - 2026-05-14
 

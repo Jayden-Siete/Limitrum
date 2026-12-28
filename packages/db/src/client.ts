@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -7,7 +6,6 @@ import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema.js";
 
-const thisFilePath = fileURLToPath(import.meta.url);
 const userDbDir = path.join(os.homedir(), ".limitrum");
 const userDbPath = path.join(userDbDir, "limitrum.sqlite");
 const dbSource = process.env.DATABASE_URL ?? process.env.LIMITRUM_DB_PATH ?? userDbPath;
@@ -30,3 +28,9 @@ export const sqlite = createClient({
 });
 
 export const db = drizzle(sqlite, { schema });
+
+/** An explicit local store never inherits a remote URL or auth token. */
+export function openLocalStore(file: string) {
+  const client = createClient({ url: pathToFileURL(path.resolve(file)).href });
+  return { db: drizzle(client, { schema }), close: () => client.close() };
+}

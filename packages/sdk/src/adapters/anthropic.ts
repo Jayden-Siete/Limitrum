@@ -134,7 +134,11 @@ export function withLimitrumAnthropic<TClient extends AnthropicClientLike>(
           : notice,
     };
 
-    return originalCreate(secondParams);
+    const retry = await originalCreate(secondParams);
+    if (retry.content?.some(block => block.type === "tool_use")) {
+      return { content: [{ type: "text", text: "Limitrum blocked tool execution." }] };
+    }
+    return retry;
   };
 
   return anthropicClient;

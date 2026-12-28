@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "defaultAgentId": "agent_local",
+  "agents": [
+    {
+      "id": "agent_local",
+      "dailyBudgetUsd": 0,
+      "perActionCapUsd": 0,
+      "rateLimitPerMinute": 30,
+      "allowDomains": [
+        "limitrum.com"
+      ],
+      "guards": {
+        "loopDetection": true,
+        "syscallProtection": true,
+        "destructiveActions": true,
+        "dataExfiltration": true,
+        "promptInjection": true
+      }
+    }
+  ]
+}

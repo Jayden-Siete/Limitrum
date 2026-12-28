@@ -101,7 +101,7 @@ export function withLimitrumMistral<TClient extends MistralChatLike>(
 
   mistralClient.chat.complete = async (params: unknown) => {
     const firstResponse = await originalComplete(params);
-    const toolCalls = getToolCalls(firstResponse.choices?.[0]?.message);
+    const toolCalls = firstResponse.choices?.flatMap(choice => getToolCalls(choice.message)) ?? [];
     if (toolCalls.length === 0) {
       return firstResponse;
     }
@@ -133,10 +133,14 @@ export function withLimitrumMistral<TClient extends MistralChatLike>(
           content: `Limitrum Policy Enforcement: Action blocked because ${verdict.reason}`,
         };
 
-        return originalComplete({
+        const retry = await originalComplete({
           ...(paramsObj as Record<string, unknown>),
           messages: [...previousMessages, policyMessage],
         });
+        if (retry.choices?.some(choice => getToolCalls(choice.message).length)) {
+          return { choices: [{ message: { content: "Limitrum blocked tool execution." } }] };
+        }
+        return retry;
       }
     }
 

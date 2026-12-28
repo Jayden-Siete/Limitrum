@@ -9,3 +9,6 @@ export * from "./adapters/langchain.js";
 export * from "./adapters/mistral.js";
 export * from "./adapters/openaiCompatible.js";
 export * from "./adapters/gemini.js";
+export * from "./modelTools.js";
+export * from "./adapters/microsoft.js";
+export * from "./providers.js";

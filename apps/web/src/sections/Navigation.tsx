@@ -1,194 +1,76 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Sun, Moon, Menu, X, Github } from 'lucide-react';
+import { FlaskConical, Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 
-const navLinks = [
-  { label: 'Problem', href: '#problem', to: '/#problem' },
-  { label: 'Solution', href: '#solution', to: '/#solution' },
-  { label: 'Integrations', href: '#integrations', to: '/#integrations' },
-  { label: 'Docs', href: '#docs', to: '/#docs' },
-  { label: 'Demo', href: '#demo', to: '/#demo' },
-  { label: 'Guards', href: '#guards', to: '/#guards' },
-  { label: 'Pricing', href: '#pricing', to: '/#pricing' },
+const links = [
+  ['How it works', '/#solution'],
+  ['Guards', '/#guards'],
+  ['Integrations', '/#integrations'],
+  ['Docs', '/#docs'],
+  ['Pricing', '/#pricing'],
+  ['Research', '/research'],
 ];
 
 export default function Navigation() {
-  const navRef = useRef<HTMLElement>(null);
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
   const { theme, toggleTheme } = useTheme();
-  const location = useLocation();
+  const { pathname, hash } = useLocation();
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const path = pathname.replace(/\/$/, '') || '/';
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    if (navRef.current) {
-      navRef.current.style.opacity = '1';
-      navRef.current.style.transform = 'translateY(0)';
+    if (!open) return;
+    function dismiss(event: Event) {
+      if (!nav.current?.contains(event.target as Node)) setOpen(false);
     }
-  }, []);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
-
-  useEffect(() => {
-    if (location.pathname !== '/') {
-      setActiveSection('research');
-      return;
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        menu.current?.focus();
+      }
     }
-
-    const ids = navLinks.map((link) => link.href.slice(1));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActiveSection(visible.target.id);
-      },
-      { rootMargin: '-20% 0px -70% 0px', threshold: [0, 0.25, 0.5, 1] }
-    );
-
-    for (const id of ids) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
-
-    return () => observer.disconnect();
-  }, [location.pathname]);
+    document.addEventListener('keydown', escape);
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('keydown', escape);
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, [open]);
 
   return (
-    <nav
-      ref={navRef}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? 'bg-background/80 backdrop-blur-xl border-b border-border/50'
-          : 'bg-transparent'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-20">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-3">
-            <img
-              src={theme === 'dark' ? '/assets/logo-white.png' : '/assets/logo-dark.png'}
-              alt="Limitrum"
-              className="h-8 w-auto"
-            />
-            <span className="font-display font-semibold text-foreground text-lg">Limitrum</span>
+    <nav ref={nav} aria-label="Main" className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
+      <div className="shell flex items-center justify-between gap-2 h-16 md:h-[72px]">
+        <Link to="/" onClick={() => setOpen(false)} reloadDocument={path === '/research'} className="inline-flex items-center gap-1.5 sm:gap-2.5 whitespace-nowrap font-display text-lg sm:text-xl font-bold tracking-tight">
+          <img src={theme === 'dark' ? '/assets/logo-white.png' : '/assets/logo-dark.png'} alt="" className="h-6 sm:h-7 w-auto" />
+          Limitrum
+        </Link>
+        <div className="flex items-center gap-0 sm:gap-3 lg:order-last">
+          <button onClick={toggleTheme} className="grid size-10 place-items-center rounded-lg hover:bg-muted"
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <Link to="/lab" onClick={() => setOpen(false)} reloadDocument={path === '/research'} aria-current={path === '/lab' ? 'page' : undefined}
+            className="btn btn-primary whitespace-nowrap px-2 min-[360px]:px-3 sm:px-5">
+            <FlaskConical className="hidden min-[360px]:block" size={16} /> Labs
           </Link>
-
-          {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => {
-              const isActive = location.pathname === '/' && activeSection === link.href.slice(1);
-              return (
-                <Link
-                  key={link.href}
-                  to={link.to}
-                  aria-current={isActive ? 'true' : undefined}
-                  className={`text-sm transition-colors duration-300 ${
-                    isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-            <Link
-              to="/research"
-              aria-current={location.pathname === '/research' ? 'page' : undefined}
-              className={`text-sm transition-colors duration-300 ${
-                location.pathname === '/research'
-                  ? 'text-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Research
-            </Link>
-          </div>
-
-          {/* Right side */}
-          <div className="flex items-center gap-3">
-            {/* Theme toggle */}
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-lg hover:bg-muted transition-colors"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-5 h-5 text-foreground" />
-              ) : (
-                <Moon className="w-5 h-5 text-foreground" />
-              )}
-            </button>
-
-            {/* CTA */}
-            <Link
-              to="/#demo"
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background text-sm font-semibold rounded-lg hover:opacity-90 transition-all duration-300"
-            >
-              Try Sandbox
-            </Link>
-            <a
-              href="https://github.com/Jayden-Siete/Limitrum"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 border border-border text-foreground text-sm font-semibold rounded-lg hover:bg-muted transition-all duration-300"
-            >
-              <Github className="w-4 h-4" />
-              GitHub
-            </a>
-
-            {/* Mobile menu */}
-            <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"
-              aria-label="Toggle menu"
-              aria-expanded={mobileOpen}
-            >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
+          <button ref={menu} onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open} aria-controls="site-links" className="grid size-10 place-items-center rounded-lg hover:bg-muted lg:hidden">
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
-
-        {/* Mobile nav */}
-        {mobileOpen && (
-          <div className="md:hidden py-4 border-t border-border/50">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                to={link.to}
-                onClick={() => setMobileOpen(false)}
-                className="block py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
-            <Link
-              to="/research"
-              onClick={() => setMobileOpen(false)}
-              className="block py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Research
+        <div id="site-links" className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-auto flex-col bg-background border-b p-4 shadow-lg lg:static lg:flex lg:flex-row lg:gap-6 xl:gap-8 lg:shadow-none lg:p-0 lg:border-0 lg:bg-transparent`}>
+          {links.map(([label, href]) => (
+            <Link key={href} to={href} onClick={() => setOpen(false)} reloadDocument={path === '/research'}
+              aria-current={path + hash === href ? 'location' : undefined}
+              className="p-3 lg:px-1 text-sm font-medium text-muted-foreground hover:text-foreground aria-[current]:text-foreground">
+              {label}
             </Link>
-            <a
-              href="https://github.com/Jayden-Siete/Limitrum"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileOpen(false)}
-              className="block py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              GitHub
-            </a>
-          </div>
-        )}
+          ))}
+        </div>
       </div>
     </nav>
   );

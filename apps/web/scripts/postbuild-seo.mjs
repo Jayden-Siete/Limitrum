@@ -27,6 +27,20 @@ function setLink(document, rel, href) {
   return document.replace('</head>', `    <link rel="${rel}" href="${href}" />\n  </head>`);
 }
 
+const labTitle = 'Labs · Policy builder | Limitrum';
+const labDescription = 'Create a policy for your self-hosted Limitrum gateway. Set domains, budgets and rate limits, then download the JSON file.';
+let lab = html.replace(/<title>[^<]*<\/title>/i, `<title>${labTitle}</title>`);
+lab = setLink(lab, 'canonical', 'https://limitrum.com/lab');
+lab = setMeta(lab, 'name', 'description', labDescription);
+lab = setMeta(lab, 'property', 'og:url', 'https://limitrum.com/lab');
+lab = setMeta(lab, 'property', 'og:title', labTitle);
+lab = setMeta(lab, 'property', 'og:description', labDescription);
+lab = setMeta(lab, 'name', 'twitter:title', labTitle);
+lab = setMeta(lab, 'name', 'twitter:description', labDescription);
+lab = lab.replace(/<noscript>[\s\S]*?<\/noscript>/i,
+  '<noscript>Enable JavaScript to use the policy builder. <a href="/">Back to Limitrum</a></noscript>');
+await writeFile(join(output, 'lab.html'), lab);
+
 const title = 'Research & Publications | Limitrum Runtime Governance';
 const description = 'Technical report and research archive for Limitrum, a deterministic runtime policy kernel for autonomous AI agent authorization. Includes the source-verified guard pipeline, integration surfaces, deployment boundaries, DOI, and reproducible artifacts.';
 const article = {
@@ -63,7 +77,7 @@ const article = {
       license: 'https://opensource.org/licenses/MIT',
       url: 'https://limitrum.com/',
       downloadUrl: 'https://www.npmjs.com/package/@limitrum/sdk',
-      softwareVersion: '0.1.7',
+      softwareVersion: '0.2.0',
       codeRepository: 'https://github.com/Jayden-Siete/Limitrum',
       description: 'Open-source TypeScript policy kernel for deterministic runtime authorization of autonomous AI agent actions.',
     },

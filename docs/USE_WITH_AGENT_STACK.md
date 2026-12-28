@@ -36,7 +36,7 @@ Available MCP tools:
 
 - `limitrum_guard`: returns an allow/block verdict for any proposed intent.
 - `limitrum_http_fetch`: protected HTTP fetch. Blocks unknown domains before network execution.
-- `limitrum_shell_exec`: protected shell command. Blocks destructive commands before execution.
+- `limitrum_shell_exec`: preview a command against policy. It cannot execute shell commands.
 - `limitrum_github_create_issue`: protected GitHub issue creation.
 - `limitrum_stripe_create_charge`: protected Stripe charge dry-run with spend limits.
 
@@ -44,8 +44,9 @@ Protected tools are dry-run by default. To enable real execution for selected to
 
 ```bash
 LIMITRUM_MCP_ENABLE_NETWORK=true
-LIMITRUM_MCP_ENABLE_SHELL=true
+LIMITRUM_MCP_FETCH_ORIGINS=https://api.github.com
 LIMITRUM_MCP_ENABLE_GITHUB=true
+LIMITRUM_MCP_GITHUB_REPO=owner/repository
 GITHUB_TOKEN=...
 ```
 

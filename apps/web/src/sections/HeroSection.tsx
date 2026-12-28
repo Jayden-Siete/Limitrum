@@ -1,188 +1,101 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, Shield, Zap, Lock, Github } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Download, FileArchive, Github, ShieldCheck, Terminal } from 'lucide-react';
 
-const terminalLines = [
-  { text: '$ npm install -g @limitrum/cli', type: 'cmd', delay: 0 },
-  { text: '', type: 'empty', delay: 0.5 },
-  { text: 'added local policy kernel', type: 'success', delay: 0.8 },
-  { text: '', type: 'empty', delay: 1.0 },
-  { text: '$ limitrum init', type: 'cmd', delay: 1.2 },
-  { text: 'created limitrum.config.json', type: 'success', delay: 1.5 },
-  { text: 'created limitrum.policy.yml', type: 'success', delay: 1.7 },
-  { text: '', type: 'empty', delay: 1.9 },
-  { text: '$ limitrum policy allow api.stripe.com', type: 'cmd', delay: 2.1 },
-  { text: '$ limitrum policy approval api.stripe.com --amount-gte 500', type: 'cmd', delay: 2.5 },
-  { text: '$ limitrum policy explain agent_local', type: 'cmd', delay: 2.9 },
-  { text: '', type: 'empty', delay: 3.3 },
-  { text: '$ limitrum protect --action stripe.charge --target api.stripe.com --amount 25', type: 'cmd', delay: 3.6 },
-  { text: '', type: 'empty', delay: 4.0 },
-  { text: '✓ budget check   $25 / $50.00', type: 'check', delay: 4.3 },
-  { text: '✓ domain check   api.stripe.com -> allowed', type: 'check', delay: 4.6 },
-  { text: '✓ rate limit     1 req / 60s', type: 'check', delay: 4.9 },
-  { text: '✓ syscall guard  no process spawn', type: 'check', delay: 5.2 },
-  { text: 'audit chain     policyHash + intentHash + auditChainHash', type: 'check', delay: 5.5 },
-  { text: '', type: 'empty', delay: 5.8 },
-  { text: '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', type: 'sep', delay: 6.0 },
-  { text: 'EXAMPLE VERDICT: ALLOWED', type: 'allowed', delay: 6.2 },
-  { text: 'guardTriggered: none', type: 'result', delay: 6.5 },
-  { text: '', type: 'empty', delay: 6.8 },
-  { text: '$ _', type: 'prompt', delay: 7.0 },
-];
+type Release = { version: string; sha256: string; bytes: number };
+const archive = '/downloads/limitrum-self-hosted.zip';
 
-function getLineStyle(type: string) {
-  switch (type) {
-    case 'cmd': return 'text-foreground font-semibold';
-    case 'success': return 'text-green-500';
-    case 'code': return 'text-muted-foreground pl-4';
-    case 'check': return 'text-limitrum-steel-light pl-2';
-    case 'sep': return 'text-border';
-    case 'allowed': return 'text-green-400 font-bold';
-    case 'result': return 'text-muted-foreground pl-2 text-xs';
-    case 'prompt': return 'text-foreground';
-    default: return 'text-muted-foreground';
-  }
+async function getRelease(signal?: AbortSignal): Promise<Release> {
+  const response = await fetch('/downloads/release.json', { cache: 'no-store', signal });
+  if (!response.ok) throw Error();
+  const release: Release = await response.json();
+  if (!/^[a-f0-9]{64}$/.test(release.sha256) || !release.version || !(release.bytes > 0)) throw Error();
+  return release;
 }
 
 export default function HeroSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [visibleLines, setVisibleLines] = useState<number>(-1);
-  const [cursorBlink, setCursorBlink] = useState(true);
-
+  const [release, setRelease] = useState<Release>();
+  const [status, setStatus] = useState<'idle' | 'checking' | 'verified' | 'failed'>('idle');
   useEffect(() => {
-    const timeouts: ReturnType<typeof setTimeout>[] = [];
-    terminalLines.forEach((line, i) => {
-      const t = setTimeout(() => {
-        setVisibleLines(i);
-        if (i === terminalLines.length - 1) {
-          setCursorBlink(true);
-        }
-      }, line.delay * 1000);
-      timeouts.push(t);
+    const controller = new AbortController();
+    getRelease(controller.signal).then(setRelease).catch(() => {
+      if (!controller.signal.aborted) setStatus('failed');
     });
-    return () => timeouts.forEach(clearTimeout);
+    return () => controller.abort();
   }, []);
 
+  async function download() {
+    setStatus('checking');
+    try {
+      const current = release ?? await getRelease();
+      setRelease(current);
+      const response = await fetch(archive, { cache: 'no-store' });
+      if (!response.ok) throw Error();
+      const file = await response.blob();
+      if (file.size !== current.bytes) throw Error();
+      const bytes = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      const digest = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+      if (digest !== current.sha256) throw Error();
+      const anchor = document.createElement('a');
+      anchor.href = URL.createObjectURL(file);
+      anchor.download = 'limitrum-self-hosted.zip';
+      anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
+      setStatus('verified');
+    } catch {
+      setRelease(undefined);
+      setStatus('failed');
+    }
+  }
   return (
-    <section
-      ref={sectionRef}
-      className="relative min-h-screen flex items-center pt-20 overflow-hidden"
-    >
-      <div className="relative z-10 w-full section-padding">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          {/* Left: Text */}
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-limitrum-steel/10 border border-limitrum-steel/20 text-limitrum-steel text-xs font-medium mb-6">
-              <Zap className="w-3 h-3" />
-              Enforcement-first Runtime Control
-            </div>
-
-            <h1 className="heading-xl mb-6">
-              The Policy Kernel for{' '}
-              <span className="text-gradient">Autonomous AI Agents</span>
-            </h1>
-
-            <p className="body-lg text-muted-foreground mb-8">
-              Every action checked. Every decision logged. Every risk controlled. Limitrum sits between agent intent and real-world execution.
-            </p>
-
-            <div className="flex flex-wrap gap-4 mb-12">
-              <Link
-                to="/#demo"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-foreground text-background font-semibold rounded-xl hover:opacity-90 transition-all duration-300 text-sm"
-              >
-                Try the Sandbox
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <a
-                href="https://github.com/Jayden-Siete/Limitrum"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 border border-border text-foreground font-medium rounded-xl hover:bg-muted transition-all duration-300 text-sm"
-              >
-                <Github className="w-4 h-4" />
-                GitHub
-              </a>
-            </div>
-
-            {/* Stats */}
-            <div className="flex gap-8">
-              <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-limitrum-steel" />
-                <div>
-                  <div className="text-lg font-display font-bold">9</div>
-                  <div className="text-xs text-muted-foreground">Policy Guards</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Zap className="w-5 h-5 text-limitrum-steel" />
-                <div>
-                  <div className="text-lg font-display font-bold">Local</div>
-                  <div className="text-xs text-muted-foreground">SDK + CLI</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Lock className="w-5 h-5 text-limitrum-steel" />
-                <div>
-                  <div className="text-lg font-display font-bold">100%</div>
-                  <div className="text-xs text-muted-foreground">Deterministic</div>
-                </div>
-              </div>
-            </div>
+    <section className="hero relative border-b">
+      <div className="shell grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+        <div className="mx-auto max-w-xl text-center lg:text-left">
+          <p className="eyebrow mb-5">Open source · Self-hosted</p>
+          <h1 className="heading-xl">The policy kernel for <span className="text-gradient">AI agents</span></h1>
+          <p className="body-lg mt-6 text-muted-foreground">
+            Check each tool call before it runs. Set spending limits, restrict destinations and keep an audit log on your own machine.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
+            <Link className="btn btn-primary" to="/lab">Build a policy <ArrowRight size={17} /></Link>
+            <a className="btn border bg-background hover:bg-muted" href="#docs">Installation guide</a>
           </div>
+        </div>
 
-          {/* Right: Floating windows like Cursor */}
-          <div className="relative h-[520px] hidden lg:block">
-            {/* Main terminal window */}
-            <div className="absolute top-0 left-0 w-[480px] bg-card rounded-xl border border-border shadow-2xl overflow-hidden z-20">
-              <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
-                <div className="w-3 h-3 rounded-full bg-red-500/80" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                <div className="w-3 h-3 rounded-full bg-green-500/80" />
-                <span className="ml-3 text-xs text-muted-foreground font-mono">limitrum-cli</span>
-              </div>
-              <div className="p-4 font-mono text-xs min-h-[280px] leading-relaxed">
-                {terminalLines.map((line, i) => (
-                  <div
-                    key={i}
-                    className={`${getLineStyle(line.type)} transition-opacity duration-200`}
-                    style={{ opacity: i <= visibleLines ? 1 : 0 }}
-                  >
-                    {line.text}
-                  </div>
-                ))}
-                <div className="flex items-center mt-1" style={{ opacity: visibleLines >= terminalLines.length - 1 ? 1 : 0 }}>
-                  <span className="text-foreground mr-2">$</span>
-                  <span className={`w-2 h-4 bg-limitrum-steel ${cursorBlink ? 'animate-terminal-blink' : ''}`} />
-                </div>
+        <div id="download" className="console mx-auto w-full max-w-xl overflow-hidden rounded-2xl text-slate-100">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4 font-mono text-xs text-slate-300">
+            <span className="flex items-center gap-2"><Terminal size={17} /> Self-hosted kit</span>
+            <a className="flex items-center gap-2 hover:underline" href="https://github.com/Jayden-Siete/Limitrum/tree/release/limitrum-0.2.0-rc.1">
+              <Github size={16} /> Source
+            </a>
+          </div>
+          <div className="p-5 sm:p-7">
+            <div className="flex items-center gap-4">
+              <div className="rounded-xl border border-sky-200/20 bg-sky-300/10 p-3 text-sky-200"><FileArchive size={28}/></div>
+              <div>
+                <h2 className="text-xl font-semibold sm:text-2xl">Limitrum {release && `v${release.version}`}</h2>
+                <p className="mt-1 text-sm text-slate-300">Node.js 24 LTS · MIT {release && `· ${Math.ceil(release.bytes / 1024)} KiB`}</p>
               </div>
             </div>
-
-            {/* Small IDE window - floating behind */}
-            <div className="absolute top-32 right-0 w-[340px] bg-card rounded-xl border border-border shadow-xl overflow-hidden z-10 animate-float">
-              <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
-                <div className="w-2 h-2 rounded-full bg-red-500/60" />
-                <div className="w-2 h-2 rounded-full bg-yellow-500/60" />
-                <div className="w-2 h-2 rounded-full bg-green-500/60" />
-                <span className="ml-2 text-[10px] text-muted-foreground font-mono">sdk.ts</span>
+            <p className="my-5 text-sm leading-relaxed text-slate-300">
+              Includes the HTTP gateway, MCP server, SDK, CLI and an offline policy editor. Install dependencies once with npm.
+            </p>
+            <div className="rounded-lg border border-white/10 bg-slate-950/40 p-4 font-mono text-xs">
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 text-sky-200"><ShieldCheck size={16}/> SHA-256</span>
+                <a className="text-slate-300 underline underline-offset-4" href="/downloads/SHA256SUMS" download>Checksum</a>
               </div>
-              <div className="p-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
-                <div><span className="text-limitrum-steel-light">import</span> {'{'} LimitrumGuard {'}'} <span className="text-limitrum-steel-light">from</span> <span className="text-green-400">&quot;@limitrum/sdk&quot;</span></div>
-                <div className="mt-1"><span className="text-limitrum-steel-light">const</span> guard = <span className="text-limitrum-steel-light">new</span> <span className="text-foreground">LimitrumGuard</span>()</div>
-                <div className="mt-2"><span className="text-limitrum-steel-light">const</span> verdict = <span className="text-limitrum-steel-light">await</span> guard.<span className="text-foreground">verify</span>({'{'}</div>
-                <div className="pl-3 text-green-400">agentId: &quot;billing-agent&quot;</div>
-                <div className="pl-3 text-green-400">action: &quot;stripe.createCharge&quot;</div>
-                <div className="pl-3 text-green-400">estimatedCostUsd: <span className="text-limitrum-accent">50</span></div>
-                <div>{'}'})</div>
-                <div className="mt-1"><span className="text-limitrum-steel-light">if</span> (!verdict.allowed) <span className="text-limitrum-steel-light">throw new</span> <span className="text-foreground">Error</span>(...)</div>
-              </div>
+              <p className="mt-2 break-all leading-5 text-slate-300">{release?.sha256 ?? (status === 'failed' ? 'Release unavailable' : 'Loading release…')}</p>
             </div>
-
-            {/* Status badge */}
-            <div className="absolute bottom-8 left-4 flex items-center gap-2 px-3 py-2 rounded-lg bg-card border border-border z-30">
-              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-              <span className="text-xs text-muted-foreground font-mono">policy pipeline: 9 guards</span>
-            </div>
+            <button className="btn mt-5 w-full bg-slate-100 text-slate-950 hover:bg-sky-100 disabled:opacity-60" disabled={status === 'checking' || (!release && status === 'idle')} onClick={download}>
+              {status === 'verified' ? <CheckCircle2 size={18} /> : <Download size={18} />}
+              {status === 'checking' ? 'Verifying…' : status === 'verified' ? 'Verified · Download again' : 'Verify & download ZIP'}
+            </button>
+            <p role="status" className="mt-3 text-center text-xs leading-5 text-slate-300">
+              {status === 'failed' ? 'Could not verify the archive. Refresh and retry, or use the source link.' :
+                status === 'verified' ? 'SHA-256 matched. Unzip the kit and follow the installation guide.' :
+                'Free to run on your hardware. No account required.'}
+            </p>
           </div>
         </div>
       </div>

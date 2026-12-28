@@ -1,5 +1,7 @@
 # Limitrum HTTP Gateway
 
+The source gateway binds 127.0.0.1 by default. A different `LIMITRUM_GATEWAY_HOST` requires `LIMITRUM_GATEWAY_API_KEY`. The key covers verification, SSE and message submission. Use a server client without an Origin header. See [current restrictions](GOVERNANCE_RELEASE.md).
+
 The open-source core includes a local HTTP gateway that exposes the same policy kernel behind an API.
 
 This is the bridge between local SDK usage and a future managed Limitrum Cloud service:

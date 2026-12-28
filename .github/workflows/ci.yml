@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      DATABASE_URL: ./limitrum-ci.sqlite
+      DATABASE_URL: ${{ github.workspace }}/limitrum-ci.sqlite
     steps:
       - uses: actions/checkout@v4
 
@@ -54,6 +54,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Audit locked packages
+        run: pnpm audit --audit-level=high
 
       - name: Run database migrations
         run: pnpm db:migrate
@@ -78,5 +81,17 @@ jobs:
       - name: Build all apps and packages
         run: pnpm build
 
-      - name: MVP smoke test
-        run: pnpm smoke:mvp
+      - name: Runtime boundary
+        run: pnpm validate:runtime
+
+      - name: Microsoft governance integration
+        run: pnpm validate:microsoft
+
+      - name: Verify gateway tenant isolation
+        run: pnpm validate:tenants
+
+      - name: Verify cross-process budgets and failover
+        run: pnpm validate:distributed
+
+      - name: Test installable npm archives
+        run: pnpm validate:packages

@@ -94,8 +94,7 @@ function getProviderDefaultTarget(provider: string) {
 }
 
 function getToolCalls(response: ChatCompletionResponse) {
-  const message = response.choices?.[0]?.message;
-  return message?.tool_calls ?? message?.toolCalls ?? [];
+  return response.choices?.flatMap(({ message }) => message?.tool_calls ?? message?.toolCalls ?? []) ?? [];
 }
 
 /**
@@ -143,7 +142,7 @@ export function withLimitrumOpenAICompatible<TClient extends OpenAICompatibleCli
         const previousMessages = Array.isArray(paramsObj.messages)
           ? (paramsObj.messages as Array<Record<string, unknown>>)
           : [];
-        return originalCreate({
+        const retry = await originalCreate({
           ...(paramsObj as Record<string, unknown>),
           messages: [
             ...previousMessages,
@@ -153,6 +152,10 @@ export function withLimitrumOpenAICompatible<TClient extends OpenAICompatibleCli
             },
           ],
         });
+        if (getToolCalls(retry).length) {
+          return { choices: [{ message: { content: "Limitrum blocked tool execution." } }] };
+        }
+        return retry;
       }
     }
 

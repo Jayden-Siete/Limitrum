@@ -209,12 +209,13 @@ The MCP server exposes:
 - `limitrum_github_create_issue`
 - `limitrum_stripe_create_charge`
 
-Protected tools are dry-run by default. To allow real network, shell, or GitHub execution, opt in explicitly:
+Protected tools are dry-run by default. To allow real network or GitHub execution, opt in explicitly:
 
 ```bash
 LIMITRUM_MCP_ENABLE_NETWORK=true
-LIMITRUM_MCP_ENABLE_SHELL=true
+LIMITRUM_MCP_FETCH_ORIGINS=https://api.github.com
 LIMITRUM_MCP_ENABLE_GITHUB=true
+LIMITRUM_MCP_GITHUB_REPO=owner/repository
 GITHUB_TOKEN=...
 ```
 

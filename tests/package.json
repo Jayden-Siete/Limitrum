@@ -1,5 +1,5 @@
 {
-"name": "@limitrum/tests",
+  "name": "@limitrum/tests",
   "version": "0.1.1",
   "private": true,
   "description": "Unit tests for the Limitrum SDK, database, and MCP gateway.",
@@ -15,8 +15,8 @@
     "@limitrum/db": "workspace:*"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^2.0.0",
-    "vitest": "^2.0.0",
-    "typescript": "latest"
+    "@vitest/coverage-v8": "4.1.12",
+    "vitest": "4.1.12",
+    "typescript": "6.0.3"
   }
 }
