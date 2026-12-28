@@ -1,6 +1,7 @@
+
 {
   "title": "Limitrum: Policy Kernel for Autonomous AI Agents",
-  "description": "An open-source policy kernel for deterministic runtime governance of autonomous AI agents, including policy-as-code, execution budgets, signed agent identities, and tamper-evident audit records.",
+  "description": "Limitrum is an open-source runtime governance kernel for autonomous AI agents, designed to separate reasoning from execution authority through deterministic policy enforcement. It provides a self-hosted governance gateway, TypeScript SDK, CLI, MCP server integration, interactive policy evaluation, cryptographic agent identity, execution budgets, rate limits, and tamper-evident decision logs.",
   "creators": [
     {
       "name": "Agba, Jay Ess",
@@ -9,15 +10,19 @@
     }
   ],
   "license": "MIT",
-  "version": "0.1.5",
-  "publication_date": "2026-12-21",
   "keywords": [
+    "Artificial Intelligence",
+    "Autonomous AI Agents",
     "Agentic AI",
     "AI Safety",
+    "AI Governance",
     "Trustworthy AI",
     "Runtime Governance",
+    "Execution Authority",
     "Multi-Agent Systems",
-    "Policy Enforcement"
+    "Policy Enforcement",
+    "Model Context Protocol",
+    "Open Source Software"
   ],
   "related_identifiers": [
     {
@@ -26,7 +31,7 @@
       "resource_type": "publication"
     },
     {
-      "identifier": "https://github.com/Jayden-Siete/Limitrum/tree/v0.1.5",
+      "identifier": "https://github.com/Jayden-Siete/Limitrum",
       "relation": "isSupplementTo",
       "resource_type": "software"
     }
