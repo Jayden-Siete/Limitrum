@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run after pnpm build. Only the four public packages go into the consumer.
+# Run after pnpm build. Optionally pass output directory and an existing archive directory.
 set -euo pipefail
 unset NPM_TOKEN NODE_AUTH_TOKEN GEMINI_API_KEY DATABASE_AUTH_TOKEN LIMITRUM_API_URL
 export npm_config_registry=https://registry.npmjs.org/
@@ -8,10 +8,16 @@ out="${1:-$(mktemp -d)}"
 mkdir -p "$out/npm"
 out="$(cd "$out" && pwd)"
 version="$(node -p 'require("./package.json").version')"
+archive_dir="${2:-}"
 files=()
 for pkg in packages/db packages/sdk apps/cli apps/mcp-server; do
-  (cd "$pkg" && pnpm pack --pack-destination "$out/npm" >/dev/null)
-  file="$out/npm/limitrum-${pkg##*/}-$version.tgz"
+  name="limitrum-${pkg##*/}-$version.tgz"
+  file="$out/npm/$name"
+  if [[ -n "$archive_dir" ]]; then
+    cp "$archive_dir/$name" "$file"
+  else
+    (cd "$pkg" && pnpm pack --pack-destination "$out/npm" >/dev/null)
+  fi
   test -f "$file"
   files+=("$file")
 done

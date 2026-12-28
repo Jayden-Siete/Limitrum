@@ -1,5 +1,5 @@
 x-gateway: &gateway
-  image: ${LIMITRUM_GATEWAY_IMAGE:-limitrum-gateway:0.2.0-rc.1}
+  image: ${LIMITRUM_GATEWAY_IMAGE:-limitrum-gateway:0.2.0}
   user: "1000:1000"
   init: true
   restart: unless-stopped

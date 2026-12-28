@@ -77,7 +77,7 @@ const article = {
       license: 'https://opensource.org/licenses/MIT',
       url: 'https://limitrum.com/',
       downloadUrl: 'https://www.npmjs.com/package/@limitrum/sdk',
-      softwareVersion: '0.2.0-rc.1',
+      softwareVersion: '0.2.0',
       codeRepository: 'https://github.com/Jayden-Siete/Limitrum',
       description: 'Open-source TypeScript policy kernel for deterministic runtime authorization of autonomous AI agent actions.',
     },

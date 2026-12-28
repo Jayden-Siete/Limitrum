@@ -132,7 +132,7 @@ type PolicyConfig = {
 program
   .name("limitrum")
   .description("Limitrum CLI — deterministic safety for autonomous agents")
-  .version("0.2.0-rc.1");
+  .version("0.2.0");
 
 program.hook("preAction", async () => {
   await bootstrapSchema();

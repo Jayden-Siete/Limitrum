@@ -83,7 +83,7 @@ const researchGraph = {
       license: 'https://opensource.org/licenses/MIT',
       url: 'https://limitrum.com/',
       downloadUrl: 'https://www.npmjs.com/package/@limitrum/sdk',
-      softwareVersion: '0.2.0-rc.1',
+      softwareVersion: '0.2.0',
       description:
         'Policy kernel for verifying autonomous AI agent actions before execution.',
       sameAs: [

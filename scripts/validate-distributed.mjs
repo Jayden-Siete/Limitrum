@@ -52,6 +52,7 @@ async function verifyCluster() {
     const b = await launch("b");
     const nodes = [a, b];
     async function send(node, tenant, amount, serial) {
+      const started = performance.now();
       const response = await fetch(node.url + "/v1/verify-intent", {
         method: "POST", signal: AbortSignal.timeout(15000),
         headers: { Authorization: "Bearer " + keys[tenant], "Content-Type": "application/json" },
@@ -59,7 +60,7 @@ async function verifyCluster() {
           target: "api.stripe.com/v1/prices/" + serial, amount }),
       });
       const body = await response.text();
-      return { status: response.status, verdict: response.ok ? JSON.parse(body) : undefined };
+      return { durationMs: performance.now() - started, status: response.status, verdict: response.ok ? JSON.parse(body) : undefined };
     }
     const race = (tenant, amount, count) => Promise.all(Array.from({ length: count },
       (_, n) => send(nodes[n % 2], tenant, amount, n)));
@@ -95,6 +96,18 @@ async function verifyCluster() {
         store.close();
       }
     }
+    const durations = [...alpha, ...beta, ...quota].map(result => result.durationMs).sort((a, b) => a - b);
+    const nearestRank = percentile => Number(durations[Math.ceil(percentile * durations.length) - 1].toFixed(2));
+    console.log(JSON.stringify({
+      measurement: "loopback HTTP response body, first concurrent burst, including refusals and quota responses",
+      node: process.version,
+      platform: process.platform,
+      arch: process.arch,
+      requests: durations.length,
+      p50Ms: nearestRank(0.50),
+      p95Ms: nearestRank(0.95),
+      maxMs: nearestRank(1),
+    }));
     console.log("2 processes, 3 tenants, 28 concurrent requests, 3 failover checks, 24 linked audit entries verified.");
   } finally {
     await Promise.all([...workers].map(child => stop({ child })));

@@ -90,3 +90,7 @@ A static hosting rewrite cannot run a stateful service on its own. Do not place 
 ## External assurance
 
 [The assurance matrix](ASSURANCE.md) separates available evidence from controls requiring organizational or independent review. A production release and any public certification statement require documented evidence for their actual scope.
+
+### Local timing measurement
+
+Run `pnpm validate:distributed` on an otherwise idle host and retain the JSON timing line with the commit, CPU model and Node version. It measures wall-clock time through consumption of the HTTP response body for the initial burst of 28 requests across two loopback workers. The nearest-rank p50, p95 and maximum include permissions, policy refusals and quota responses. This small single-host sample has cold connections and excludes model inference and tool execution. It should only be compared across comparable workloads and hardware.

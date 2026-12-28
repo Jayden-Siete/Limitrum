@@ -146,7 +146,7 @@ export async function handleGatewayRequest(
 ): Promise<GatewayResponse | null> {
   const method = request.method.toUpperCase();
   const serviceName = options.serviceName ?? "limitrum-gateway";
-  const version = options.version ?? "0.2.0-rc.1";
+  const version = options.version ?? "0.2.0";
 
   if (method === "GET" && request.pathname === "/") {
     return json(200, {

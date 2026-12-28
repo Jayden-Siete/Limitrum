@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.2.0] — prepared for validation
+
+- Ships an installable self-hosted kit with the SDK, CLI, authenticated HTTP gateway, MCP connector, offline Labs and executable SDK example.
+- Labs imports and exports policy JSON, applies budget templates and opens decision snapshots produced by the actual gateway. Policy data and decision files stay on the device.
+- The operator can back up SQLite and policy settings, validate backup checksums, and restore to a new workspace with a new gateway key. Existing candidate workspaces can be migrated without overwriting their state.
+- Retains the established Git history, MIT licensing, Microsoft attribution and published scientific archive. This source version does not establish availability on a registry or public host.
+
+### Release candidate foundations
+
 ### Added
 
 - Release candidate 0.2.0-rc.1 with shared request windows, a two-replica HTTPS staging stack, failover checks, npm consumer tests and a CycloneDX inventory.

@@ -12,7 +12,7 @@ export function createLimitrumMcpServer(tenant?: Tenant) {
   const server = new Server(
     {
       name: "limitrum-mcp-server",
-      version: "0.2.0-rc.1",
+      version: "0.2.0",
     },
     {
       capabilities: {

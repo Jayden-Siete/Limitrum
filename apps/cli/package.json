@@ -1,6 +1,6 @@
 {
   "name": "@limitrum/cli",
-  "version": "0.2.0-rc.1",
+  "version": "0.2.0",
   "private": false,
   "license": "MIT",
   "description": "Command-line simulator and local policy tools for Limitrum.",
@@ -50,8 +50,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@limitrum/db": "workspace:0.2.0-rc.1",
-    "@limitrum/sdk": "workspace:0.2.0-rc.1",
+    "@limitrum/db": "workspace:0.2.0",
+    "@limitrum/sdk": "workspace:0.2.0",
     "commander": "14.0.3",
     "yaml": "^2.9.0"
   },
