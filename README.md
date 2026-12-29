@@ -1,10 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/limitrum-logo-white.png">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/limitrum-logo-dark.png">
-    <img alt="Limitrum" src=".github/assets/limitrum-logo-dark.png" width="220">
-  </picture>
-</p>
+![Limitrum](.github/assets/launch.png)
 
 <h1 align="center">Limitrum</h1>
 
@@ -31,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="https://doi.org/10.5281/zenodo.25489968"><img alt="Research software DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25489968.svg"></a>
+  <a href="https://doi.org/10.5281/zenodo.25720516"><img alt="Research software DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25720516.svg"></a>
   <a href="https://doi.org/10.5281/zenodo.25544034"><img alt="Technical report DOI" src="https://img.shields.io/badge/report%20DOI-10.5281%2Fzenodo.25544034-6B8CAE"></a>
 </p>
 
@@ -44,6 +38,15 @@
 </p>
 
 ## How Limitrum Works
+
+[Explore Limitrum Labs](https://limitrum.com/lab) · [Download 0.2.0](https://limitrum.com/#download) · [Documentation](https://limitrum.com/#docs)
+
+![Limitrum Labs policy editor](apps/web/public/assets/labs-policy.jpg)
+
+| Execution layers | Budget policy in Labs |
+| --- | --- |
+| ![Architecture](.github/assets/Glass-Layers.gif) | ![Budget decision](.github/assets/Budget.gif) |
+
 
 An agent can propose an action. Limitrum evaluates the normalized intent against explicit policy before the application executes the tool.
 
@@ -223,7 +226,7 @@ The GitHub Actions CI workflow is linked in the badge above. Its current status 
 
 ### Research software
 
-**Limitrum: Policy Kernel for Autonomous AI Agents** — archived software release v0.1.5 · MIT license · [DOI 10.5281/zenodo.25489968](https://doi.org/10.5281/zenodo.25489968)
+**Limitrum: Policy Kernel for Autonomous AI Agents** — archived software release v0.2.0 · MIT license · [DOI 10.5281/zenodo.25720516](https://doi.org/10.5281/zenodo.25720516)
 
 ### Technical research report
 
@@ -244,7 +247,7 @@ For the software citation metadata, see [CITATION.cff](CITATION.cff).
 
 #### Research software (APA)
 
-Agba, J. E. (2026). *Limitrum: Policy kernel for autonomous AI agents* (Version 0.1.5) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25489968
+Agba, J. E. (2026). *Limitrum: Policy kernel for autonomous AI agents* (Version 0.2.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25720516
 
 #### Research software (BibTeX)
 
@@ -252,11 +255,11 @@ Agba, J. E. (2026). *Limitrum: Policy kernel for autonomous AI agents* (Version 
 @software{agba2026limitrum_sw,
   author = {Agba, Jay Ess},
   title = {Limitrum: Policy Kernel for Autonomous AI Agents},
-  version = {0.1.5},
+  version = {0.2.0},
   year = {2026},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25489968},
-  url = {https://doi.org/10.5281/zenodo.25489968},
+  doi = {10.5281/zenodo.25720516},
+  url = {https://doi.org/10.5281/zenodo.25720516},
   license = {MIT}
 }
 ~~~

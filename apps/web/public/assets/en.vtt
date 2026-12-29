@@ -1,0 +1,75 @@
+WEBVTT
+
+00:00.628 --> 00:02.640
+We taught machines to think.
+
+00:03.998 --> 00:06.050
+Now, they’re learning to act.
+
+00:07.498 --> 00:09.650
+An agent can choose a tool.
+
+00:10.848 --> 00:13.380
+One call can spend real money.
+
+00:14.408 --> 00:16.150
+But knowing what to do
+
+00:17.348 --> 00:19.990
+doesn’t give you the authority to do it.
+
+00:20.328 --> 00:22.510
+Introducing Limitrum.
+
+00:24.048 --> 00:27.780
+An open-source policy engine
+for AI agents.
+
+00:28.068 --> 00:29.730
+You set the rules.
+
+00:30.368 --> 00:34.520
+Before execution, Limitrum checks
+each action you send it.
+
+00:35.128 --> 00:38.770
+Let’s set a limit of one dollar per call.
+
+00:41.788 --> 00:42.990
+Fifty cents?
+
+00:43.408 --> 00:44.575
+Allowed.
+
+00:45.178 --> 00:46.345
+Two dollars?
+
+00:46.908 --> 00:48.075
+Blocked.
+
+00:48.728 --> 00:51.710
+Some actions need a human decision.
+
+00:52.018 --> 00:54.460
+Without approval, they’re blocked.
+
+00:55.548 --> 00:57.510
+You can verify the audit trail.
+
+00:58.948 --> 01:01.080
+Build with the SDK.
+
+01:02.408 --> 01:04.720
+Connect through the Gateway.
+
+01:05.948 --> 01:08.970
+Explore your policies in Limitrum Labs.
+
+01:10.298 --> 01:12.690
+Intelligence can reason.
+
+01:15.608 --> 01:18.230
+Authority must be enforced.
+
+01:19.618 --> 01:20.785
+Limitrum.

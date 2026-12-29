@@ -6,16 +6,16 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+        display: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'monospace'],
       },
       colors: {
         limitrum: {
           navy: '#0B1426',
           pearl: '#F5F3EE',
-          steel: '#6B8CAE',
-          'steel-light': '#A8B8D0',
-          'steel-dark': '#4A6B8A',
+          steel: 'var(--limitrum-steel)',
+          'steel-light': '#c7c8cb',
+          'steel-dark': '#46474a',
           accent: '#E8A87C',
         },
         border: "hsl(var(--border))",

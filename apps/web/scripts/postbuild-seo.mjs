@@ -27,6 +27,20 @@ function setLink(document, rel, href) {
   return document.replace('</head>', `    <link rel="${rel}" href="${href}" />\n  </head>`);
 }
 
+const labTitle = 'Labs · Policy builder | Limitrum';
+const labDescription = 'Create a policy for your self-hosted Limitrum gateway. Set domains, budgets and rate limits, then download the JSON file.';
+let lab = html.replace(/<title>[^<]*<\/title>/i, `<title>${labTitle}</title>`);
+lab = setLink(lab, 'canonical', 'https://limitrum.com/lab');
+lab = setMeta(lab, 'name', 'description', labDescription);
+lab = setMeta(lab, 'property', 'og:url', 'https://limitrum.com/lab');
+lab = setMeta(lab, 'property', 'og:title', labTitle);
+lab = setMeta(lab, 'property', 'og:description', labDescription);
+lab = setMeta(lab, 'name', 'twitter:title', labTitle);
+lab = setMeta(lab, 'name', 'twitter:description', labDescription);
+lab = lab.replace(/<noscript>[\s\S]*?<\/noscript>/i,
+  '<noscript>Enable JavaScript to use the policy builder. <a href="/">Back to Limitrum</a></noscript>');
+await writeFile(join(output, 'lab.html'), lab);
+
 const title = 'Research & Publications | Limitrum Runtime Governance';
 const description = 'Technical report and research archive for Limitrum, a deterministic runtime policy kernel for autonomous AI agent authorization. Includes the source-verified guard pipeline, integration surfaces, deployment boundaries, DOI, and reproducible artifacts.';
 const article = {
@@ -63,7 +77,7 @@ const article = {
       license: 'https://opensource.org/licenses/MIT',
       url: 'https://limitrum.com/',
       downloadUrl: 'https://www.npmjs.com/package/@limitrum/sdk',
-      softwareVersion: '0.1.7',
+      softwareVersion: '0.2.0',
       codeRepository: 'https://github.com/Jayden-Siete/Limitrum',
       description: 'Open-source TypeScript policy kernel for deterministic runtime authorization of autonomous AI agent actions.',
     },
@@ -100,11 +114,11 @@ html = setMeta(html, 'property', 'og:type', 'article');
 html = setMeta(html, 'property', 'og:title', title);
 html = setMeta(html, 'property', 'og:description', description);
 html = setMeta(html, 'property', 'og:url', 'https://limitrum.com/research');
-html = setMeta(html, 'property', 'og:image', 'https://limitrum.com/og-image.png');
+html = setMeta(html, 'property', 'og:image', 'https://limitrum.com/launch.png');
 html = setMeta(html, 'property', 'og:image:alt', 'Limitrum technical research report on deterministic runtime governance for autonomous AI agents.');
 html = setMeta(html, 'name', 'twitter:title', title);
 html = setMeta(html, 'name', 'twitter:description', description);
-html = setMeta(html, 'name', 'twitter:image', 'https://limitrum.com/og-image.png');
+html = setMeta(html, 'name', 'twitter:image', 'https://limitrum.com/launch.png');
 html = setMeta(html, 'property', 'article:published_time', '2026-12-22T00:00:00Z');
 html = setMeta(html, 'property', 'article:modified_time', '2026-12-22T00:00:00Z');
 html = setLink(html, 'canonical', 'https://limitrum.com/research');
@@ -134,7 +148,7 @@ const fallback = `<main id="research-fallback" class="research-fallback">
     <p>Limitrum is an AI policy kernel for deterministic runtime governance. The report describes how an application can submit an agent-proposed action for authorization before the host executes a protected tool, and records the resulting decision. It covers the authorization model, source-verified guard pipeline, SDK and MCP integration surfaces, deployment topologies, security boundaries, and research limitations.</p>
     <p><a href="https://doi.org/10.5281/zenodo.25544034">Report DOI: 10.5281/zenodo.25544034</a> · <a href="https://doi.org/10.5281/zenodo.25544033">Report series DOI</a> · <a href="/assets/research/report.pdf">Read the 23-page report (PDF)</a></p>
     <h2>Research artifacts</h2>
-    <p>The public software archive v0.1.5 is licensed MIT (DOI <a href="https://doi.org/10.5281/zenodo.25489968">10.5281/zenodo.25489968</a>). The technical report is licensed CC BY 4.0. The current source and package versions are maintained separately in the <a href="https://github.com/Jayden-Siete/Limitrum">Limitrum repository</a> and <a href="https://www.npmjs.com/package/@limitrum/sdk">npm SDK registry</a>.</p>
+    <p>The public software archive v0.2.0 is licensed MIT (DOI <a href="https://doi.org/10.5281/zenodo.25720516">10.5281/zenodo.25720516</a>). The technical report is licensed CC BY 4.0. The current source and package versions are maintained separately in the <a href="https://github.com/Jayden-Siete/Limitrum">Limitrum repository</a> and <a href="https://www.npmjs.com/package/@limitrum/sdk">npm SDK registry</a>.</p>
     <h2>Topics</h2><p>AI policy kernel, deterministic policy enforcement, autonomous AI agent governance, runtime policy enforcement, AI agent authorization, execution authority, and AI agent security.</p>
   </article>
 </main>`;

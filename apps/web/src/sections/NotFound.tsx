@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import Navigation from './Navigation';
 import { useSeo } from '../hooks/useSeo';
 
 export default function NotFound() {
@@ -13,9 +12,8 @@ export default function NotFound() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Navigation />
-      <main className="relative z-10 pt-24">
+    <div className="min-h-screen text-foreground">
+      <main className="relative z-10 pt-4">
         <section className="section-padding">
           <div className="max-w-3xl mx-auto text-center">
             <p className="text-xs uppercase tracking-widest text-limitrum-steel font-medium mb-4">404</p>
