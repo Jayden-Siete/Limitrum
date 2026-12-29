@@ -20,7 +20,12 @@ export default function SolutionSection() {
           <h2 className="heading-lg">From proposal to execution</h2>
           <p className="body-lg text-muted-foreground">Follow a request for a public file through the connector included in the kit.</p>
         </div>
-        <div className="mx-auto max-w-4xl">
+        <div className="execution-grid">
+          <div className="execution-art" aria-hidden="true">
+            <img src="/assets/layers-visual.jpg" width="1344" height="768" loading="lazy" alt="" />
+            <div className="scan" style={{ top: (20 + selected * 14) + '%' }} />
+          </div>
+          <div>
           <div className="grid grid-cols-5" role="group" aria-label="Runtime steps">
             {steps.map((item, index) => (
               <button key={item.title} onClick={() => setSelected(index)} aria-pressed={index === selected}
@@ -32,6 +37,7 @@ export default function SolutionSection() {
           <div aria-live="polite" className="mt-6 mx-auto max-w-2xl text-center">
             <p className="min-h-[5em] leading-relaxed text-muted-foreground">{step.desc}</p>
             <code className="block mt-3 text-sm break-words">{step.example}</code>
+          </div>
           </div>
         </div>
       </div>

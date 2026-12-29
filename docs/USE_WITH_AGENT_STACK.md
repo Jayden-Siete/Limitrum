@@ -8,7 +8,7 @@ The pattern is always the same:
 model proposes tool call -> Limitrum verifies intent -> app executes only if ALLOW
 ```
 
-## 1. Claude Desktop, Claude Code, Cursor, and MCP Clients
+## 1. Claude Desktop, Cursor, and MCP Clients
 
 Run Limitrum as an MCP server:
 

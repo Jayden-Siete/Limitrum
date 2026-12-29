@@ -9,7 +9,7 @@ export default function LaunchFilm() {
     let visible = false;
     let pausedByViewer = false;
     const sync = () => {
-      if (!visible || document.hidden) video.pause();
+      if ((!visible && !document.fullscreenElement) || document.hidden) video.pause();
       else if (!motion.matches && !connection?.saveData && !pausedByViewer && !video.ended)
         void video.play().catch(() => {});
     };
@@ -20,11 +20,13 @@ export default function LaunchFilm() {
       sync();
     }, { threshold: 0.4 });
     observer.observe(video);
+    document.addEventListener('fullscreenchange', sync);
     video.addEventListener('pause', onPause);
     video.addEventListener('play', onPlay);
     document.addEventListener('visibilitychange', sync);
     return () => {
       observer.disconnect();
+      document.removeEventListener('fullscreenchange', sync);
       document.removeEventListener('visibilitychange', sync);
       video.removeEventListener('pause', onPause);
       video.removeEventListener('play', onPlay);
@@ -33,7 +35,7 @@ export default function LaunchFilm() {
 
   return (
     <section aria-labelledby="film-title" className="film-panel">
-      <div className="shell py-10 md:py-16">
+      <div className="shell py-6 md:py-10">
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
           <h2 id="film-title" className="heading-lg">Introducing Limitrum</h2>
           <p className="eyebrow text-neutral-300">Silent film · 01:25 · EN / FR</p>

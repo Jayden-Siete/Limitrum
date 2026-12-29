@@ -1,3 +1,4 @@
+import { useSceneMotion } from './hooks/useSceneMotion';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { ArrowLeft, Download } from 'lucide-react';
 import { useHashScroll } from './hooks/useHashScroll';
@@ -47,7 +48,7 @@ function Lab() {
   });
 
   return (
-    <main className="shell max-w-5xl py-8 md:py-14">
+    <main className="lab-shell shell max-w-5xl py-8 md:py-14">
       <div className="flex flex-wrap justify-between gap-3 text-sm mb-8">
         <Link to="/" className="inline-flex items-center gap-2 hover:underline">
           <ArrowLeft size={16} /> Back to home
@@ -64,6 +65,7 @@ function Lab() {
 function App() {
   const { pathname } = useLocation();
   useHashScroll();
+  useSceneMotion(pathname);
   return (
     <ThemeProvider>
       {pathname !== '/' && <ParticleBackground />}

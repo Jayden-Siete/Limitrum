@@ -164,7 +164,7 @@ Example MCP tool arguments:
 }
 ```
 
-Protected tools are dry-run by default, which makes them safe to connect to Claude Desktop, Claude Code, Cursor, and other MCP clients while testing the policy boundary.
+Protected tools are dry-run by default, which makes them safe to connect to Claude Desktop, Cursor, and other MCP clients while testing the policy boundary.
 
 ## 7. Try The Provider Matrix
 

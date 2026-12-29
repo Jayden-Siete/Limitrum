@@ -139,6 +139,8 @@ export default function ResearchPage() {
 
   const [copied, setCopied] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [zoom, setZoom] = useState(false);
   const [activeFigure, setActiveFigure] = useState<(typeof figures)[number] | null>(null);
   const closeFigureRef = useRef<HTMLButtonElement>(null);
   const figureTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -224,10 +226,13 @@ export default function ResearchPage() {
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl">
               Explore the archived software, the technical report and its architecture figures. The report
-              describes the original evaluation. For the 0.2.0 release candidate, see the{' '}
+              describes the original evaluation. For release 0.2.0, see the{' '}
               <a className="underline underline-offset-4" href={`${GITHUB}/blob/release/limitrum-0.2.0-rc.1/docs/GOVERNANCE_RELEASE.md`}>updated validation guide</a>.
             </p>
-            <div className="flex flex-wrap gap-3 mt-8">
+            <h2 className="mt-6 max-w-3xl text-xl font-semibold">Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents</h2>
+            <div className="flex flex-wrap gap-3 mt-4">
+              <a href="/assets/research/report.pdf" className="btn btn-primary">Read report · PDF</a>
+              <a href="#report-preview" className="btn border">Preview pages</a>
               <a
                 href={`https://doi.org/${REPORT_DOI}`}
                 target="_blank"
@@ -388,12 +393,16 @@ export default function ResearchPage() {
             </p>
 
             <div className="rounded-xl border border-border overflow-hidden mb-8">
-              <iframe
-                title="Limitrum technical report v2.0 (PDF)"
-                src="/assets/research/report.pdf"
-                className="hidden md:block w-full h-[min(72vh,640px)] bg-muted/30"
-                loading="lazy"
-              />
+              <div id="report-preview" className="scroll-mt-24 bg-muted/40 p-3">
+                <div className="mb-3 flex flex-wrap justify-center items-center gap-2">
+                  <span className="text-sm">Report preview</span>
+                  {[1, 2, 3].map(n => <button key={n} aria-label={`Preview page ${n}`} className="btn border aria-pressed:bg-foreground aria-pressed:text-background"
+                    aria-pressed={page === n} onClick={() => setPage(n)}>{n}</button>)}
+                </div>
+                <a href={`/assets/research/report.pdf#page=${page}`}>
+                  <img className="mx-auto w-full max-w-2xl shadow-md" loading="lazy" src={`/assets/research/page-0${page}.jpg`} alt={`Report page ${page}. Open the full PDF`} />
+                </a>
+              </div>
               <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-border bg-card">
                 <div className="min-w-0">
                   <div className="text-sm text-muted-foreground">
@@ -431,12 +440,13 @@ export default function ResearchPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {figures.map((f) => (
                 <figure key={f.id} className="rounded-lg border border-border p-3 flex flex-col">
                   <button
                     type="button"
                     onClick={(event) => {
+                      setZoom(false);
                       figureTriggerRef.current = event.currentTarget;
                       setActiveFigure(f);
                     }}
@@ -444,13 +454,13 @@ export default function ResearchPage() {
                     aria-label={`View ${f.title} at full size`}
                   >
                     <img
-                      src={`/assets/research/figures/${f.file}`}
+                      src={`/assets/research/figures/${f.file.replace('.svg', '.png')}`}
                       alt=""
-                      className="aspect-[16/10] w-full object-contain p-2"
+                      className="w-full h-auto p-2"
                       loading="lazy"
                       decoding="async"
                     />
-                    <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md border border-border bg-background/95 px-2 py-1 text-xs font-medium text-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                    <span className="ml-2 mb-2 inline-flex items-center gap-1 rounded-md border border-border bg-background/95 px-2 py-1 text-xs font-medium text-foreground shadow-sm group-hover:bg-muted">
                       <Expand className="h-3.5 w-3.5" /> View full size
                     </span>
                   </button>
@@ -523,11 +533,11 @@ export default function ResearchPage() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <img
-              src={`/assets/research/figures/${activeFigure.file}`}
-              alt={`${activeFigure.title} (${activeFigure.id})`}
-              className="max-h-[70vh] w-full rounded-lg bg-white object-contain"
-            />
+            <button className="btn border mb-3" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? 'Fit width' : 'Enlarge figure'}</button>
+            <div className="max-h-[60vh] overflow-auto rounded-lg bg-white" tabIndex={0} role="region" aria-label="Scrollable figure">
+              <img src={`/assets/research/figures/${activeFigure.file.replace('.svg', '.png')}`}
+                alt={activeFigure.title} className={zoom ? 'w-[1450px] max-w-none' : 'w-full'} />
+            </div>
             <a className="inline-flex mt-3 text-sm underline underline-offset-4" href={`/assets/research/figures/${activeFigure.file}`} target="_blank" rel="noopener noreferrer">
               Open full resolution
             </a>

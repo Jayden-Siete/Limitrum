@@ -132,7 +132,7 @@ The public MCP server now also exposes protected tools that perform this guard s
 - `limitrum_github_create_issue`
 - `limitrum_stripe_create_charge`
 
-These are dry-run by default so Claude Desktop, Claude Code, Cursor, and other MCP clients can test the runtime boundary safely.
+These are dry-run by default so Claude Desktop, Cursor, and other MCP clients can test the runtime boundary safely.
 
 The same server can also run as a local HTTP verification gateway:
 

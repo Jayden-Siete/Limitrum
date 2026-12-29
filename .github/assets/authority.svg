@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 665" role="img" aria-labelledby="title desc">
+<title id="title">Limitrum · Authority boundary</title>
+<desc id="desc">The host submits intent and identity to the policy kernel. The kernel checks policy and state, logs the decision in database mode, and returns a verdict. The host runs the protected tool only on allow.</desc>
+<defs>
+  <linearGradient id="metal" x2="1" y2=".25"><stop stop-color="#ccd3df"/><stop offset=".45" stop-color="white"/><stop offset="1" stop-color="#d9dee5"/></linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#2653cb"/></marker>
+  <style>text{font:18px Arial,sans-serif;fill:#414856;text-anchor:middle}.title{font:bold 23px Arial,sans-serif;fill:#141720}.label{font:bold 15px monospace;letter-spacing:2px;fill:#2653cb}.link{stroke:#2653cb;stroke-width:2;fill:none;marker-end:url(#arrow)}</style>
+</defs>
+<rect width="940" height="665" rx="22" fill="#f7f8fa"/>
+<text x="470" y="38" class="label">LIMITRUM  /  PROTECTED TOOL CALL</text>
+<g stroke="#bac2cf" fill="white">
+  <rect x="36" y="66" width="266" height="90" rx="13"/>
+  <rect x="337" y="66" width="266" height="90" rx="13"/>
+  <rect x="638" y="66" width="266" height="90" rx="13"/>
+  <rect x="36" y="193" width="868" height="247" rx="20" fill="url(#metal)"/>
+  <rect x="56" y="240" width="226" height="106" rx="12"/>
+  <rect x="658" y="240" width="226" height="106" rx="12"/>
+  <rect x="317" y="240" width="306" height="106" rx="12" fill="#10131a"/>
+  <rect x="36" y="498" width="266" height="125" rx="14"/>
+  <rect x="337" y="498" width="266" height="125" rx="14"/>
+  <rect x="638" y="498" width="266" height="125" rx="14"/>
+</g>
+<path class="link" d="M302 111H337"/><path class="link" d="M638 111H603"/>
+<path class="link" d="M470 156V240"/><path class="link" d="M282 293H317"/><path class="link" d="M623 293H658"/>
+<path class="link" d="M470 346V498"/><path class="link" d="M470 397H169V498"/><path class="link" d="M470 397H771V498"/>
+<text x="169" y="103" class="title">Agent</text><text x="169" y="132">Reasoning · proposal</text>
+<text x="470" y="103" class="title">Action intent</text><text x="470" y="132">Host adapter</text>
+<text x="771" y="103" class="title">Identity</text><text x="771" y="132">Agent ID · optional proof</text>
+<text x="169" y="222" class="label">POLICY KERNEL</text>
+<text x="169" y="283" class="title">State + rules</text><text x="169" y="315">Limits · history</text>
+<text x="470" y="283" style="fill:white" class="title">Deterministic checks</text><text x="470" y="315" style="fill:#ced8fa">Identity → ordered guards</text>
+<text x="771" y="283" class="title">Audit log</text><text x="771" y="315">DB mode · hash chain</text>
+<text x="470" y="476" class="label" transform="translate(148)">HOST ENFORCEMENT</text>
+<text x="169" y="540" class="title">Allow</text><text x="169" y="575">Host invokes</text><text x="169" y="599">the protected tool</text>
+<text x="470" y="540" class="title">Deny</text><text x="470" y="575">Stop the call</text>
+<text x="771" y="540" class="title">Require approval</text><text x="771" y="575">Stop · obtain approval</text><text x="771" y="599">and verify again</text>
+</svg>

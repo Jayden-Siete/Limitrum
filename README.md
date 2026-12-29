@@ -1,4 +1,4 @@
-![Limitrum](.github/assets/launch.png)
+![Limitrum · A policy kernel for AI agents](.github/assets/execution-layers.gif)
 
 <h1 align="center">Limitrum</h1>
 
@@ -33,30 +33,17 @@
   <sub>The M8ven badge shows an external project grade and monitoring status. It is not a security certification.</sub>
 </p>
 
-<p align="center">
-  <img alt="Limitrum runtime boundary demo" src=".github/assets/limitrum-demo.gif" width="920">
-</p>
-
 ## How Limitrum Works
 
 [Explore Limitrum Labs](https://limitrum.com/lab) · [Download 0.2.0](https://limitrum.com/#download) · [Documentation](https://limitrum.com/#docs)
 
 ![Limitrum Labs policy editor](apps/web/public/assets/labs-policy.jpg)
 
-| Execution layers | Budget policy in Labs |
-| --- | --- |
-| ![Architecture](.github/assets/Glass-Layers.gif) | ![Budget decision](.github/assets/Budget.gif) |
-
-
 An agent can propose an action. Limitrum evaluates the normalized intent against explicit policy before the application executes the tool.
 
-~~~mermaid
-flowchart LR
-  Agent["AI agent"] --> Intent["Normalized intent"]
-  Intent --> Kernel["Limitrum policy kernel"]
-  Kernel -->|ALLOW| Tool["Tool, API, or workflow"]
-  Kernel -->|DENY or APPROVAL| Stop["Stop or request approval"]
-~~~
+![Protected calls pass through identity and policy checks. Only an allow decision permits the host to invoke a tool.](.github/assets/authority.svg)
+
+Only calls routed through the guard are covered. A request requiring approval stays blocked until the host submits it again with valid approval metadata and all remaining checks pass.
 
 The model does not make the final authorization decision. The policy kernel returns an explicit verdict that the surrounding application can enforce.
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Download, FileJson, FolderOpen, ShieldCheck } from 'lucide-react';
+import { ListChecks, ScrollText, CircleCheck, CircleX, UserCheck, ArrowRight, Download, FileJson, FolderOpen, ShieldCheck } from 'lucide-react';
 import { defaults, importPolicy, policyFor, templates, type Settings } from '../lib/policy';
 import CodeBlock from '../components/CodeBlock';
 
@@ -77,11 +77,20 @@ function Dashboard({ data }: { data: Report }) {
       <input type="search" className="field min-w-0 flex-1 basis-52" aria-label="Filter decisions" placeholder="Search decisions" value={query} onChange={e => setQuery(e.target.value)} />
     </div>
     <p className="text-sm text-muted-foreground">{events.length} of the latest {data.events.length} decisions. Amounts reflect requests authorized by the gateway. Actual provider charges may differ.</p>
-    {events.map((e, i) => <article key={i} className="space-y-2 border-t py-4 text-sm">
-      <div className="flex flex-wrap gap-3"><strong className={e.decision === 'blocked' ? 'text-rose-300' : 'text-emerald-300'}>{e.decision}</strong>
+    {events.length === 0 && <p role="status">No decisions match this view.</p>}
+    {events.map((e, i) => {
+      const allowed = e.decision === 'allowed';
+      const approval = !allowed && /^Policy rule '.+' requires human approval[.]$/.test(e.reason);
+      const Icon = allowed ? CircleCheck : approval ? UserCheck : CircleX;
+      return <article key={e.time + '-' + i} className="space-y-2 border-t py-4 text-sm break-words">
+      <div className="flex flex-wrap gap-3">
+        <strong className={'inline-flex items-center gap-2 ' + (allowed ? 'text-emerald-800 dark:text-emerald-300' :
+          approval ? 'text-amber-800 dark:text-amber-300' : 'text-rose-800 dark:text-rose-300')}>
+          <Icon size={18} />{allowed ? 'Allow' : approval ? 'Require approval · blocked' : 'Deny'}
+        </strong>
         <span>{usd(e.amount)}</span><time className="text-muted-foreground sm:ml-auto">{new Date(e.time).toUTCString()}</time></div>
       <p className="font-mono">{e.action} → {e.target}</p><p className="text-muted-foreground">{e.reason}</p>
-    </article>)}
+    </article>})}
   </section>;
 }
 
@@ -130,7 +139,8 @@ node limitrum.mjs start`;
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Policy templates">
           {([['zero-cost', 'Zero-cost'], ['bounded-spend', 'Bounded spend']] as const).map(([key, title]) =>
-            <button type="button" key={key} className="btn border hover:bg-muted" onClick={() => {
+            <button type="button" key={key} aria-pressed={input.day === templates[key].day && input.cap === templates[key].cap && input.rate === templates[key].rate}
+              className="btn border hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-muted" onClick={() => {
               setInput(current => ({ ...current, day: templates[key].day, cap: templates[key].cap, rate: templates[key].rate }));
               setError('');
             }}>{title}</button>)}
@@ -146,6 +156,9 @@ node limitrum.mjs start`;
         </div>
         <p className="text-xs leading-5 text-muted-foreground">Two zeros restrict the agent to zero-cost calls. Your app supplies the cost. The daily limit resets at midnight UTC.</p>
         <label className="block text-sm font-medium">Calls per minute<input className="field mt-2" inputMode="numeric" {...edit('rate')}/></label>
+        <div className="rule-flow" role="status">
+          {result.value && !error ? <><span>${input.cap} / call</span><ArrowRight size={14}/><span>${input.day} / day</span><ArrowRight size={14}/><span>{input.rate} / min</span></> : 'Review policy settings'}
+        </div>
         {(error || result.error) && <p role="alert" className="text-sm text-red-700 dark:text-rose-300">{error || result.error}</p>}
         <a className="btn btn-primary w-full aria-disabled:opacity-50" aria-disabled={!result.value || !!error}
           href={result.value && !error ? 'data:application/json;charset=utf-8,' + encodeURIComponent(result.value + '\n') : undefined}
@@ -188,7 +201,7 @@ export default function PolicyBuilder() {
       {(['Policy', 'Decisions'] as const).map(item =>
         <button type="button" key={item} aria-pressed={view === item}
           className="btn border hover:bg-muted aria-pressed:bg-foreground aria-pressed:text-background"
-          onClick={() => setView(item)}>{item}</button>)}
+          onClick={() => setView(item)}>{item === 'Policy' ? <ListChecks size={18}/> : <ScrollText size={18}/>}{item}</button>)}
     </div>
     <div hidden={view !== 'Policy'}><PolicyEditor /></div>
     {view === 'Decisions' && <DecisionFiles />}

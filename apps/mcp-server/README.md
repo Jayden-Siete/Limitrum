@@ -2,7 +2,7 @@
 
 MCP server and local HTTP gateway for Limitrum policy verification.
 
-Use it with Claude Desktop, Claude Code, Cursor, and other MCP-compatible clients to put Limitrum before sensitive tool execution.
+Use it with Claude Desktop, Cursor, and other MCP-compatible clients to put Limitrum before sensitive tool execution.
 
 Use it as the guard step in an MCP gateway:
 
