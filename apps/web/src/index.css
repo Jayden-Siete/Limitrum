@@ -200,17 +200,6 @@
   .dark .hero .body-lg { color: #cdced0; }
   .dark .hero .eyebrow, .dark .hero h1 span { color: #96baff; }
   .dark .hero .btn-primary:not(:hover) { background: white; color: black; }
-  .dark .hero-art { filter: invert(1) hue-rotate(180deg); }
-  .hero-art {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: min(100%, 1450px);
-    height: 100%;
-    object-fit: cover;
-    object-position: 52% center;
-    z-index: -1;
-  }
   .hero .eyebrow, .hero h1 span { color: #1648de; }
   .hero .heading-xl {
     font-size: clamp(3rem, 6vw, 5.8rem);
@@ -244,18 +233,8 @@
     color: var(--limitrum-steel);
   }
   .launch #download { max-width: none; scroll-margin-top: 6rem; }
-  @media (min-width: 1450px) {
-    .hero-art { mask-image: linear-gradient(to right,transparent,black 14% 94%,transparent); }
-  }
   @media (max-width: 880px) {
     .hero { padding-block: 3rem 0; display: flex; flex-direction: column; }
-    .hero-art {
-      position: static;
-      order: 1;
-      height: min(84vw, 440px);
-      object-position: 98% center;
-      mask-image: linear-gradient(transparent,black 14%);
-    }
     .hero .heading-xl { font-size: clamp(2.6rem, 12vw, 4rem); }
     .hero .body-lg { max-width: 30rem; }
     .policy-intro { grid-template-columns: 1fr; gap: 1.5rem; }
@@ -289,8 +268,6 @@ html:has(dialog[open]) { overflow: hidden; }
   .hero .shell > .flex, .film-panel .shell > .flex { justify-content: center; }
 }
 
-.film-panel .shell { width: min(96%, 1600px); }
-.film-panel video { object-fit: contain; background: black; box-shadow: 0 20px 60px #0008; }
 .execution-grid { display:grid; align-items:center; gap:clamp(1.5rem,4vw,4rem); }
 @media (min-width: 960px) { .execution-grid {grid-template-columns: 1fr 1fr} }
 .execution-art {position:relative; overflow:hidden; border-radius:1rem; background:#080d15}
@@ -304,13 +281,11 @@ html:has(dialog[open]) { overflow: hidden; }
   .launch > section, .research header, footer, .lab-shell {position:relative; isolation:isolate}
   .in-motion::before {content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
     background:radial-gradient(ellipse 40% 60% at calc(50% + 90% * var(--mx,0)) calc(50% + 90% * var(--my,0)),rgb(115 143 195 / var(--glow,.09)),transparent)}
-  .hero.in-motion::before {z-index:0; --glow:.18; mix-blend-mode:screen}
   .hero .shell {position:relative}
-  .hero-art, .execution-art img, .policy-intro img, .scan {transition: transform .55s ease-out, top .55s ease-out}
-  .hero.in-motion .hero-art {transform:translate(calc(var(--mx)*20px),calc(var(--my)*18px)) scale(1.035); animation:drift 8s ease-in-out infinite alternate}
+  .hero {contain:paint}
+  .execution-art img, .scan {transition: transform .55s ease-out, top .55s ease-out}
   #solution.in-motion img {transform:translate(calc(var(--mx)*-20px),calc(var(--my)*-18px)) scale(1.05)}
   .scan {transform:translate(calc(var(--mx)*32px),calc(var(--my)*20px))}
-  #guards.in-motion img {transform:perspective(1200px) rotateY(calc(var(--mx)*6deg)) rotateX(calc(var(--my)*-5deg))}
   #integrations.in-motion::before {background-image:radial-gradient(hsl(var(--foreground)/.13) 1px,transparent 1px); background-size:22px 22px; background-position:calc(var(--mx)*18px) calc(var(--my)*18px);mask-image:linear-gradient(black,transparent)}
   #docs.in-motion::before {background:linear-gradient(108deg,transparent 30%,#8394ba16 calc(50% + var(--mx)*32%),transparent 70%)}
   #pricing article, #figures figure, .btn, button svg, footer img, #guards svg {transition:border-color .25s,box-shadow .3s,background-color .25s,transform .35s}
@@ -320,5 +295,110 @@ html:has(dialog[open]) { overflow: hidden; }
   .research header, footer {--glow:.055}
   footer.in-motion img {transform:translateX(calc(var(--mx)*6px))}
 }
-@keyframes drift {to {translate:0 -5px}}
 @keyframes trace {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+
+/* Optical stack. One scene unit is 1/540 of the artwork width. */
+.optics {position:absolute;inset:0;pointer-events:none;--x:0;--y:0;overflow:hidden;background:linear-gradient(154deg,#eceae4,transparent 65%)}
+.dark .optics {background:linear-gradient(154deg,#18191c,transparent 60%)}
+.stack {position:absolute;width:min(55%, 82vh, 860px);aspect-ratio:1;top:50%;left:calc(50% + min(22vw,345px));translate:-50% -50%;perspective:1100px;container-type:inline-size}
+.stack::before {content:"";position:absolute;inset:66% 3% 4%;background:radial-gradient(ellipse,#191f3655,transparent 68%);transform:translate(calc(-4% * var(--x)),calc(6% * var(--y)))}
+.caustic {position:absolute;inset:-8%;background:radial-gradient(ellipse 25% 35% at 57% 50%,#fff9,transparent),radial-gradient(ellipse 23% 39% at 70% 57%,#769dff38,transparent),radial-gradient(ellipse 49% 42% at 52% 40%,transparent 68%,#fff6 73%,transparent 86%);transform:translate(calc(15% * var(--x)),calc(12% * var(--y))) rotate(calc(12deg * var(--x)))}
+.dark .caustic {opacity:.24}
+.plate {position:absolute;inset:0;transform-origin:50% calc(50% - var(--depth)*12%);--speed:6s;--depth:0}
+.p0 {--depth:2;--speed:5.9s}
+.p1 {--depth:1;--speed:5.2s}
+.p2 {--speed:4.2s}
+.p3 {--depth:-1;--speed:6.1s}
+.p4 {--depth:-2;--speed:5.5s}
+.plate img {width:100%;height:100%;display:block}
+.relay {position:absolute;z-index:6;left:31%;top:31%;width:1.1%;aspect-ratio:1;background:white;border-radius:100%;box-shadow:0 0 7px 2px #4986ff;opacity:0}
+.right-relay {left:72%}
+@media(max-width:880px){
+ .optics {position:relative;order:1;width:100%;height:min(96vw,490px);background:none!important}
+ .stack {width:min(98%,490px);left:50%}
+ .hero .shell {text-align:center}
+ .hero .body-lg {margin-inline:auto}
+ .hero .shell > .flex {justify-content:center}
+}
+@media(min-width:881px){.hero {min-height:min(54vw,82vh,860px);display:grid;align-items:center}}
+.film-panel {position:relative;overflow:hidden;border:0}
+.film-panel video {display:block;box-shadow:none;border:0;border-radius:0}
+.film-panel button {position:absolute;bottom:4%;right:3%;display:grid;place-items:center;border-radius:50%;background:#121314bf;color:white;width:44px;height:44px}
+.guard {padding:1.35rem 1rem;border-top:1px solid hsl(var(--border));border-radius:.6rem}
+.guard[aria-pressed=true] {background:hsl(var(--muted));border-color:#6482da}
+.guard[aria-pressed=true] svg {color:#517beb}
+.aperture {text-align:center;font:600 .85rem monospace}
+.aperture svg {width:100%;max-height:380px}
+.track {height:2px;background:hsl(var(--border))}
+.track i,.link-line {display:block;height:2px;background:linear-gradient(90deg,transparent,#467cff)}
+.link-line {width:20%;background:linear-gradient(90deg,transparent,#467cff,transparent)}
+@media(max-width:1023px){.link-line{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .in-motion .plate {transform:translate3d(calc(var(--x)*(1.6% + var(--depth)*2%)),calc(var(--y)*(2% + var(--depth)*2%)),calc(var(--depth)*6px)) rotateY(calc(var(--x)*-9deg)) rotateX(calc(var(--y)*9deg)) rotateZ(calc(var(--x)*var(--depth)*.8deg))}
+ .in-motion .float-face {animation:hoverplate var(--speed) ease-in-out infinite alternate;animation-delay:calc(-1.2s * (2 + var(--depth)))}
+ .in-motion .relay {animation:relay 3.6s ease-in infinite;will-change:transform}
+ .in-motion .right-relay {animation-delay:-1.75s}
+ .in-motion .caustic {transition:transform .44s ease-out}
+ .in-motion .plate,.in-motion .stack::before {transition:transform .34s cubic-bezier(.2,.64,.3,1)}
+ .in-motion .rotor {animation:spin 48s linear infinite}
+ .in-motion .intent {animation:fire 2s linear infinite}
+ .aperture circle,.track i,.link-line,.guard,#pricing article {transition:transform .5s,width .5s,box-shadow .35s,background .35s}
+ .in-motion .aperture > svg {transform:perspective(760px) rotateY(calc(var(--mx)*18deg)) rotateX(calc(-12deg * var(--my)));transition:transform .4s}
+ #pricing article:is(:hover,:focus-within){transform:translateY(-6px);box-shadow:0 18px 35px -15px #7379904d}
+ .in-motion .rule-flow svg {animation:connect .6s ease-out}
+ footer.in-motion img {animation:tide 6s ease-in-out infinite alternate}
+ .research header.in-motion::before {animation:tide 10s ease-in-out infinite alternate;overflow:hidden}
+}
+
+
+@keyframes tide {to {scale:1.08}}
+@keyframes relay {0% {opacity:0} 13%,70% {opacity:1} 85%,100% {transform:translateY(40cqw);opacity:0}}
+@keyframes spin {to {rotate:360deg}}
+@keyframes fire {to {stroke-dashoffset:-219}}
+@keyframes connect {from {translate:-6px;opacity:0}}
+.research header {overflow:clip}
+.reader {display:flex;flex-direction:column}
+.reader.expanded {position:fixed;inset:0;z-index:200}
+body:has(.expanded) {overflow:hidden}
+body:has(.expanded) .research {z-index:150}
+.tools {display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:10px;font-size:13px}
+.tools :is(button,input,a,select) {background:hsl(var(--muted));color:inherit;padding:.5rem .65rem;border-radius:.4rem;min-height:36px;max-width:100%}
+.tools button:hover,.tools a:hover {background:hsl(var(--foreground));color:hsl(var(--background))}
+.sheets {position:relative;height:74vh;overflow:auto;background:#58595d;overflow-anchor:none}
+.expanded .sheets {flex:1}
+.sheet {position:relative;width:var(--sheet);margin:0 auto 12px;background:white}
+.sheet canvas {width:100%;height:100%}
+.textLayer {position:absolute;inset:0;overflow:clip;line-height:1;text-align:left;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}
+.textLayer :is(span,br) {color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
+.textLayer span {font-size:calc(var(--text-scale-factor)*var(--font-height));transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1)) scale(var(--min-font-size-inv))}
+.textLayer ::selection {background:#4778fe55}
+.hero.in-motion::before {display:none}
+.float-face {position:absolute;inset:0}
+
+.specular {position:absolute;left:42%;top:calc(53% - 12% * var(--depth));width:20%;height:3.5%;background:radial-gradient(ellipse,white,transparent 68%);opacity:.85;rotate:-12deg}
+.in-motion .specular {animation:shine var(--speed) ease-in-out infinite alternate;animation-delay:calc(-1s * (2 + var(--depth)))}
+@keyframes shine {from {translate:-80% -65%;opacity:.12} 55% {opacity:.96} to {translate:80% -90%;opacity:.2}}
+.in-motion .float-face,.in-motion .plate,.in-motion .caustic {will-change:transform}
+
+@media(max-width:640px){.in-motion .specular {animation:none}.hero .heading-xl {font-size:clamp(2.4rem,10vw,3.6rem)}}
+
+/* Each transparent plate occupies only one vertical band of its square texture. */
+.plate .float-face {inset:auto 0;top:calc(34% - var(--depth)*11%);height:40%;overflow:hidden}
+.float-face img {position:absolute;top:calc(-85% + var(--depth)*27.5%);height:250%}
+.float-face .specular {top:calc(47.5% - var(--depth)*2.5%);height:8.75%}
+@keyframes hoverplate {from {translate:0 -2.5%} to {translate:0 2.5%}}
+@media(prefers-reduced-motion:no-preference){
+  .in-motion .economy .plate {transform:translate(calc(var(--x)*(1.6% + var(--depth)*2%)),calc(var(--y)*(2% + var(--depth)*2%))) scale(calc(1 + var(--depth)*.005))}
+  .economy .caustic {
+    inset:10% 3% 10% 36%;
+    background:radial-gradient(ellipse 55% 65% at 40% 42%,#fff9,transparent 86%),
+      radial-gradient(ellipse 42% 60% at 60% 59%,#769dff38,transparent);
+    transform:translate3d(calc(26% * var(--x)),calc(14% * var(--y)),0);
+  }
+  .economy .stack::before {transition:none;transform:none}
+  .in-motion .economy .float-face {will-change:auto}
+  .economy .plate {transition-duration:.28s}
+  .economy .plate:not(.p2) .specular {animation:none;opacity:.62}
+  .in-motion .economy .p2 {transform:translate(calc(var(--x)*1.6%),calc(var(--y)*2%)) rotateY(calc(var(--x)*-7deg)) rotateX(calc(var(--y)*7deg))}
+  .economy .right-relay {animation:none}
+}

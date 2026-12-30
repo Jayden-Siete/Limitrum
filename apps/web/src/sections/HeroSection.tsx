@@ -1,3 +1,4 @@
+import ExecutionLayers from "./ExecutionLayers";
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, CheckCircle2, Download, FileArchive, Github, ShieldCheck, Terminal } from 'lucide-react';
@@ -16,7 +17,7 @@ async function getRelease(signal?: AbortSignal): Promise<Release> {
 export default function HeroSection() {
   return (
     <section className="hero border-b">
-      <img className="hero-art" src="/assets/authority.webp" width="2880" height="1620" alt="" fetchPriority="high" />
+      <ExecutionLayers />
       <div className="shell">
         <p className="eyebrow">Open source · Self-hosted</p>
         <h1 className="heading-xl">

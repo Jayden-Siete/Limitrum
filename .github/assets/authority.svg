@@ -7,7 +7,7 @@
   <style>text{font:18px Arial,sans-serif;fill:#414856;text-anchor:middle}.title{font:bold 23px Arial,sans-serif;fill:#141720}.label{font:bold 15px monospace;letter-spacing:2px;fill:#2653cb}.link{stroke:#2653cb;stroke-width:2;fill:none;marker-end:url(#arrow)}</style>
 </defs>
 <rect width="940" height="665" rx="22" fill="#f7f8fa"/>
-<text x="470" y="38" class="label">LIMITRUM  /  PROTECTED TOOL CALL</text>
+<text x="470" y="38" class="label">LIMITRUM 0.2.0  /  PROTECTED TOOL CALL</text>
 <g stroke="#bac2cf" fill="white">
   <rect x="36" y="66" width="266" height="90" rx="13"/>
   <rect x="337" y="66" width="266" height="90" rx="13"/>
@@ -24,14 +24,14 @@
 <path class="link" d="M470 156V240"/><path class="link" d="M282 293H317"/><path class="link" d="M623 293H658"/>
 <path class="link" d="M470 346V498"/><path class="link" d="M470 397H169V498"/><path class="link" d="M470 397H771V498"/>
 <text x="169" y="103" class="title">Agent</text><text x="169" y="132">Reasoning · proposal</text>
-<text x="470" y="103" class="title">Action intent</text><text x="470" y="132">Host adapter</text>
+<text x="470" y="103" class="title">Action intent</text><text x="470" y="132">Host maps the request</text>
 <text x="771" y="103" class="title">Identity</text><text x="771" y="132">Agent ID · optional proof</text>
 <text x="169" y="222" class="label">POLICY KERNEL</text>
 <text x="169" y="283" class="title">State + rules</text><text x="169" y="315">Limits · history</text>
-<text x="470" y="283" style="fill:white" class="title">Deterministic checks</text><text x="470" y="315" style="fill:#ced8fa">Identity → ordered guards</text>
+<text x="470" y="283" style="fill:white" class="title">Deterministic checks</text><text x="470" y="315" style="fill:#ced8fa">Identity → guards 1–11</text>
 <text x="771" y="283" class="title">Audit log</text><text x="771" y="315">DB mode · hash chain</text>
 <text x="470" y="476" class="label" transform="translate(148)">HOST ENFORCEMENT</text>
 <text x="169" y="540" class="title">Allow</text><text x="169" y="575">Host invokes</text><text x="169" y="599">the protected tool</text>
 <text x="470" y="540" class="title">Deny</text><text x="470" y="575">Stop the call</text>
-<text x="771" y="540" class="title">Require approval</text><text x="771" y="575">Stop · obtain approval</text><text x="771" y="599">and verify again</text>
+<text x="771" y="540" class="title">Require approval</text><text x="771" y="575">Blocked · seek approval</text><text x="771" y="599">and verify again</text>
 </svg>

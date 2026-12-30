@@ -34,6 +34,7 @@ export default function SolutionSection() {
               </button>
             ))}
           </div>
+          <div className="track"><i style={{width: (10 + selected * 20) + '%'}}/></div>
           <div aria-live="polite" className="mt-6 mx-auto max-w-2xl text-center">
             <p className="min-h-[5em] leading-relaxed text-muted-foreground">{step.desc}</p>
             <code className="block mt-3 text-sm break-words">{step.example}</code>

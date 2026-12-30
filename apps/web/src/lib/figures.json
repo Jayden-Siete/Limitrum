@@ -1,0 +1,107 @@
+[
+  {
+    "id": "Figure 1",
+    "file": "v2/figure-1.svg",
+    "title": "System context and trust boundaries for Limitrum",
+    "desc": "Untrusted reasoning and adversarial context inputs are separated from external side effects by the host governance boundary containing integration adapters, LimitrumGuard, and the persistent policy/audit stores.",
+    "page": 6
+  },
+  {
+    "id": "Figure 2",
+    "file": "v2/figure-2.svg",
+    "title": "Package dependency graph across the public Limitrum TypeScript snapshot",
+    "desc": "Surface packages (@limitrum/mcp-server, @limitrum/gateway) and host applications invoke @limitrum/sdk, which coordinates with @limitrum/db in local database mode.",
+    "page": 7
+  },
+  {
+    "id": "Figure 3",
+    "file": "v2/figure-3.svg",
+    "title": "Exact runtime authorization pipeline inside verifyViaDb()",
+    "desc": "After input normalization, canonical hashing, policy loading, and UTC-day spend aggregation, Guards 0–11 run sequentially and short-circuit on the first blocking verdict.",
+    "page": 8
+  },
+  {
+    "id": "Figure 4",
+    "file": "v2/figure-4.svg",
+    "title": "Ordered interception flow across agent, adapter, LimitrumGuard, SQLite/libSQL store, and target tool.",
+    "desc": "",
+    "page": 9
+  },
+  {
+    "id": "Figure 5",
+    "file": "v2/figure-5.svg",
+    "title": "Canonical control flow of LimitrumGuard.verifyViaDb() (lines 368–607 of LimitrumGuard.ts).",
+    "desc": "",
+    "page": 10
+  },
+  {
+    "id": "Figure 6",
+    "file": "v2/figure-6.svg",
+    "title": "Policy rule evaluation semantics in policyRules.ts",
+    "desc": "Rules are sorted descending by priority and evaluated first-match; an allow or freshly approved rule clears Guard 1 only and still traverses Guards 2–11.",
+    "page": 11
+  },
+  {
+    "id": "Figure 7",
+    "file": "v2/figure-7.svg",
+    "title": "Stateful SQL window queries driving Guards 4, 6, and 7",
+    "desc": "Note that daily budget aggregation sums only allowed rows, whereas rate limiting and loop detection count all logged intents within their trailing windows.",
+    "page": 12
+  },
+  {
+    "id": "Figure 8",
+    "file": "v2/figure-8.svg",
+    "title": "Ed25519 identity-proof verification pipeline implemented in identity.ts and enforced by Guard 0.",
+    "desc": "",
+    "page": 12
+  },
+  {
+    "id": "Figure 9",
+    "file": "v2/figure-9.svg",
+    "title": "Metadata-carried approval check inside hasFreshApproval() (policyRules.ts).",
+    "desc": "",
+    "page": 13
+  },
+  {
+    "id": "Figure 10",
+    "file": "v2/figure-10.svg",
+    "title": "Per-agent SHA-256 tamper-evident audit hash-chain construction in writeLog() (LimitrumGuard.ts, lines 891–960).",
+    "desc": "",
+    "page": 14
+  },
+  {
+    "id": "Figure 11",
+    "file": "v2/figure-11.svg",
+    "title": "Dual-mode LimitrumGuard and guardTool() wrapper integration architecture.",
+    "desc": "",
+    "page": 15
+  },
+  {
+    "id": "Figure 12",
+    "file": "v2/figure-12.svg",
+    "title": "Model Context Protocol server architecture showing tool routing, environment-variable execution gates, and pre-execution LimitrumGuard checks.",
+    "desc": "",
+    "page": 16
+  },
+  {
+    "id": "Figure 13",
+    "file": "v2/figure-13.svg",
+    "title": "HTTP gateway route dispatch, API-key authentication gate, and fail-safe client error handling.",
+    "desc": "",
+    "page": 17
+  },
+  {
+    "id": "Figure 14",
+    "file": "v2/figure-14.svg",
+    "title": "Three reference deployment topologies supported by Limitrum’s dual-mode SDK and libSQL client configuration.",
+    "desc": "",
+    "page": 17
+  },
+  {
+    "id": "Figure 15",
+    "file": "v2/figure-15.svg",
+    "title": "Qualitative shared security responsibility model",
+    "desc": "The four groups distinguish kernel controls from complementary host, identity administration, and infrastructure responsibilities.",
+    "page": 20
+  }
+]

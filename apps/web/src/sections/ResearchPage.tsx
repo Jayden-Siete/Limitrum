@@ -1,3 +1,5 @@
+import figures from '../lib/figures.json';
+import ReportReader from './ReportReader';
 import { useEffect, useRef, useState } from 'react';
 import { useSeo } from '../hooks/useSeo';
 import {
@@ -25,23 +27,6 @@ const SUSTAINNOV = 'https://sustainnov.net';
 const REPORT_SHA256 = 'AE4C1A2B3C9E7168A771BB251DC9F08CA7036A92A0247576FD9DB34CD0417887';
 const REPORT_SIZE_BYTES = 1023050;
 const REPORT_PAGES = 23;
-
-const figures = [
-  { id: 'fig_a', file: 'fig_a_context_boundaries.svg', title: 'System context and trust boundaries', desc: 'System context and trust boundaries for Limitrum. Untrusted reasoning and adversarial context inputs are separated from external side effects by the host governance boundary containing integration adapters, LimitrumGuard, and the persistent policy/audit stores.' },
-  { id: 'fig_b', file: 'fig_b_package_deps.svg', title: 'Package dependency graph', desc: 'Package dependency graph across the public Limitrum TypeScript snapshot. Surface packages (@limitrum/mcp-server, @limitrum/gateway) and host applications invoke @limitrum/sdk, which coordinates with @limitrum/db in local database mode.' },
-  { id: 'fig_c', file: 'fig_c_guard_pipeline.svg', title: 'Runtime authorization pipeline', desc: 'Exact runtime authorization pipeline inside verifyViaDb(). After input normalization, canonical hashing, policy loading, and UTC-day spend aggregation, Guards 0–11 run sequentially and short-circuit on the first blocking verdict.' },
-  { id: 'fig_d', file: 'fig_d_sequence_diagram.svg', title: 'Authorization sequence', desc: 'Ordered interception flow across agent, adapter, LimitrumGuard, SQLite/libSQL store, and target tool.' },
-  { id: 'fig_e', file: 'fig_e_policy_semantics.svg', title: 'Policy rule evaluation', desc: 'Policy rule evaluation semantics in policyRules.ts. Rules are sorted descending by priority and evaluated first-match; an allow or freshly approved rule clears Guard 1 only and still traverses Guards 2–11.' },
-  { id: 'fig_f', file: 'fig_f_state_transitions.svg', title: 'Stateful guard queries', desc: 'Stateful SQL window queries driving Guards 4, 6, and 7. Daily budget aggregation sums only allowed rows, whereas rate limiting and loop detection count all logged intents within their trailing windows.' },
-  { id: 'fig_g', file: 'fig_g_crypto_identity.svg', title: 'Ed25519 identity verification', desc: 'Ed25519 identity-proof verification pipeline implemented in identity.ts and enforced by Guard 0.' },
-  { id: 'fig_h', file: 'fig_h_approval_workflow.svg', title: 'Approval metadata check', desc: 'Metadata-carried approval check inside hasFreshApproval() (policyRules.ts).' },
-  { id: 'fig_i', file: 'fig_i_audit_chain.svg', title: 'Tamper-evident audit chain', desc: 'Per-agent SHA-256 tamper-evident audit hash-chain construction in writeLog() (LimitrumGuard.ts, lines 891–960).' },
-  { id: 'fig_j', file: 'fig_j_sdk_integration.svg', title: 'SDK and guardTool integration', desc: 'Dual-mode LimitrumGuard and guardTool() wrapper integration architecture.' },
-  { id: 'fig_k', file: 'fig_k_mcp_architecture.svg', title: 'MCP server architecture', desc: 'Model Context Protocol server architecture showing tool routing, environment-variable execution gates, and pre-execution LimitrumGuard checks.' },
-  { id: 'fig_l', file: 'fig_l_gateway_deployment.svg', title: 'HTTP gateway and authentication', desc: 'HTTP gateway route dispatch, API-key authentication gate, and fail-safe client error handling.' },
-  { id: 'fig_m', file: 'fig_m_deployment_topologies.svg', title: 'Reference deployment topologies', desc: 'Three reference deployment topologies supported by Limitrum’s dual-mode SDK and libSQL client configuration.' },
-  { id: 'fig_n', file: 'fig_n_security_responsibility.svg', title: 'Shared security responsibilities', desc: 'Qualitative shared security responsibility model. The four groups distinguish kernel controls from complementary host, identity administration, and infrastructure responsibilities.' },
-];
 
 const researchGraph = {
   '@context': 'https://schema.org',
@@ -139,7 +124,7 @@ export default function ResearchPage() {
 
   const [copied, setCopied] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
+
   const [zoom, setZoom] = useState(false);
   const [activeFigure, setActiveFigure] = useState<(typeof figures)[number] | null>(null);
   const closeFigureRef = useRef<HTMLButtonElement>(null);
@@ -232,7 +217,7 @@ export default function ResearchPage() {
             <h2 className="mt-6 max-w-3xl text-xl font-semibold">Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents</h2>
             <div className="flex flex-wrap gap-3 mt-4">
               <a href="/assets/research/report.pdf" className="btn btn-primary">Read report · PDF</a>
-              <a href="#report-preview" className="btn border">Preview pages</a>
+              <a href="#report-preview" className="btn border">Read online</a>
               <a
                 href={`https://doi.org/${REPORT_DOI}`}
                 target="_blank"
@@ -388,21 +373,12 @@ export default function ResearchPage() {
           <section id="figures" className="border-t border-border/50 pt-10">
             <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight mb-2">Official architecture figures</h2>
             <p className="text-muted-foreground mb-6">
-              Extracted from the technical report (v2.0). The full report, including all figures, is available via
+              Extracted from the technical report (v2.0), Jay Ess Agba · CC BY 4.0. The full report, including all figures, is available via
               the DOI above.
             </p>
 
             <div className="rounded-xl border border-border overflow-hidden mb-8">
-              <div id="report-preview" className="scroll-mt-24 bg-muted/40 p-3">
-                <div className="mb-3 flex flex-wrap justify-center items-center gap-2">
-                  <span className="text-sm">Report preview</span>
-                  {[1, 2, 3].map(n => <button key={n} aria-label={`Preview page ${n}`} className="btn border aria-pressed:bg-foreground aria-pressed:text-background"
-                    aria-pressed={page === n} onClick={() => setPage(n)}>{n}</button>)}
-                </div>
-                <a href={`/assets/research/report.pdf#page=${page}`}>
-                  <img className="mx-auto w-full max-w-2xl shadow-md" loading="lazy" src={`/assets/research/page-0${page}.jpg`} alt={`Report page ${page}. Open the full PDF`} />
-                </a>
-              </div>
+              <ReportReader />
               <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-border bg-card">
                 <div className="min-w-0">
                   <div className="text-sm text-muted-foreground">
@@ -454,7 +430,7 @@ export default function ResearchPage() {
                     aria-label={`View ${f.title} at full size`}
                   >
                     <img
-                      src={`/assets/research/figures/${f.file.replace('.svg', '.png')}`}
+                      src={`/assets/research/${f.file}`}
                       alt=""
                       className="w-full h-auto p-2"
                       loading="lazy"
@@ -465,8 +441,8 @@ export default function ResearchPage() {
                     </span>
                   </button>
                   <figcaption className="pt-3">
-                    <div className="font-mono text-xs text-muted-foreground mb-1">{f.id}</div>
-                    <div className="font-semibold text-sm mb-1">{f.title}</div>
+                    <div className="font-mono text-xs text-muted-foreground mb-1">{f.id} · p. {f.page}</div>
+                    <div className="font-semibold text-sm mb-1">{f.title}{f.desc && '.'}</div>
                     <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
                   </figcaption>
                 </figure>
@@ -535,10 +511,10 @@ export default function ResearchPage() {
             </div>
             <button className="btn border mb-3" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? 'Fit width' : 'Enlarge figure'}</button>
             <div className="max-h-[60vh] overflow-auto rounded-lg bg-white" tabIndex={0} role="region" aria-label="Scrollable figure">
-              <img src={`/assets/research/figures/${activeFigure.file.replace('.svg', '.png')}`}
+              <img src={`/assets/research/${activeFigure.file}`}
                 alt={activeFigure.title} className={zoom ? 'w-[1450px] max-w-none' : 'w-full'} />
             </div>
-            <a className="inline-flex mt-3 text-sm underline underline-offset-4" href={`/assets/research/figures/${activeFigure.file}`} target="_blank" rel="noopener noreferrer">
+            <a className="inline-flex mt-3 text-sm underline underline-offset-4" href={`/assets/research/${activeFigure.file}`} target="_blank" rel="noopener noreferrer">
               Open full resolution
             </a>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{activeFigure.desc}</p>

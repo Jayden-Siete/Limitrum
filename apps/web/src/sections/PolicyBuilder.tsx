@@ -156,7 +156,7 @@ node limitrum.mjs start`;
         </div>
         <p className="text-xs leading-5 text-muted-foreground">Two zeros restrict the agent to zero-cost calls. Your app supplies the cost. The daily limit resets at midnight UTC.</p>
         <label className="block text-sm font-medium">Calls per minute<input className="field mt-2" inputMode="numeric" {...edit('rate')}/></label>
-        <div className="rule-flow" role="status">
+        <div className="rule-flow" key={[input.day,input.cap,input.rate].join('/')} role="status">
           {result.value && !error ? <><span>${input.cap} / call</span><ArrowRight size={14}/><span>${input.day} / day</span><ArrowRight size={14}/><span>{input.rate} / min</span></> : 'Review policy settings'}
         </div>
         {(error || result.error) && <p role="alert" className="text-sm text-red-700 dark:text-rose-300">{error || result.error}</p>}

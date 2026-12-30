@@ -9,8 +9,11 @@ export function useSceneMotion(path: string) {
     let pointer: PointerEvent | undefined;
     function render() {
       frame = 0;
-      for (const scene of visible) {
-        const box = scene.getBoundingClientRect();
+      // Read layout once before writes. The hero has its own pointer controller.
+      const boxes = Array.from(visible)
+        .filter(scene => !scene.matches('.hero, .film-panel'))
+        .map(scene => ({scene, box: scene.getBoundingClientRect()}));
+      for (const {scene, box} of boxes) {
         const over = pointer && pointer.clientY >= box.top && pointer.clientY <= box.bottom;
         const x = over && pointer ? (pointer.clientX - box.left) / box.width - .5 : 0;
         const y = over && pointer ? (pointer.clientY - box.top) / box.height - .5 :

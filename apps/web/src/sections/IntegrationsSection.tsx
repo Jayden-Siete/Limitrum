@@ -131,6 +131,7 @@ export default function IntegrationsSection() {
               </button>
             ))}
           </div>
+          <div className="link-line" aria-hidden="true" style={{transform: 'translateX(' + (active*100) + '%)'}}/>
           <div key={stack.name} className="grid md:grid-cols-2 gap-4 p-4 sm:p-6">
             <p className="md:col-span-2 text-sm text-muted-foreground leading-relaxed">{stack.description}</p>
             <CodeBlock label="Setup" value={stack.command} />
