@@ -11,27 +11,21 @@ export default function LaunchFilm() {
     const v = film.current!;
     const pref = matchMedia('(prefers-reduced-motion: reduce)');
     const change = () => { setReduce(pref.matches); setManual(undefined); };
-    let visible = false;
     const sync = () => {
-      v.autoplay = run && visible && !document.hidden;
+      v.autoplay = run && !document.hidden;
       if (!v.autoplay) v.pause();
       else void v.play().catch(() => setPlaying(false));
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    observer.observe(v);
+    sync();
     pref.addEventListener('change', change);
     document.addEventListener('visibilitychange', sync);
     return () => {
-      observer.disconnect();
       pref.removeEventListener('change', change);
       document.removeEventListener('visibilitychange', sync);
     };
   }, [run]);
   return <section className="film-panel" aria-label="Introducing Limitrum">
-    <video ref={film} aria-label="Introducing Limitrum" muted loop playsInline preload="metadata"
+    <video ref={film} aria-label="Introducing Limitrum" muted loop playsInline autoPlay={run} preload={run ? "auto" : "metadata"}
       onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
       poster="/assets/film-poster.jpg" src="/assets/launch.mp4">
       <track kind="captions" label="English" srcLang="en" src="/assets/en.vtt" />

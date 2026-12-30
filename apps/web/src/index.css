@@ -197,7 +197,7 @@
     padding-block: clamp(4rem, 6.5vw, 7rem);
   }
   .dark .hero { background: #0b0b0c; color: white; }
-  .dark .hero .body-lg { color: #cdced0; }
+  .dark .hero .body-lg { color: #e1e3e8; }
   .dark .hero .eyebrow, .dark .hero h1 span { color: #96baff; }
   .dark .hero .btn-primary:not(:hover) { background: white; color: black; }
   .hero .eyebrow, .hero h1 span { color: #1648de; }
@@ -209,7 +209,7 @@
   }
   .hero .body-lg {
     max-width: min(43%, 29rem);
-    color: #43464c;
+    color: #34363c;
     margin-bottom: 2rem;
     line-height: 1.5;
   }
@@ -281,7 +281,6 @@ html:has(dialog[open]) { overflow: hidden; }
   .launch > section, .research header, footer, .lab-shell {position:relative; isolation:isolate}
   .in-motion::before {content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
     background:radial-gradient(ellipse 40% 60% at calc(50% + 90% * var(--mx,0)) calc(50% + 90% * var(--my,0)),rgb(115 143 195 / var(--glow,.09)),transparent)}
-  .hero .shell {position:relative}
   .hero {contain:paint}
   .execution-art img, .scan {transition: transform .55s ease-out, top .55s ease-out}
   #solution.in-motion img {transform:translate(calc(var(--mx)*-20px),calc(var(--my)*-18px)) scale(1.05)}
@@ -298,6 +297,8 @@ html:has(dialog[open]) { overflow: hidden; }
 @keyframes trace {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
 
 /* Optical stack. One scene unit is 1/540 of the artwork width. */
+.hero .shell {position:relative;z-index:1}
+.hero .eyebrow {font-weight:600;letter-spacing:.12em}
 .optics {position:absolute;inset:0;pointer-events:none;--x:0;--y:0;overflow:hidden;background:linear-gradient(154deg,#eceae4,transparent 65%)}
 .dark .optics {background:linear-gradient(154deg,#18191c,transparent 60%)}
 .stack {position:absolute;width:min(55%, 82vh, 860px);aspect-ratio:1;top:50%;left:calc(50% + min(22vw,345px));translate:-50% -50%;perspective:1100px;container-type:inline-size}
