@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
 
 export default function ExecutionLayers() {
   const scene = useRef<HTMLDivElement>(null);
@@ -77,7 +76,7 @@ export default function ExecutionLayers() {
       root.style.removeProperty('--y');
     };
   }, [enabled]);
-  return <>
+  return (
     <div ref={scene} className="optics" aria-hidden="true">
       <div className="caustic" />
       <div className="stack">
@@ -90,9 +89,5 @@ export default function ExecutionLayers() {
         <i className="relay"/><i className="relay right-relay"/>
       </div>
     </div>
-    <button type="button" className="motion-toggle" onClick={() => setEnabled(!enabled)}>
-      {enabled ? <Pause size={14}/> : <Play size={14}/>}
-      {enabled ? 'Pause layers' : 'Play layers'}
-    </button>
-  </>;
+  );
 }

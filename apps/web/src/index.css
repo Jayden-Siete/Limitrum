@@ -382,15 +382,11 @@ body:has(.expanded) .research {z-index:150}
 .float-face img {position:absolute;top:calc(-85% + var(--depth)*27.5%);height:250%}
 .float-face .specular {top:calc(47.5% - var(--depth)*2.5%);height:8.75%}
 
-.motion-toggle {position:absolute;z-index:2;bottom:1rem;right:4%;display:flex;align-items:center;gap:.5rem;min-height:44px;padding:0 1rem;border-radius:2rem;border:1px solid hsl(var(--foreground)/.22);background:hsl(var(--background)/.8);font-size:.8rem}
-.motion-toggle:hover {border-color:currentColor}
 @media(max-width:880px) {
   .hero {display:flex;flex-direction:column;padding-block:3.25rem 3.5rem}
   .hero .body-lg {max-width:30rem}
-  .motion-toggle {right:50%;translate:50% 0}
   .caustic {left:-55%;background-position:center}
 }
-/* Only ExecutionLayers activates .playing, including explicit opt-in on reduced motion. */
 .playing .plate {
   transform:translate3d(calc(var(--x)*(2.4% + var(--depth)*2.1%)),calc(var(--y)*(2.5% + var(--depth)*2.2%)),calc(var(--depth)*7px))
     rotateY(calc(var(--x)*-12deg)) rotateX(calc(var(--y)*12deg)) rotateZ(calc(var(--x)*var(--depth)*1deg));

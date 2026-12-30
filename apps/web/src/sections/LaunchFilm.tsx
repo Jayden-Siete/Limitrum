@@ -10,18 +10,59 @@ export default function LaunchFilm() {
   useEffect(() => {
     const v = film.current!;
     const pref = matchMedia('(prefers-reduced-motion: reduce)');
-    const change = () => { setReduce(pref.matches); setManual(undefined); };
-    const sync = () => {
-      v.autoplay = run && !document.hidden;
-      if (!v.autoplay) v.pause();
-      else void v.play().catch(() => setPlaying(false));
+    const change = () => {
+      setReduce(pref.matches);
+      setManual(previous => previous === false ? false : undefined);
     };
+    let visible = !('IntersectionObserver' in window);
+    // Start on arrival. Stop decoding below the fold after the first frames.
+    let starting = !v.currentTime;
+    let pending = false;
+    let disposed = false;
+    v.defaultMuted = v.muted = true;
+    const sync = () => {
+      if (disposed) return;
+      v.autoplay = run && !document.hidden && (visible || starting);
+      if (!v.autoplay) {
+        v.pause();
+      } else if (v.paused && !pending) {
+        pending = true;
+        void v.play().catch(() => {
+          if (!disposed && v.paused) setPlaying(false);
+        }).finally(() => { pending = false; });
+      }
+    };
+    const started = () => {
+      if (v.currentTime < .75) return;
+      starting = false;
+      v.removeEventListener('timeupdate', started);
+      if (!visible) sync();
+    };
+    const observer = visible ? null : new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) starting = false;
+      sync();
+    });
+    observer?.observe(v);
+    if (starting) v.addEventListener('timeupdate', started);
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    pref.addEventListener('change', change, options);
+    document.addEventListener('visibilitychange', sync, options);
+    window.addEventListener('pageshow', sync, options);
+    v.addEventListener('canplay', sync, options);
+    // Retry a denied play request on a subsequent trusted activation.
+    const retry = (event: Event) => {
+      if (visible && v.paused && !(event.target instanceof Element && event.target.closest('.film-panel button'))) sync();
+    };
+    document.addEventListener('pointerup', retry, options);
+    document.addEventListener('keyup', retry, options);
     sync();
-    pref.addEventListener('change', change);
-    document.addEventListener('visibilitychange', sync);
     return () => {
-      pref.removeEventListener('change', change);
-      document.removeEventListener('visibilitychange', sync);
+      disposed = true;
+      listeners.abort();
+      observer?.disconnect();
+      v.removeEventListener('timeupdate', started);
     };
   }, [run]);
   return <section className="film-panel" aria-label="Introducing Limitrum">
