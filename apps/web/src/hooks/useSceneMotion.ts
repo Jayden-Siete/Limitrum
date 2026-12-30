@@ -1,15 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 export function useSceneMotion(path: string) {
+  const cursor = useRef<PointerEvent | null>(null);
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return;
     const scenes = document.querySelectorAll<HTMLElement>('.launch > section, footer, .research header, .lab-shell');
     const visible = new Set<HTMLElement>();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
-    let pointer: PointerEvent | undefined;
+
     function render() {
       frame = 0;
+      const pointer = cursor.current;
       // Read layout once before writes. The hero has its own pointer controller.
       const boxes = Array.from(visible)
         .filter(scene => !scene.matches('.hero, .film-panel'))
@@ -27,10 +29,11 @@ export function useSceneMotion(path: string) {
       if (!frame && !document.hidden && !reduced.matches) frame = requestAnimationFrame(render);
     }
     function move(e: PointerEvent) {
-      if (e.pointerType === 'mouse') { pointer = e; schedule(); }
+      if (e.pointerType !== 'touch' && !reduced.matches) { cursor.current = e; schedule(); }
     }
-    function reset() { pointer = undefined; schedule(); }
+    function reset() { cursor.current = null; schedule(); }
     function sync() {
+      if (document.hidden || reduced.matches) cursor.current = null;
       scenes.forEach(el => el.classList.toggle('in-motion', visible.has(el) && !document.hidden && !reduced.matches));
       schedule();
     }
@@ -45,7 +48,8 @@ export function useSceneMotion(path: string) {
     scenes.forEach(el => observer.observe(el));
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerleave', reset);
-    window.addEventListener('scroll', schedule);
+    window.addEventListener('blur', reset);
+    window.addEventListener('scroll', reset, { passive: true });
     document.addEventListener('visibilitychange', sync);
     reduced.addEventListener('change', sync);
     return () => {
@@ -53,9 +57,12 @@ export function useSceneMotion(path: string) {
       cancelAnimationFrame(frame);
       document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerleave', reset);
-      window.removeEventListener('scroll', schedule);
+      cursor.current = null;
+      window.removeEventListener('blur', reset);
+      window.removeEventListener('scroll', reset);
       document.removeEventListener('visibilitychange', sync);
       reduced.removeEventListener('change', sync);
     };
   }, [path]);
+  return cursor;
 }

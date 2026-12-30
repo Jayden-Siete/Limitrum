@@ -30,8 +30,8 @@ function Landing() {
   return (
     <main className="launch">
       <HeroSection />
-      <SolutionSection />
       <LaunchFilm />
+      <SolutionSection />
       <GuardsSection />
       <IntegrationsSection />
       <DocumentationSection />
@@ -65,10 +65,10 @@ function Lab() {
 function App() {
   const { pathname } = useLocation();
   useHashScroll();
-  useSceneMotion(pathname);
+  const pointer = useSceneMotion(pathname);
   return (
     <ThemeProvider>
-      {pathname !== '/' && <ParticleBackground />}
+      <ParticleBackground key={pathname} pointer={pointer} />
       <Navigation />
       <Routes>
         <Route path="/" element={<Landing />} />
