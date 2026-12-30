@@ -405,13 +405,18 @@ body:has(.expanded) .research {z-index:150}
 .dark .caustic {opacity:.52;background:radial-gradient(ellipse 26% 37% at 69% 50%,#5c87de70,transparent),radial-gradient(ellipse 41% 38% at 64% 45%,transparent 65%,#b5ccff34 74%,transparent 85%)}
 .p2 .specular {width:28%;left:37%;height:11%;background:radial-gradient(ellipse,#fff 7%,#99cfff88 35%,transparent 70%)}
 .playing.economy .plate {
-  transform:translate3d(calc(var(--x)*(2.6% + var(--depth)*2.2%)),calc(var(--y)*(2.7% + var(--depth)*2.2%)),0)
-    rotate(calc(var(--x)*var(--depth)*1deg)) scale(calc(1 + var(--depth)*.005));
+  transform:translate3d(calc(var(--x)*(2.6% + var(--depth)*2.2%)),calc(var(--y)*(2.7% + var(--depth)*2.2%)),0);
 }
 .playing.economy .p2 {transform:translate(calc(var(--x)*2.6%),calc(var(--y)*2.7%)) rotateY(calc(var(--x)*-11deg)) rotateX(calc(var(--y)*11deg))}
 .economy .caustic {inset:5% 4% 5% 25%;transform:translate3d(calc(25% * var(--x)),calc(16% * var(--y)),0)}
 .economy .stack::before {transform:none}
-.economy .specular {animation-duration:7s}
+/* Avoid rotating the four large transparent textures in software rendering.
+   The centre retains perspective and the light field follows pointer and scroll. */
+.playing.economy .caustic {animation:none}
+.economy .float-face {animation-name:floatLite}
+@keyframes floatLite {from {translate:-.6% -4%} to {translate:.6% 4%}}
+.economy .plate:not(.p2) .specular {animation-name:pulseLite}
+@keyframes pulseLite {from {opacity:.18} to {opacity:.95}}
 @media(prefers-reduced-motion:no-preference){
   .in-motion .scan {animation:scanline 3.5s ease-in-out infinite alternate}
   @keyframes scanline {from {translate:0 -10px;opacity:.55} to {translate:0 12px;opacity:1}}
