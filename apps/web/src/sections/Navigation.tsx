@@ -64,7 +64,7 @@ export default function Navigation() {
         </div>
         <div id="site-links" className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-auto flex-col bg-background border-b p-4 shadow-lg lg:static lg:flex lg:flex-row lg:gap-6 xl:gap-8 lg:shadow-none lg:p-0 lg:border-0 lg:bg-transparent`}>
           {links.map(([label, href]) => (
-            <Link key={href} to={href} onClick={() => setOpen(false)} reloadDocument={path === '/research'}
+            <Link key={href} to={href} onClick={() => setOpen(false)} reloadDocument={href === '/research' || path === '/research'}
               aria-current={path + hash === href ? 'location' : undefined}
               className="p-3 lg:px-1 text-sm font-medium text-muted-foreground hover:text-foreground aria-[current]:text-foreground">
               {label}

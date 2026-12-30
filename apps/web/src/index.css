@@ -335,12 +335,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .link-line {width:20%;background:linear-gradient(90deg,transparent,#467cff,transparent)}
 @media(max-width:1023px){.link-line{display:none}}
 @media(prefers-reduced-motion:no-preference){
- .in-motion .plate {transform:translate3d(calc(var(--x)*(1.6% + var(--depth)*2%)),calc(var(--y)*(2% + var(--depth)*2%)),calc(var(--depth)*6px)) rotateY(calc(var(--x)*-9deg)) rotateX(calc(var(--y)*9deg)) rotateZ(calc(var(--x)*var(--depth)*.8deg))}
- .in-motion .float-face {animation:hoverplate var(--speed) ease-in-out infinite alternate;animation-delay:calc(-1.2s * (2 + var(--depth)))}
- .in-motion .relay {animation:relay 3.6s ease-in infinite;will-change:transform}
- .in-motion .right-relay {animation-delay:-1.75s}
- .in-motion .caustic {transition:transform .44s ease-out}
- .in-motion .plate,.in-motion .stack::before {transition:transform .34s cubic-bezier(.2,.64,.3,1)}
  .in-motion .rotor {animation:spin 48s linear infinite}
  .in-motion .intent {animation:fire 2s linear infinite}
  .aperture circle,.track i,.link-line,.guard,#pricing article {transition:transform .5s,width .5s,box-shadow .35s,background .35s}
@@ -377,29 +371,75 @@ body:has(.expanded) .research {z-index:150}
 .float-face {position:absolute;inset:0}
 
 .specular {position:absolute;left:42%;top:calc(53% - 12% * var(--depth));width:20%;height:3.5%;background:radial-gradient(ellipse,white,transparent 68%);opacity:.85;rotate:-12deg}
-.in-motion .specular {animation:shine var(--speed) ease-in-out infinite alternate;animation-delay:calc(-1s * (2 + var(--depth)))}
+.playing .specular {animation:shine var(--speed) ease-in-out infinite alternate;animation-delay:calc(-1s * (2 + var(--depth)))}
 @keyframes shine {from {translate:-80% -65%;opacity:.12} 55% {opacity:.96} to {translate:80% -90%;opacity:.2}}
-.in-motion .float-face,.in-motion .plate,.in-motion .caustic {will-change:transform}
+.playing .float-face,.playing .plate,.playing .caustic {will-change:transform}
 
-@media(max-width:640px){.in-motion .specular {animation:none}.hero .heading-xl {font-size:clamp(2.4rem,10vw,3.6rem)}}
+@media(max-width:640px){.hero .heading-xl {font-size:clamp(2.4rem,10vw,3.6rem)}}
 
 /* Each transparent plate occupies only one vertical band of its square texture. */
 .plate .float-face {inset:auto 0;top:calc(34% - var(--depth)*11%);height:40%;overflow:hidden}
 .float-face img {position:absolute;top:calc(-85% + var(--depth)*27.5%);height:250%}
 .float-face .specular {top:calc(47.5% - var(--depth)*2.5%);height:8.75%}
-@keyframes hoverplate {from {translate:0 -2.5%} to {translate:0 2.5%}}
+
+.motion-toggle {position:absolute;z-index:2;bottom:1rem;right:4%;display:flex;align-items:center;gap:.5rem;min-height:44px;padding:0 1rem;border-radius:2rem;border:1px solid hsl(var(--foreground)/.22);background:hsl(var(--background)/.8);font-size:.8rem}
+.motion-toggle:hover {border-color:currentColor}
+@media(max-width:880px) {
+  .hero {display:flex;flex-direction:column;padding-block:3.25rem 3.5rem}
+  .hero .body-lg {max-width:30rem}
+  .motion-toggle {right:50%;translate:50% 0}
+  .caustic {left:-55%;background-position:center}
+}
+/* Only ExecutionLayers activates .playing, including explicit opt-in on reduced motion. */
+.playing .plate {
+  transform:translate3d(calc(var(--x)*(2.4% + var(--depth)*2.1%)),calc(var(--y)*(2.5% + var(--depth)*2.2%)),calc(var(--depth)*7px))
+    rotateY(calc(var(--x)*-12deg)) rotateX(calc(var(--y)*12deg)) rotateZ(calc(var(--x)*var(--depth)*1deg));
+}
+.playing .float-face {animation:hoverplate var(--speed) ease-in-out infinite alternate;animation-delay:calc(-1.55s * (2 + var(--depth)))}
+@keyframes hoverplate {from {transform:translate3d(-.6%,-4%,0) rotate(-.6deg)} to {transform:translate3d(.6%,4%,0) rotate(.6deg)}}
+.playing .relay {animation:relay 3.6s ease-in infinite}
+.playing .right-relay {animation-delay:-1.75s}
+.playing .plate,.playing .stack::before {transition:transform .32s cubic-bezier(.2,.64,.3,1)!important}
+.playing .caustic {transition:transform .52s ease-out!important;animation:drift 8s ease-in-out infinite alternate}
+@keyframes drift {from {translate:-4% 2%} to {translate:5% -3%}}
+.dark .caustic {opacity:.52;background:radial-gradient(ellipse 26% 37% at 69% 50%,#5c87de70,transparent),radial-gradient(ellipse 41% 38% at 64% 45%,transparent 65%,#b5ccff34 74%,transparent 85%)}
+.p2 .specular {width:28%;left:37%;height:11%;background:radial-gradient(ellipse,#fff 7%,#99cfff88 35%,transparent 70%)}
+.playing.economy .plate {
+  transform:translate3d(calc(var(--x)*(2.6% + var(--depth)*2.2%)),calc(var(--y)*(2.7% + var(--depth)*2.2%)),0)
+    rotate(calc(var(--x)*var(--depth)*1deg)) scale(calc(1 + var(--depth)*.005));
+}
+.playing.economy .p2 {transform:translate(calc(var(--x)*2.6%),calc(var(--y)*2.7%)) rotateY(calc(var(--x)*-11deg)) rotateX(calc(var(--y)*11deg))}
+.economy .caustic {inset:5% 4% 5% 25%;transform:translate3d(calc(25% * var(--x)),calc(16% * var(--y)),0)}
+.economy .stack::before {transform:none}
+.economy .specular {animation-duration:7s}
 @media(prefers-reduced-motion:no-preference){
-  .in-motion .economy .plate {transform:translate(calc(var(--x)*(1.6% + var(--depth)*2%)),calc(var(--y)*(2% + var(--depth)*2%))) scale(calc(1 + var(--depth)*.005))}
-  .economy .caustic {
-    inset:10% 3% 10% 36%;
-    background:radial-gradient(ellipse 55% 65% at 40% 42%,#fff9,transparent 86%),
-      radial-gradient(ellipse 42% 60% at 60% 59%,#769dff38,transparent);
-    transform:translate3d(calc(26% * var(--x)),calc(14% * var(--y)),0);
-  }
-  .economy .stack::before {transition:none;transform:none}
-  .in-motion .economy .float-face {will-change:auto}
-  .economy .plate {transition-duration:.28s}
-  .economy .plate:not(.p2) .specular {animation:none;opacity:.62}
-  .in-motion .economy .p2 {transform:translate(calc(var(--x)*1.6%),calc(var(--y)*2%)) rotateY(calc(var(--x)*-7deg)) rotateX(calc(var(--y)*7deg))}
-  .economy .right-relay {animation:none}
+  .in-motion .scan {animation:scanline 3.5s ease-in-out infinite alternate}
+  @keyframes scanline {from {translate:0 -10px;opacity:.55} to {translate:0 12px;opacity:1}}
+  .in-motion .link-line::after {content:"";display:block;height:100%;width:28%;background:#6997ff;animation:signal 2.4s infinite ease-in-out}
+  @keyframes signal {0%,100% {opacity:0} 50% {opacity:1;transform:translateX(260%)}}
+  #docs .group:hover svg,.btn:hover svg {transform:translateX(3px)}
+  #docs .group svg {transition:transform .25s}
+  .research #figures figure img {transition:transform .42s}
+  .research #figures figure:is(:hover,:focus-within) img {transform:scale(1.018)}
+}
+
+.service-card {position:relative;isolation:isolate;overflow:hidden;background-image:linear-gradient(145deg,hsl(var(--foreground)/.045),transparent 46%)}
+.service-card .eyebrow {font-size:.67rem;letter-spacing:.065em}
+.service-card[data-guided=true] {border-color:#6689dc;box-shadow:inset 0 2px #678eea;background-image:linear-gradient(155deg,#6689dc1f,transparent 48%)}
+.service-card::before {content:"";position:absolute;pointer-events:none;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 25%,#9ebcff14 44%,#cadbff30 50%,transparent 65%);transform:translateX(-110%)}
+@media (prefers-reduced-motion:no-preference) {
+  #pricing.in-motion article:is(:hover,:focus-within)::before {transform:translateX(110%);transition:transform .85s ease-in-out}
+  #pricing.in-motion article:is(:hover,:focus-within) {transform:perspective(900px) translateY(-6px) rotateY(calc(var(--mx,0)*6deg))}
+  #pricing details[open] p {animation:connect .25s ease-out}
+}
+.scope-table :is(th,td) {padding:1rem .7rem;vertical-align:top;border-top:1px solid hsl(var(--border));overflow-wrap:anywhere}
+.scope-table td {color:hsl(var(--muted-foreground))}
+.scope-table tr > :nth-child(4) {background:#6482da0c}
+@media(max-width:760px) {
+  .scope-table thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  .scope-table :is(tbody,tr,th) {display:block}
+  .scope-table th {padding:.75rem 0}
+  .scope-table td {display:grid;grid-template-columns:40% 1fr;gap:.65rem;padding:.55rem 0;border:none}
+  .scope-table td span {display:block;color:hsl(var(--foreground))}
+  .scope-table tr {padding-bottom:1rem}
 }

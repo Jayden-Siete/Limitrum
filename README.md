@@ -3,8 +3,8 @@
 <h1 align="center">Limitrum</h1>
 
 <p align="center">
-  <strong>Policy kernel for autonomous AI agents.</strong><br>
-  Evaluate sensitive actions before they reach tools, APIs, data, or infrastructure.
+  <strong>Deterministic runtime governance for AI agents.</strong><br>
+  Authorize tool calls in your application, independently of the model proposing them.
 </p>
 
 <p align="center">
@@ -16,7 +16,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Jayden-Siete/Limitrum/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Jayden-Siete/Limitrum/actions/workflows/ci.yml/badge.svg?branch=main&event=push"></a>
   <a href="https://github.com/Jayden-Siete/Limitrum/releases"><img alt="Latest GitHub release" src="https://img.shields.io/github/v/release/Jayden-Siete/Limitrum?label=release&color=111111"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/Jayden-Siete/Limitrum?color=111111"></a>
   <a href="https://www.npmjs.com/package/@limitrum/sdk"><img alt="npm SDK" src="https://img.shields.io/npm/v/@limitrum/sdk?label=%40limitrum%2Fsdk&color=111111"></a>
@@ -60,6 +59,20 @@ The model does not make the final authorization decision. The policy kernel retu
 | Provider adapters | OpenAI, Anthropic, Gemini, Mistral, LangChain, and OpenAI-compatible APIs |
 
 ## Quick Start
+
+### Run the self-hosted kit
+
+[Download 0.2.0](https://limitrum.com/#download) and verify the [SHA-256 checksum](https://limitrum.com/downloads/SHA256SUMS). Use Node.js 24 LTS on Linux x64. Windows and macOS qualification remains open. From the extracted kit directory run the following commands.
+
+~~~sh
+npm ci --ignore-scripts
+node limitrum.mjs setup
+node limitrum.mjs start
+~~~
+
+In a second terminal in that directory, run `node limitrum.mjs fetch https://limitrum.com/robots.txt` and `node limitrum.mjs report json`. Open the local report in [Labs → Decisions](https://limitrum.com/lab). See the [kit guide](https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/distribution/README.md) for configuration and operations.
+
+All MIT software features are free to self-host. [Optional services](https://limitrum.com/#pricing) cover human policy review and guided installation by Sustainnov.
 
 ### Add the SDK to an application
 
@@ -210,6 +223,8 @@ pnpm validate:runtime
 The GitHub Actions CI workflow is linked in the badge above. Its current status is shown live there.
 
 ## Research and Citation
+
+[Software series DOI](https://doi.org/10.5281/zenodo.25489967) · [Initial software archive 0.1.5](https://doi.org/10.5281/zenodo.25489968) · [Report reader and bibliography](https://limitrum.com/research)
 
 ### Research software
 

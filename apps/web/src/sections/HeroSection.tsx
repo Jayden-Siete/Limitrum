@@ -76,7 +76,7 @@ export function DownloadKit() {
     <div id="download" className="console mx-auto w-full max-w-xl overflow-hidden rounded-2xl text-slate-100">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4 font-mono text-xs text-slate-300">
         <span className="flex items-center gap-2"><Terminal size={17} /> Self-hosted kit</span>
-        <a className="flex items-center gap-2 hover:underline" href="https://github.com/Jayden-Siete/Limitrum/tree/release/limitrum-0.2.0-rc.1">
+        <a className="flex items-center gap-2 hover:underline" href="https://github.com/Jayden-Siete/Limitrum/tree/v0.2.0">
           <Github size={16} /> Source
         </a>
       </div>

@@ -8,12 +8,12 @@ import {
 const guards = [
   { name: 'Budget Caps', desc: 'Limit the cost your application declares per call and per UTC day.', icon: DollarSign },
   { name: 'Domain Allowlists', desc: 'Block API calls to untrusted domains. Allowed domains include their subdomains.', icon: Globe },
-  { name: 'Rate Limits', desc: 'Prevent abuse by throttling the number of actions an agent can take per minute.', icon: Gauge },
+  { name: 'Rate Limits', desc: 'Reject requests that exceed the configured per-minute limit.', icon: Gauge },
   { name: 'Loop Detection', desc: 'Block repeated calls when they reach the configured loop threshold.', icon: RefreshCw },
   { name: 'Syscall Protection', desc: 'Check proposed actions for shell commands and process launches.', icon: Shield },
   { name: 'Destructive Actions', desc: 'Flag actions and targets that match destructive operation patterns.', icon: Trash2 },
-  { name: 'Data Exfiltration', desc: 'Restrict outbound calls to external destinations under your policy.', icon: Lock },
-  { name: 'Prompt Injection', desc: 'Detect known prompt injection patterns and jailbreak attempts in incoming messages.', icon: MessageSquareWarning },
+  { name: 'Data Exfiltration', desc: 'Block external HTTP targets when this guard is enabled without a domain list.', icon: Lock },
+  { name: 'Prompt Injection', desc: 'Check action names and metadata for known prompt injection patterns.', icon: MessageSquareWarning },
   { name: 'Custom Patterns', desc: 'Match action names and destinations against your own patterns.', icon: PenTool },
 ];
 

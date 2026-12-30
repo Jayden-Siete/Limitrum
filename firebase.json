@@ -12,6 +12,31 @@
         "source": "/labs",
         "destination": "/lab",
         "type": 301
+      },
+      {
+        "source": "/lab.html",
+        "destination": "/lab",
+        "type": 301
+      },
+      {
+        "source": "/research/index.html",
+        "destination": "/research",
+        "type": 301
+      },
+      {
+        "source": "/index.html",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/lab/",
+        "destination": "/lab",
+        "type": 301
+      },
+      {
+        "source": "/research.html",
+        "destination": "/research",
+        "type": 301
       }
     ],
     "rewrites": [
@@ -21,11 +46,11 @@
       },
       {
         "source": "/research",
-        "destination": "/research/index.html"
+        "destination": "/research.html"
       },
       {
-        "source": "**",
-        "destination": "/index.html"
+        "source": "/research/",
+        "destination": "/research.html"
       }
     ],
     "headers": [
@@ -52,6 +77,78 @@
       },
       {
         "source": "/downloads/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/@(lab|research)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/sitemap.xml",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/robots.txt",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/llms.txt",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/assets/index-*.@(js|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/research/",
         "headers": [
           {
             "key": "Cache-Control",

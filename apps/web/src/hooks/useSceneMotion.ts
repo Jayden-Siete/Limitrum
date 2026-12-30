@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 export function useSceneMotion(path: string) {
   useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
     const scenes = document.querySelectorAll<HTMLElement>('.launch > section, footer, .research header, .lab-shell');
     const visible = new Set<HTMLElement>();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');

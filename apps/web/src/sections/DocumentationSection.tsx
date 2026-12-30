@@ -43,30 +43,30 @@ curl -sS http://127.0.0.1:8788/v1/verify-intent \\
 ];
 
 const docs = [
-  { title: 'Self-hosted kit guide', href: 'https://github.com/Jayden-Siete/Limitrum/blob/release/limitrum-0.2.0-rc.1/distribution/README.md' },
+  { title: 'Self-hosted kit guide', href: 'https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/distribution/README.md' },
   {
     title: 'Policy model',
-    href: 'https://github.com/Jayden-Siete/Limitrum/blob/release/limitrum-0.2.0-rc.1/docs/POLICY_MODEL.md',
+    href: 'https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/docs/POLICY_MODEL.md',
   },
   {
     title: 'Real project use',
-    href: 'https://github.com/Jayden-Siete/Limitrum/blob/release/limitrum-0.2.0-rc.1/docs/GETTING_STARTED.md',
+    href: 'https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/docs/GETTING_STARTED.md',
   },
   {
     title: 'Agent stack setup',
-    href: 'https://github.com/Jayden-Siete/Limitrum/blob/release/limitrum-0.2.0-rc.1/docs/USE_WITH_AGENT_STACK.md',
+    href: 'https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/docs/USE_WITH_AGENT_STACK.md',
   },
   {
     title: 'HTTP gateway',
-    href: 'https://github.com/Jayden-Siete/Limitrum/blob/release/limitrum-0.2.0-rc.1/docs/DEPLOY_GATEWAY.md',
+    href: 'https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/docs/DEPLOY_GATEWAY.md',
   },
   {
     title: 'Governance architecture',
-    href: 'https://github.com/Jayden-Siete/Limitrum/blob/release/limitrum-0.2.0-rc.1/docs/GOVERNANCE_ARCHITECTURE.md',
+    href: 'https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/docs/GOVERNANCE_ARCHITECTURE.md',
   },
   {
     title: 'Release checks',
-    href: 'https://github.com/Jayden-Siete/Limitrum/blob/release/limitrum-0.2.0-rc.1/docs/GOVERNANCE_RELEASE.md',
+    href: 'https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/docs/GOVERNANCE_RELEASE.md',
   },
 ];
 

@@ -1,3 +1,4 @@
+import publication from '../lib/report.json';
 import figures from '../lib/figures.json';
 import ReportReader from './ReportReader';
 import { useEffect, useRef, useState } from 'react';
@@ -28,96 +29,15 @@ const REPORT_SHA256 = 'AE4C1A2B3C9E7168A771BB251DC9F08CA7036A92A0247576FD9DB34CD
 const REPORT_SIZE_BYTES = 1023050;
 const REPORT_PAGES = 23;
 
-const researchGraph = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'TechArticle',
-      '@id': 'https://limitrum.com/research#report',
-      headline:
-        'Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents',
-      abstract:
-        'Formal Authorization Model, Exact Source-Verified Guard Pipeline, Integration Surfaces, Security Boundaries, and Open Research Perspectives.',
-      author: { '@id': 'https://limitrum.com/research#author' },
-      publisher: { '@id': 'https://limitrum.com/research#organization' },
-      license: 'https://creativecommons.org/licenses/by/4.0/',
-      version: '2.0',
-      datePublished: '2026-12-22',
-      dateModified: '2026-12-22',
-      identifier: 'TR-LIMITRUM-2.0',
-      doi: '10.5281/zenodo.25544034',
-      url: 'https://doi.org/10.5281/zenodo.25544034',
-      inLanguage: 'en',
-      isAccessibleForFree: true,
-      isPartOf: {
-        '@type': 'Publication',
-        name: 'Sustainnov Technical Report Series',
-        url: 'https://doi.org/10.5281/zenodo.25544033',
-      },
-      keywords: ['agentic AI', 'runtime governance', 'policy engine', 'authorization', 'AI safety'],
-      description:
-        'Independent technical research report (not formally peer-reviewed) documenting the Limitrum authorization model and guard pipeline.',
-    },
-    {
-      '@type': 'SoftwareApplication',
-      '@id': 'https://limitrum.com/research#software',
-      name: 'Limitrum',
-      applicationCategory: 'DeveloperApplication',
-      operatingSystem: 'Cross-platform',
-      author: { '@id': 'https://limitrum.com/research#author' },
-      license: 'https://opensource.org/licenses/MIT',
-      url: 'https://limitrum.com/',
-      downloadUrl: 'https://www.npmjs.com/package/@limitrum/sdk',
-      softwareVersion: '0.2.0',
-      description:
-        'Policy kernel for verifying autonomous AI agent actions before execution.',
-      sameAs: [
-        'https://github.com/Jayden-Siete/Limitrum',
-        'https://www.npmjs.com/package/@limitrum/sdk',
-      ],
-    },
-    {
-      '@type': 'Person',
-      '@id': 'https://limitrum.com/research#author',
-      name: 'Jay Ess Agba',
-      jobTitle: 'Founder and Independent Researcher',
-      alternateName: 'Jay Agba',
-      affiliation: {
-        '@type': 'Organization',
-        '@id': 'https://limitrum.com/research#organization',
-        name: 'Sustainnov',
-        url: 'https://sustainnov.net',
-      },
-      sameAs: [
-        ORCID,
-        GOOGLE_SCHOLAR,
-        'https://github.com/Jayden-Siete',
-        'https://x.com/jaydensiete',
-        'https://jayden-siete.github.io',
-      ],
-    },
-    {
-      '@type': 'Organization',
-      '@id': 'https://limitrum.com/research#organization',
-      name: 'Sustainnov',
-      url: 'https://sustainnov.net',
-      founder: { '@id': 'https://limitrum.com/research#author' },
-    },
-  ],
-};
-
-const RESEARCH_JSON_LD = JSON.stringify(researchGraph);
-
 export default function ResearchPage() {
   useSeo({
-    title: 'Research & Publications — Limitrum',
+    title: 'AI Agent Runtime Governance | Limitrum Technical Report v2',
     description:
       'Limitrum research software (v0.2.0, MIT) and the 23-page technical research report v2.0 (CC BY 4.0), with DOIs, citations, and official architecture figures.',
     path: '/research',
     type: 'article',
     image: '/launch.png',
     imageAlt: 'Limitrum: an enforcement-first policy kernel for autonomous AI agents.',
-    jsonLd: RESEARCH_JSON_LD,
     publishedTime: '2026-12-22T00:00:00Z',
     modifiedTime: '2026-12-22T00:00:00Z',
   });
@@ -178,20 +98,7 @@ export default function ResearchPage() {
   license = {MIT}
 }`;
 
-  const bibtexReport = `@report{agba2026limitrum_tr,
-  author = {Agba, Jay Ess},
-  title = {Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents},
-  subtitle = {Formal Authorization Model, Exact Source-Verified Guard Pipeline, Integration Surfaces, Security Boundaries, and Open Research Perspectives},
-  institution = {Sustainnov},
-  type = {Technical Report},
-  series = {Sustainnov Technical Report Series},
-  number = {TR-LIMITRUM-2.0},
-  version = {2.0},
-  year = {2026},
-  doi = {10.5281/zenodo.25544034},
-  url = {https://doi.org/10.5281/zenodo.25544034},
-  license = {CC BY 4.0}
-}`;
+  const bibtexReport = publication.bibtex;
 
   return (
     <div className="min-h-screen text-foreground">
@@ -212,7 +119,7 @@ export default function ResearchPage() {
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl">
               Explore the archived software, the technical report and its architecture figures. The report
               describes the original evaluation. For release 0.2.0, see the{' '}
-              <a className="underline underline-offset-4" href={`${GITHUB}/blob/release/limitrum-0.2.0-rc.1/docs/GOVERNANCE_RELEASE.md`}>updated validation guide</a>.
+              <a className="underline underline-offset-4" href={`${GITHUB}/blob/v0.2.0/docs/GOVERNANCE_RELEASE.md`}>updated validation guide</a>.
             </p>
             <h2 className="mt-6 max-w-3xl text-xl font-semibold">Limitrum: Architecture and Implementation of a Runtime Governance Kernel for Autonomous AI Agents</h2>
             <div className="flex flex-wrap gap-3 mt-4">
@@ -297,6 +204,20 @@ export default function ResearchPage() {
                 </div>
               </article>
             </div>
+          </section>
+
+          <section className="border-t pt-10 space-y-5" id="report">
+            <h2 className="heading-lg">Report abstract</h2>
+            <p className="leading-7 text-muted-foreground">{publication.abstract}</p>
+            <p className="text-sm">Jay Ess Agba · Sustainnov · <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
+              {' '}<a className="underline" href="https://api.datacite.org/dois/10.5281/zenodo.25544034">DataCite</a> ·
+              {' '}<a className="underline" href="https://zenodo.org/records/25544034">Zenodo</a></p>
+            <details>
+              <summary className="cursor-pointer py-3 font-medium">References from the report ({publication.references.length})</summary>
+              <ol className="list-decimal pl-6 text-sm space-y-3 leading-6 break-words">{publication.references.map((item,i) => <li key={i}>{item}</li>)}</ol>
+            </details>
+            <p className="text-sm leading-6">The report cites the <a className="underline" href="https://doi.org/10.5281/zenodo.25489968">original software archive (0.1.5)</a>.
+              See the <a className="underline" href="https://doi.org/10.5281/zenodo.25720516">0.2.0 software record</a> for the current kit or the <a className="underline" href="https://doi.org/10.5281/zenodo.25489967">software concept DOI</a> for all versions.</p>
           </section>
 
           {/* Author */}

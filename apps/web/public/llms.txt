@@ -1,0 +1,13 @@
+# Limitrum
+
+> Open-source MIT policy kernel for AI agent authorization. The host must submit each protected tool call and enforce the decision. Direct calls outside the integration are outside its scope.
+
+## Start here
+
+- [Overview and optional Sustainnov services](https://limitrum.com/): self-hosting is free.
+- [Labs](https://limitrum.com/lab): edit single-agent policies and inspect local decision reports.
+- [Setup and operations](https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/distribution/README.md): self-hosted 0.2.0, Linux x64.
+- [Integration boundaries](https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/docs/USE_WITH_AGENT_STACK.md): SDK, gateway and MCP.
+- [Software archive](https://doi.org/10.5281/zenodo.25720516): version 0.2.0.
+- [Research](https://limitrum.com/research): independent technical report v2.0, CC BY 4.0, without formal peer review. The underlying evaluation predates software 0.2.0.
+- [Official report PDF](https://limitrum.com/assets/research/report.pdf): 23 pages, DOI 10.5281/zenodo.25544034.

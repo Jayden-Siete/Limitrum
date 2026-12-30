@@ -27,10 +27,12 @@
 <text x="470" y="103" class="title">Action intent</text><text x="470" y="132">Host maps the request</text>
 <text x="771" y="103" class="title">Identity</text><text x="771" y="132">Agent ID · optional proof</text>
 <text x="169" y="222" class="label">POLICY KERNEL</text>
+<text x="718" y="222" class="label">SDK · HTTP GATEWAY · MCP</text>
 <text x="169" y="283" class="title">State + rules</text><text x="169" y="315">Limits · history</text>
 <text x="470" y="283" style="fill:white" class="title">Deterministic checks</text><text x="470" y="315" style="fill:#ced8fa">Identity → guards 1–11</text>
 <text x="771" y="283" class="title">Audit log</text><text x="771" y="315">DB mode · hash chain</text>
 <text x="470" y="476" class="label" transform="translate(148)">HOST ENFORCEMENT</text>
+<text x="470" y="648" class="label">TRUST BOUNDARY · DIRECT TOOL CALLS BYPASS THIS PATH</text>
 <text x="169" y="540" class="title">Allow</text><text x="169" y="575">Host invokes</text><text x="169" y="599">the protected tool</text>
 <text x="470" y="540" class="title">Deny</text><text x="470" y="575">Stop the call</text>
 <text x="771" y="540" class="title">Require approval</text><text x="771" y="575">Blocked · seek approval</text><text x="771" y="599">and verify again</text>

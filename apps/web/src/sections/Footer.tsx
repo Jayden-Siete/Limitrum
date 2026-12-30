@@ -72,16 +72,16 @@ export default function Footer() {
                 <a href="/research" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Research</a>
               </li>
               <li>
-                <a href="https://github.com/Jayden-Siete/Limitrum/blob/release/limitrum-0.2.0-rc.1/docs/GETTING_STARTED.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use in a real project</a>
+                <a href="https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/docs/GETTING_STARTED.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use in a real project</a>
               </li>
               <li>
-                <a href="https://github.com/Jayden-Siete/Limitrum/tree/release/limitrum-0.2.0-rc.1/packages/sdk" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">API Reference</a>
+                <a href="https://github.com/Jayden-Siete/Limitrum/tree/v0.2.0/packages/sdk" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">API Reference</a>
               </li>
               <li>
                 <a href="https://github.com/Jayden-Siete/Limitrum" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">GitHub</a>
               </li>
               <li>
-                <a href="https://github.com/Jayden-Siete/Limitrum/blob/release/limitrum-0.2.0-rc.1/SECURITY.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Security</a>
+                <a href="https://github.com/Jayden-Siete/Limitrum/blob/v0.2.0/SECURITY.md" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Security</a>
               </li>
             </ul>
           </div>
