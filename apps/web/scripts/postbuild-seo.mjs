@@ -27,6 +27,13 @@ function setLink(document, rel, href) {
   return document.replace('</head>', `    <link rel="${rel}" href="${href}" />\n  </head>`);
 }
 
+// Preload the visible stack only on the landing page, before React mounts.
+const critical = [
+  '<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-500.woff2" crossorigin>',
+  ...[2, 0, 4, 1, 3].map(i => `<link rel="preload" as="image" type="image/webp" href="/assets/plate-${i}.webp">`),
+];
+await writeFile(homePath, html.replace('</title>', '</title>\n    ' + critical.join('\n    ')));
+
 const report = JSON.parse(await readFile(join(appRoot, 'src/lib/report.json'), 'utf8'));
 const escapeText = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 function breadcrumb(name, path) {

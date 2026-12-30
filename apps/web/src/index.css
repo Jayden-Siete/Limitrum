@@ -408,7 +408,8 @@ body:has(.expanded) .research {z-index:150}
   transform:translate3d(calc(var(--x)*(2.6% + var(--depth)*2.2%)),calc(var(--y)*(2.7% + var(--depth)*2.2%)),0);
 }
 .playing.economy .p2 {transform:translate(calc(var(--x)*2.6%),calc(var(--y)*2.7%)) rotateY(calc(var(--x)*-11deg)) rotateX(calc(var(--y)*11deg))}
-.economy .caustic {inset:5% 4% 5% 25%;transform:translate3d(calc(25% * var(--x)),calc(16% * var(--y)),0)}
+/* Hold layout constant when adapting. Move the existing light texture only. */
+.economy .caustic {transform:translate3d(calc(18% * var(--x)),calc(12% * var(--y)),0)}
 .economy .stack::before {transform:none}
 /* Avoid rotating the four large transparent textures in software rendering.
    The centre retains perspective and the light field follows pointer and scroll. */
